@@ -317,21 +317,22 @@ screen2sleep/
 - Units in names: `elapsed_min`, `bedtime_local`, `use_10min`.
 - Commit messages in English, imperative mood.
 
-**Branching (DECIDED, 23 Oct 2026).** Two long-lived team branches sit under `main`; nobody commits directly to `main`.
+**Branching (DECIDED, 23 Oct 2026).** Three long-lived team branches sit under `main`: one per model pair and one shared mobile branch. Nobody commits directly to `main`.
 
 | Branch | Who works here | Folders it owns |
 | --- | --- | --- |
-| `main` | Nobody directly; only merges from `model` and `mobile` | Stable, demo-ready state |
-| `model` | Deniz, Büşra (model owners) | `ml/`, `params/` and `parity/` generation |
+| `main` | Nobody directly; only merges from the team branches | Stable, demo-ready state |
+| `model-a` | Deniz, Yusuf (LSApp pair) | `ml/model_a/`, `ml/common/`, Model A export, `params/model_a.json`, `parity/model_a_cases.json` |
+| `model-b` | Büşra, Yaren (GLOBEM pair) | `ml/model_b/`, Model B export, `params/model_b.json`, `parity/model_b_cases.json` |
 | `mobile` | Yusuf, Yaren (mobile owners) | `android/` |
 
-Bensu (P1) works on `docs/` and report files through either branch, or a short branch off `main`.
+Bensu (P1) works on `docs/` and report files through a short branch off `main`.
 
 Workflow:
 
-1. Start each task on a short branch off your team branch: `model/<short-name>` or `mobile/<short-name>` (for example `model/a-sessions`, `mobile/usage-logging`).
+1. Start each task on a short branch off the matching team branch: `model-a/<short-name>`, `model-b/<short-name>` or `mobile/<short-name>` (for example `model-a/sessions`, `mobile/usage-logging`).
 2. Open a pull request into the team branch; one teammate reviews it.
-3. When a milestone works end to end, open a pull request from `model` or `mobile` into `main`.
+3. When a milestone works end to end, open a pull request from the team branch into `main`.
 4. Changes to `shared/`, `params/` or `parity/`, or to this document, need a review from the other sub-team as well.
 5. Before starting new work, pull the latest `main` into your team branch so both sides stay on the same parameter contract.
 6. Each person stays inside their branch's folders; a change in the other team's folders goes through that team's branch.

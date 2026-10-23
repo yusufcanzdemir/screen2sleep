@@ -1,7 +1,7 @@
 # Local working files (kept out of the repo for now)
 /model_A_params.json
 /s2s.ipynb
-/screen2sleep_modelA_outputs.zip
+/screen2sleep_modelA_outputs
 
 # Datasets and pilot exports: never commit (see Hard rules)
 data/
