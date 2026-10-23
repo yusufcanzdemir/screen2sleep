@@ -64,7 +64,7 @@ Research and planning are done; implementation is starting from an empty reposit
 | Anonymous presentation survey | Done | n = 79; presentation only |
 | GLOBEM access | Waiting | PhysioNet training completed by Büşra; approval expected any day |
 | Code repository | Empty skeleton | Structure in Repository and conventions is a proposal |
-| Model A code | Not started | Analysis notebooks exist outside the repo; port into `ml/model_a` |
+| Model A code | In progress (`model-a`) | Session rules, features, baselines, Weibull/XGBoost AFT, export and parity cases in `ml/`; Deniz's prototype notebook reviewed |
 | Model B code | Not started | Build on synthetic data until GLOBEM access arrives |
 | Android app | Not started |  |
 | Pilot (team members, 2 weeks, written consent) | Not started | Needs a working pilot build |
@@ -103,16 +103,18 @@ Model A predicts how much longer an ongoing app session will last, as a median a
 1. Remove only consecutive exact duplicate rows. Removing all duplicates (59.7% of rows) artificially lengthens sessions.
 2. Pair events per (`session_id`, `app_name`) in order: an Opened with no open session starts one; an Opened while open is ignored; the next Closed ends it. 98.3% of started sessions get a Closed.
 3. Unmatched sessions are not dropped; treat them as right-censored, but only after checking how long they are known to have lasted. Do not treat `Broken` as automatically censored.
-4. Merge re-entries into the same app by the same user within 30 s into one session. This cuts zero-second sessions from 51.2% to 4.2%. Result: 213,028 sessions, median 28 s.
+4. Merge re-entries into the same app by the same user within 30 s into one session. Result with rule 3 applied (`ml/model_a/sessions.py`, 23 Oct 2026): 221,843 sessions, median 26 s, 7.2% zero-second, 5.9% censored. The earlier figure of 213,028 sessions (median 28 s, 4.2% zero-second) is what you get when unmatched sessions are dropped, which rule 3 forbids; 595 of the censored sessions are known to last over 5 min.
 5. Treat timestamps as UTC and shift to UTC−5 for time-of-day features; report unshifted results as a sensitivity check.
 
-**Target (DECIDED).** For sessions that reach elapsed time t = 5 min, predict remaining time R = T − t. Prediction points at 15 and 30 min are also evaluated.
+**Target (DECIDED).** For sessions that reach elapsed time t = 5 min, predict remaining time R = T − t. Prediction points at 15 and 30 min are also evaluated. Training also uses landmarks at 10 and 20 min; never below 5 min, since no nudge is shown there.
+
+Almost no raw session lasts past 15 min before the 30 s merge (28 sessions, none past 30 min); long sessions exist only because of rule 4, so the merge gap is a critical parameter.
 
 | Reached | Sessions | Median remaining (min) | Q1–Q3 (min) |
 | --- | --- | --- | --- |
-| 5 min | 8,114 | 1.8 | 0.7–4.1 |
-| 15 min | 583 | 4.7 | 1.8–10.8 |
-| 30 min | 98 | 9.7 | 4.3–35.9 |
+| 5 min | 9,337 | 2.0 | 0.7–4.3 |
+| 15 min | 738 | 5.0 | 1.9–11.3 |
+| 30 min | 140 | 10.1 | 3.9–28.1 |
 
 **Baselines to beat (DECIDED).** Chronological split per user, first 80% train, last 20% test.
 
@@ -122,6 +124,17 @@ Model A predicts how much longer an ongoing app session will last, as a median a
 | Remaining after 15 min | 144 | 7.15 | 7.74 |
 
 Baseline formula: `max(0, personal median session length − elapsed)`. Second baseline: median remaining time of the person's past sessions that lasted longer than the current elapsed time. Fall back to app-level, then global statistics when personal data are thin.
+
+The table above predates rule 3. Re-measured with `python -m ml.model_a.train` (23 Oct 2026), MAE in minutes at t = 5:
+
+| Model | Chronological 80/20 (n = 2,013) | User-held-out, 5-fold |
+| --- | --- | --- |
+| Personal median length | 4.10 | 3.80 |
+| Personal remaining (second baseline) | 3.29 | 2.97 |
+| Weibull AFT | 3.22 | 3.01 |
+| XGBoost AFT | 3.20 | 3.00 |
+
+Weibull AFT ties the second baseline (slightly worse at 15 and 30 min) but has a well-calibrated 25–75% interval (coverage 0.50–0.52 vs 0.46). Whether it "clearly" beats the baseline is OPEN (see Fallbacks).
 
 **Features (DEFAULT).** Elapsed time; app or category; hour of day; weekday or weekend; use so far today; personal history statistics. Compute history features only from data before the prediction moment.
 
@@ -244,7 +257,7 @@ Models are trained in Python and shipped to the phone as JSON parameter files in
 - GLOBEM-derived files go only into the non-public pilot build. A public build would use literature-based values instead.
 - Parameters change only through a new app build (no server).
 
-**Model A file (`params/model_a.json`, DEFAULT shape).** `lifelines` WeibullAFTFitter gives λ = exp(β·x) and ρ = exp(γ), with survival S(t) = exp(−(t/λ)^ρ).
+**Model A file (`params/model_a.json`).** Written by `python -m ml.export.model_a`; the real file in the repo is the reference, the example below only shows the shape. `lifelines` WeibullAFTFitter gives λ = exp(β·x) and ρ = exp(γ), with survival S(r) = exp(−(r/λ)^ρ) for the remaining time r.
 
 ```json
 {
@@ -265,12 +278,12 @@ Models are trained in Python and shipped to the phone as JSON parameter files in
 }
 ```
 
-The numbers are placeholders and the feature list is an example. The real list is set by Deniz once feature engineering is done (OPEN).
+The numbers are placeholders and the feature list is an example. The current list is in the generated file: elapsed time, hour (sin/cos), weekend, category, use so far today, gap since the previous session and three personal history features. Each numeric entry carries `mean`, `std` and, for history features, the `fill` value used when the user has no history.
 
-Kotlin computes the q-th quantile of remaining time after t elapsed minutes in closed form; q = 0.5 gives the median and q = 0.25 / 0.75 the displayed range:
+The model is a landmark model: it predicts the remaining time R directly, with elapsed time as a feature (it is not a model of total duration conditioned on T > t). Kotlin computes the q-th quantile of remaining time in closed form; q = 0.5 gives the median and q = 0.25 / 0.75 the displayed range:
 
 ```latex
-r_q = \lambda\left[\left(\frac{t}{\lambda}\right)^{\rho} - \ln(1-q)\right]^{1/\rho} - t
+r_q = \lambda\,\bigl(-\ln(1-q)\bigr)^{1/\rho}
 ```
 
 **Model B file (`params/model_b.json`, DEFAULT shape).** Fields: `fixed_effects` (`intercept`, `within_use_per_10min`, `between_use_per_10min`, `weekend`), `tau2`, `sigma2`, `target` (`"sleep_onset_latency"` or `"time_awake_in_bed"`), `use_unit_min: 10`, plus the common header fields. Cohort is set to a fixed reference level at runtime.

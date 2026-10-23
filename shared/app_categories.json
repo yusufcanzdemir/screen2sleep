@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "note": "LSApp app name -> category. Taken from Deniz's Model A prototype. Android package names to be added.",
+  "default_category": "utility",
+  "categories": {
+    "social": ["Facebook", "Twitter", "Instagram", "Reddit", "Snapchat", "Pinterest", "Quora", "Badoo",
+               "Faceu", "Flickr", "Flipboard Briefing"],
+    "messaging": ["Facebook Messenger", "Messages", "WhatsApp Messenger", "Verizon Messages", "Telegram",
+                  "Telegram X", "Messaging", "Hangouts", "WeChat", "Discord", "imo", "Messenger Lite",
+                  "Kik", "TextNow", "Text One"],
+    "calls": ["Phone", "Android In Call UI", "Contacts"],
+    "browser_search": ["Google Chrome", "Google", "Samsung Internet Browser", "Microsoft Bing Search",
+                       "Brave Browser", "AOL"],
+    "email": ["Gmail", "Samsung Email", "Yahoo Mail", "Microsoft Outlook"],
+    "media": ["YouTube", "Netflix", "Hulu", "Movie Play Box", "Spotify Music", "Pandora Music",
+              "Google Play Music", "Podcast Addict"],
+    "rewards": ["Swagbucks Watch (TV)", "Swagbucks", "Slidejoy", "Lucktastic", "SurveyCow", "S’more",
+                "Reward Stash", "The PCH App", "Receipt Hog", "Ibotta", "MUIQ Survey App", "EntertaiNow"],
+    "games": ["Army Men Strike", "Minesweeper Classic (Mines)", "Words With Friends 2", "Baseball Boy!"],
+    "shopping_finance": ["Amazon Shopping", "OfferUp", "eBay", "Walmart", "Robinhood",
+                         "PayPal Mobile Cash", "Samsung Pay"]
+  }
+}

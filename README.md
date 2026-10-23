@@ -36,7 +36,14 @@ source .venv/bin/activate
 pip install -r ml/requirements.txt
 ```
 
-`ml/requirements.txt` does not exist yet; it will be added with the first model code. Until then, install: `pandas numpy lifelines xgboost statsmodels scikit-learn matplotlib pytest black ruff jupyter`.
+Run everything from the repo root:
+
+```bash
+python -m pytest ml/tests          # session rules + parity checks
+python -m ml.model_a.sessions      # rebuild LSApp app sessions, print counts
+python -m ml.model_a.train         # baselines vs Weibull AFT vs XGBoost AFT
+python -m ml.export.model_a        # write params/model_a.json and parity/model_a_cases.json
+```
 
 ## 3. Data
 

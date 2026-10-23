@@ -1,0 +1,3812 @@
+{
+  "schema_version": 1,
+  "model": "model_a",
+  "rel_tol": 1e-06,
+  "quantiles": [
+    0.25,
+    0.5,
+    0.75
+  ],
+  "cases": [
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.9996350006057471,
+        "hour_cos": 0.0270160242069066,
+        "log_use_today_min": 4.731413859411524,
+        "log_gap_prev_min": -0.08289930384763244,
+        "hist_log_n": 6.576077238060423,
+        "hist_app_mean_logD": 2.7645732589960077,
+        "hist_lm_logR": 1.534112048557144,
+        "is_weekend": 0,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 1.2112624064007944,
+        "q50": 3.323899841813634,
+        "q75": 7.365628897997927
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.9926915010717572,
+        "hour_cos": 0.12067967393020891,
+        "log_use_today_min": 3.2587793817421153,
+        "log_gap_prev_min": -0.4029890341314819,
+        "hist_log_n": 5.531092880068324,
+        "hist_app_mean_logD": 3.4555340065828233,
+        "hist_lm_logR": null,
+        "is_weekend": 1,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 1.7917015907173257,
+        "q50": 4.916718790653164,
+        "q75": 10.895251882200025
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.16996128441329916,
+        "hour_cos": 0.9854507404231739,
+        "log_use_today_min": 5.75413631519352,
+        "log_gap_prev_min": 1.5126977567375282,
+        "hist_log_n": 6.022098049931068,
+        "hist_app_mean_logD": 4.204387316767641,
+        "hist_lm_logR": 0.5199667647911845,
+        "is_weekend": 0,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 1.6139640028063353,
+        "q50": 4.428978118425783,
+        "q75": 9.814438090853434
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": -0.25771454050157755,
+        "hour_cos": 0.9662211007911495,
+        "log_use_today_min": 3.1913440790662153,
+        "log_gap_prev_min": 1.55920515308571,
+        "hist_log_n": 7.657228325200712,
+        "hist_app_mean_logD": 3.772614063362644,
+        "hist_lm_logR": 0.30962922484266864,
+        "is_weekend": 0,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 1.1848746370719798,
+        "q50": 3.2514875372342416,
+        "q75": 7.205166131800502
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.9686095318574284,
+        "hour_cos": -0.2485871573411093,
+        "log_use_today_min": 3.17918013778044,
+        "log_gap_prev_min": 2.777112391579723,
+        "hist_log_n": 6.673207034418258,
+        "hist_app_mean_logD": 3.3197376623189854,
+        "hist_lm_logR": 0.24453861346456046,
+        "is_weekend": 1,
+        "category": "utility"
+      },
+      "expected": {
+        "q25": 0.9230135553781083,
+        "q50": 2.5328983996370824,
+        "q75": 5.612801388708521
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.752434767764075,
+        "hour_cos": -0.6586667748261047,
+        "log_use_today_min": 4.766070487952299,
+        "log_gap_prev_min": 2.525830600793044,
+        "hist_log_n": 7.199153161710235,
+        "hist_app_mean_logD": 3.3001998137625534,
+        "hist_lm_logR": null,
+        "is_weekend": 0,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 1.0397219940938849,
+        "q50": 2.853165221207474,
+        "q75": 6.3224998358018265
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": -0.9992882223494144,
+        "hour_cos": -0.0377233173746348,
+        "log_use_today_min": 5.064915802827095,
+        "log_gap_prev_min": 0.873153285729511,
+        "hist_log_n": 7.713639751456277,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 0.856388786260847,
+        "is_weekend": 1,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 0.7716650610382475,
+        "q50": 2.117573665924068,
+        "q75": 4.692458416213686
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.19732628324249654,
+        "hour_cos": -0.9803378692785982,
+        "log_use_today_min": 4.640719297833311,
+        "log_gap_prev_min": -0.6182662412780098,
+        "hist_log_n": 6.083910199120635,
+        "hist_app_mean_logD": 3.1305904488664797,
+        "hist_lm_logR": 1.1459030689255945,
+        "is_weekend": 0,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 0.8299651163744715,
+        "q50": 2.2775584418782886,
+        "q75": 5.046978270929031
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.14939425527693,
+        "hour_cos": -0.988777708329962,
+        "log_use_today_min": 1.7657869237386161,
+        "log_gap_prev_min": null,
+        "hist_log_n": 7.848034674495018,
+        "hist_app_mean_logD": 5.742216224242401,
+        "hist_lm_logR": null,
+        "is_weekend": 0,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 1.0580069882389744,
+        "q50": 2.9033422008819474,
+        "q75": 6.4336900127305325
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.31181082576930913,
+        "hour_cos": -0.9501442042832559,
+        "log_use_today_min": 4.761897375204704,
+        "log_gap_prev_min": 1.3418600503376987,
+        "hist_log_n": 7.2594072392980165,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": null,
+        "is_weekend": 1,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 0.6941862129690196,
+        "q50": 1.9049591824890109,
+        "q75": 4.221313238004082
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.7722693743300247,
+        "hour_cos": -0.6352952175736192,
+        "log_use_today_min": 2.643330864863355,
+        "log_gap_prev_min": 0.7794620699544459,
+        "hist_log_n": 4.74263983957539,
+        "hist_app_mean_logD": 4.589820081908286,
+        "hist_lm_logR": null,
+        "is_weekend": 1,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 1.2402037942639743,
+        "q50": 3.4033196884397157,
+        "q75": 7.541620096657045
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": 0.9539925633639649,
+        "hour_cos": 0.29983026706163524,
+        "log_use_today_min": 4.353962298353699,
+        "log_gap_prev_min": null,
+        "hist_log_n": 8.918055351707714,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 2.300024250839326,
+        "is_weekend": 0,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 1.8305084780368994,
+        "q50": 5.023211162529955,
+        "q75": 11.13123471232166
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.646774735138153,
+        "hour_cos": 0.7626810879961375,
+        "log_use_today_min": 2.118619678077658,
+        "log_gap_prev_min": 1.3896798295979196,
+        "hist_log_n": 5.887542860861385,
+        "hist_app_mean_logD": 3.7035797276648763,
+        "hist_lm_logR": -0.4775471863747889,
+        "is_weekend": 0,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 0.6835595543109666,
+        "q50": 1.8757979133487699,
+        "q75": 4.15669303375495
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.9256669842265579,
+        "hour_cos": 0.3783393110858417,
+        "log_use_today_min": 4.638324685239525,
+        "log_gap_prev_min": 0.3745783106195877,
+        "hist_log_n": 4.087138986708148,
+        "hist_app_mean_logD": 3.267697221248408,
+        "hist_lm_logR": 1.5914578227044798,
+        "is_weekend": 1,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 1.792727903925108,
+        "q50": 4.919535159997223,
+        "q75": 10.901492843846068
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.8106256055612192,
+        "hour_cos": -0.5855647936893975,
+        "log_use_today_min": 2.9501450457982283,
+        "log_gap_prev_min": 0.2081202200437977,
+        "hist_log_n": 5.03861709492668,
+        "hist_app_mean_logD": 1.666461637315737,
+        "hist_lm_logR": 1.669694682555775,
+        "is_weekend": 0,
+        "category": "utility"
+      },
+      "expected": {
+        "q25": 0.5894384208254669,
+        "q50": 1.61751430853238,
+        "q75": 3.5843469120148157
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.47407817194936913,
+        "hour_cos": -0.8804827578556802,
+        "log_use_today_min": 2.3087368319467085,
+        "log_gap_prev_min": 1.4682331362107934,
+        "hist_log_n": 5.076046867518633,
+        "hist_app_mean_logD": 2.7187474118057553,
+        "hist_lm_logR": 0.04596086826902235,
+        "is_weekend": 0,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 1.1261906274475226,
+        "q50": 3.0904491286475064,
+        "q75": 6.8483114693787694
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.7746115539719581,
+        "hour_cos": 0.6324373015984653,
+        "log_use_today_min": 4.99875015486663,
+        "log_gap_prev_min": 0.5113372563567607,
+        "hist_log_n": 6.74991155729843,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 2.299689105467219,
+        "is_weekend": 1,
+        "category": "social"
+      },
+      "expected": {
+        "q25": 2.0348635669360164,
+        "q50": 5.583994560145638,
+        "q75": 12.373908257124318
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.17288068745282445,
+        "hour_cos": 0.9849427739243731,
+        "log_use_today_min": 4.3625430626653205,
+        "log_gap_prev_min": null,
+        "hist_log_n": 6.241422579639959,
+        "hist_app_mean_logD": 1.99851769956613,
+        "hist_lm_logR": 1.3973125648973812,
+        "is_weekend": 0,
+        "category": "rewards"
+      },
+      "expected": {
+        "q25": 2.4104942584254654,
+        "q50": 6.614785897699121,
+        "q75": 14.658100568871948
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.572984859212836,
+        "hour_cos": 0.8195659528755733,
+        "log_use_today_min": 3.209683116266695,
+        "log_gap_prev_min": 1.4169326031263045,
+        "hist_log_n": 6.143192398609452,
+        "hist_app_mean_logD": 2.8696467265704593,
+        "hist_lm_logR": 1.37950228993739,
+        "is_weekend": 1,
+        "category": "messaging"
+      },
+      "expected": {
+        "q25": 1.2177104499549665,
+        "q50": 3.341594315642311,
+        "q75": 7.4048391431827705
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.4712720174177505,
+        "hour_cos": 0.8819879169234709,
+        "log_use_today_min": 5.992263643712546,
+        "log_gap_prev_min": -0.4777361311768211,
+        "hist_log_n": 7.6350679170236715,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 0.6897162682298252,
+        "is_weekend": 0,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 1.4924428148394753,
+        "q50": 4.095504334937123,
+        "q75": 9.075473545204382
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.8696785191945087,
+        "hour_cos": -0.49361855035203706,
+        "log_use_today_min": 3.4432195299170965,
+        "log_gap_prev_min": 0.4050465669058887,
+        "hist_log_n": 7.198631272295475,
+        "hist_app_mean_logD": 3.8204990407337456,
+        "hist_lm_logR": 0.510344130181211,
+        "is_weekend": 1,
+        "category": "social"
+      },
+      "expected": {
+        "q25": 1.3771885441887817,
+        "q50": 3.779227985601285,
+        "q75": 8.374617824729288
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.8736745463072877,
+        "hour_cos": 0.4865108294115919,
+        "log_use_today_min": 4.0802141485751315,
+        "log_gap_prev_min": 2.978895163379981,
+        "hist_log_n": 7.161468293980249,
+        "hist_app_mean_logD": 4.923429459351009,
+        "hist_lm_logR": null,
+        "is_weekend": 1,
+        "category": "utility"
+      },
+      "expected": {
+        "q25": 1.5083664955708243,
+        "q50": 4.139201488901719,
+        "q75": 9.172304687934083
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.9712921798701435,
+        "hour_cos": 0.23788968309513708,
+        "log_use_today_min": 4.3992850789302445,
+        "log_gap_prev_min": -0.5081157241057817,
+        "hist_log_n": 7.307734888956328,
+        "hist_app_mean_logD": 4.1967501365851065,
+        "hist_lm_logR": 0.9548512210090696,
+        "is_weekend": 0,
+        "category": "messaging"
+      },
+      "expected": {
+        "q25": 1.5806458100989373,
+        "q50": 4.337547611803594,
+        "q75": 9.611831750775652
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.5358341745484582,
+        "hour_cos": 0.8443232422395894,
+        "log_use_today_min": 3.2020176069065234,
+        "log_gap_prev_min": -1.7884222549463742,
+        "hist_log_n": 7.629504116730361,
+        "hist_app_mean_logD": 4.503733484251001,
+        "hist_lm_logR": 1.6940344751965826,
+        "is_weekend": 0,
+        "category": "email"
+      },
+      "expected": {
+        "q25": 1.1088420893525885,
+        "q50": 3.0428419357512975,
+        "q75": 6.742815837008106
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.6850536534744504,
+        "hour_cos": 0.7284926162023247,
+        "log_use_today_min": 4.671759142856642,
+        "log_gap_prev_min": -1.4466638522736932,
+        "hist_log_n": 3.380830785793621,
+        "hist_app_mean_logD": 3.1129209518747176,
+        "hist_lm_logR": 0.801832495922889,
+        "is_weekend": 0,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 0.637899533816323,
+        "q50": 1.7504994362414614,
+        "q75": 3.8790366277926225
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.4331814382466335,
+        "hour_cos": 0.9013067411034814,
+        "log_use_today_min": 3.3181813683348156,
+        "log_gap_prev_min": null,
+        "hist_log_n": 6.100135755495647,
+        "hist_app_mean_logD": 4.290080673055299,
+        "hist_lm_logR": 0.002600557726235575,
+        "is_weekend": 1,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 0.9693321815607031,
+        "q50": 2.6600041972146955,
+        "q75": 5.894462744433942
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.06389997580896278,
+        "hour_cos": 0.9979563082077361,
+        "log_use_today_min": 3.4823129841399476,
+        "log_gap_prev_min": 1.0919698475028465,
+        "hist_log_n": 3.2681342761120833,
+        "hist_app_mean_logD": 4.459248959073877,
+        "hist_lm_logR": 1.2721986703151666,
+        "is_weekend": 1,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 1.4234658697254245,
+        "q50": 3.9062204475302225,
+        "q75": 8.656028033197336
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.448707146315339,
+        "hour_cos": 0.8936788555435028,
+        "log_use_today_min": 5.872970392526502,
+        "log_gap_prev_min": 0.8927591495670824,
+        "hist_log_n": 6.724780013082669,
+        "hist_app_mean_logD": 3.3808047567357806,
+        "hist_lm_logR": 1.3429413861670443,
+        "is_weekend": 1,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 1.4927112733434063,
+        "q50": 4.096241028467802,
+        "q75": 9.077106028557301
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.7398090152575595,
+        "hour_cos": 0.6728169297391676,
+        "log_use_today_min": 2.6348719175294333,
+        "log_gap_prev_min": 2.67901295660599,
+        "hist_log_n": 6.661312594183874,
+        "hist_app_mean_logD": 4.319483408644626,
+        "hist_lm_logR": 1.1480324277124292,
+        "is_weekend": 0,
+        "category": "social"
+      },
+      "expected": {
+        "q25": 1.300158347773402,
+        "q50": 3.5678446748282173,
+        "q75": 7.906200875819345
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.8844860902013842,
+        "hour_cos": 0.4665665614253434,
+        "log_use_today_min": 0.7859841214785428,
+        "log_gap_prev_min": -2.53438869401419,
+        "hist_log_n": 8.299221891551232,
+        "hist_app_mean_logD": 4.32497524892047,
+        "hist_lm_logR": 1.2144714222282342,
+        "is_weekend": 0,
+        "category": "email"
+      },
+      "expected": {
+        "q25": 1.2236400418839952,
+        "q50": 3.3578660744047117,
+        "q75": 7.440896708773011
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.48307575759397764,
+        "hour_cos": -0.8755785586827743,
+        "log_use_today_min": 6.207520980875401,
+        "log_gap_prev_min": 1.5815418176997107,
+        "hist_log_n": 8.52085404020335,
+        "hist_app_mean_logD": 3.4031894297761984,
+        "hist_lm_logR": 0.47106705569353857,
+        "is_weekend": 1,
+        "category": "utility"
+      },
+      "expected": {
+        "q25": 0.9854337436996663,
+        "q50": 2.704189486516032,
+        "q75": 5.992375575515743
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.9882545509849795,
+        "hour_cos": 0.1528166956110374,
+        "log_use_today_min": 7.471904324189988,
+        "log_gap_prev_min": 3.1447536153421796,
+        "hist_log_n": 6.984800279625087,
+        "hist_app_mean_logD": 2.9296185026769055,
+        "hist_lm_logR": -0.01023207417659766,
+        "is_weekend": 1,
+        "category": "utility"
+      },
+      "expected": {
+        "q25": 0.8486145652191475,
+        "q50": 2.3287355441619524,
+        "q75": 5.1603846794959845
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.7328793073517578,
+        "hour_cos": -0.6803586707433129,
+        "log_use_today_min": 3.4908946197828383,
+        "log_gap_prev_min": -0.46211314306626305,
+        "hist_log_n": 5.888141253066749,
+        "hist_app_mean_logD": 2.8789250919432194,
+        "hist_lm_logR": 0.03423330734327101,
+        "is_weekend": 1,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 0.789633757542896,
+        "q50": 2.1668826737441584,
+        "q75": 4.801725202282996
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.674521135782298,
+        "hour_cos": 0.7382555366422651,
+        "log_use_today_min": 1.4272664136569486,
+        "log_gap_prev_min": 0.5410939230261066,
+        "hist_log_n": 7.42522883262491,
+        "hist_app_mean_logD": 3.928678518023531,
+        "hist_lm_logR": -0.5269400108488795,
+        "is_weekend": 0,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 0.7012032097215996,
+        "q50": 1.9242149558645034,
+        "q75": 4.26398326044087
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.7643399866435234,
+        "hour_cos": -0.6448134496253769,
+        "log_use_today_min": 3.6186078505564763,
+        "log_gap_prev_min": 0.040699807266193044,
+        "hist_log_n": 5.845162163978717,
+        "hist_app_mean_logD": 4.127374811518132,
+        "hist_lm_logR": 0.8425229239634188,
+        "is_weekend": 0,
+        "category": "email"
+      },
+      "expected": {
+        "q25": 0.812888691819332,
+        "q50": 2.2306979725219986,
+        "q75": 4.943137348009974
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.138568732787743,
+        "hour_cos": -0.990352819097113,
+        "log_use_today_min": 3.651297037687967,
+        "log_gap_prev_min": -0.14902300872737761,
+        "hist_log_n": 6.666366419330666,
+        "hist_app_mean_logD": 3.2024534316315387,
+        "hist_lm_logR": 0.6081875376502123,
+        "is_weekend": 0,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 1.1684586864812783,
+        "q50": 3.2064395152009397,
+        "q75": 7.10534151954471
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.9727349695066209,
+        "hour_cos": -0.23191955307596065,
+        "log_use_today_min": 3.781049981469609,
+        "log_gap_prev_min": 0.6129095334113314,
+        "hist_log_n": 8.206583907357192,
+        "hist_app_mean_logD": 3.8791745364577714,
+        "hist_lm_logR": 0.3474186074952932,
+        "is_weekend": 0,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 1.2044350072175878,
+        "q50": 3.3051643548166485,
+        "q75": 7.324111809333859
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.3245548740307428,
+        "hour_cos": -0.945866868931822,
+        "log_use_today_min": 2.5367788764313683,
+        "log_gap_prev_min": 2.9650916638465716,
+        "hist_log_n": 5.798600285148206,
+        "hist_app_mean_logD": 4.328568470475074,
+        "hist_lm_logR": -1.4924883327654284,
+        "is_weekend": 0,
+        "category": "messaging"
+      },
+      "expected": {
+        "q25": 0.6019622908228338,
+        "q50": 1.651881832268907,
+        "q75": 3.6605039678929714
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.8233050502519758,
+        "hour_cos": -0.567599149250236,
+        "log_use_today_min": 4.817850249195858,
+        "log_gap_prev_min": 3.514864561713826,
+        "hist_log_n": 7.925129813388185,
+        "hist_app_mean_logD": 4.367938278985272,
+        "hist_lm_logR": -0.24305414755401356,
+        "is_weekend": 1,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 1.4236294054017922,
+        "q50": 3.906669215861458,
+        "q75": 8.65702248584223
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.20184921767075722,
+        "hour_cos": -0.9794166086633938,
+        "log_use_today_min": 4.743671075090597,
+        "log_gap_prev_min": 0.5999301354427071,
+        "hist_log_n": 7.725059838998457,
+        "hist_app_mean_logD": 5.139319927521919,
+        "hist_lm_logR": 1.4889925457471815,
+        "is_weekend": 0,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 1.1772721188817974,
+        "q50": 3.230624998385355,
+        "q75": 7.1589355814397795
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.8754398777870884,
+        "hour_cos": 0.4833270325360747,
+        "log_use_today_min": 2.0233976731019587,
+        "log_gap_prev_min": 3.605630482875325,
+        "hist_log_n": 5.179380097871356,
+        "hist_app_mean_logD": 4.912207715836411,
+        "hist_lm_logR": 0.18312044957195722,
+        "is_weekend": 1,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 0.9302245174777595,
+        "q50": 2.5526864452791296,
+        "q75": 5.656650905165803
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": -0.9574917363801911,
+        "hour_cos": 0.28846069881986774,
+        "log_use_today_min": 4.979046651453445,
+        "log_gap_prev_min": 1.0982189146218266,
+        "hist_log_n": 8.18749015537873,
+        "hist_app_mean_logD": 3.0299785663094783,
+        "hist_lm_logR": 0.9329542012920446,
+        "is_weekend": 1,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 0.6975015767458635,
+        "q50": 1.9140570766159752,
+        "q75": 4.241473806938653
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.9977393126919797,
+        "hour_cos": -0.0672031540103292,
+        "log_use_today_min": 6.802730037507307,
+        "log_gap_prev_min": 3.4026092722896975,
+        "hist_log_n": 7.758070179209198,
+        "hist_app_mean_logD": 5.248130908756008,
+        "hist_lm_logR": -0.3479120112743339,
+        "is_weekend": 1,
+        "category": "rewards"
+      },
+      "expected": {
+        "q25": 2.994594304490722,
+        "q50": 8.217650842949658,
+        "q75": 18.209985078690213
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.8218593439631477,
+        "hour_cos": 0.5696904587058347,
+        "log_use_today_min": 4.268650930122987,
+        "log_gap_prev_min": 0.9253674599751545,
+        "hist_log_n": 6.8275090545476615,
+        "hist_app_mean_logD": 3.4185363699286664,
+        "hist_lm_logR": null,
+        "is_weekend": 1,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 1.153292256001063,
+        "q50": 3.164820378333759,
+        "q75": 7.013115179459994
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": 0.999737358821567,
+        "hour_cos": 0.022917534258233212,
+        "log_use_today_min": 3.58244216922995,
+        "log_gap_prev_min": 1.2262815633845632,
+        "hist_log_n": 5.479566869163274,
+        "hist_app_mean_logD": 4.720448158683959,
+        "hist_lm_logR": null,
+        "is_weekend": 0,
+        "category": "utility"
+      },
+      "expected": {
+        "q25": 1.5008404075462394,
+        "q50": 4.118548686782047,
+        "q75": 9.126538905763496
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.8372871208567901,
+        "hour_cos": 0.5467634563934818,
+        "log_use_today_min": 3.8456179971804043,
+        "log_gap_prev_min": 1.5406886907692874,
+        "hist_log_n": 5.328462224322488,
+        "hist_app_mean_logD": 3.9133788350993095,
+        "hist_lm_logR": 0.8813537139023915,
+        "is_weekend": 1,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 1.3561907448257775,
+        "q50": 3.721606629888187,
+        "q75": 8.24693120871181
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.8756966680812449,
+        "hour_cos": -0.48286162149357653,
+        "log_use_today_min": 4.8659463574028985,
+        "log_gap_prev_min": 5.314083146633482,
+        "hist_log_n": 5.82996329200725,
+        "hist_app_mean_logD": 3.5167072004909357,
+        "hist_lm_logR": 2.3702727420745875,
+        "is_weekend": 0,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 1.326137978560106,
+        "q50": 3.6391369812731087,
+        "q75": 8.064181771016505
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.9203544349580725,
+        "hour_cos": -0.3910853027831745,
+        "log_use_today_min": 1.705054050459665,
+        "log_gap_prev_min": 2.192274127693116,
+        "hist_log_n": 7.514805801043615,
+        "hist_app_mean_logD": 2.363754505024608,
+        "hist_lm_logR": null,
+        "is_weekend": 1,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 0.6004250072466929,
+        "q50": 1.6476632776365205,
+        "q75": 3.6511558198178675
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.7846955915602334,
+        "hour_cos": 0.6198813020134866,
+        "log_use_today_min": 4.258451648761081,
+        "log_gap_prev_min": 0.10189672298081243,
+        "hist_log_n": 5.178080347989114,
+        "hist_app_mean_logD": 3.7154700344609206,
+        "hist_lm_logR": 0.4450021582029243,
+        "is_weekend": 1,
+        "category": "messaging"
+      },
+      "expected": {
+        "q25": 0.9860797805904846,
+        "q50": 2.7059623161752775,
+        "q75": 5.996304095023191
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.46928786277693163,
+        "hour_cos": 0.8830452433767252,
+        "log_use_today_min": 3.5108432294474516,
+        "log_gap_prev_min": 2.350153634979212,
+        "hist_log_n": 7.350912416751238,
+        "hist_app_mean_logD": 2.5689025680504125,
+        "hist_lm_logR": null,
+        "is_weekend": 1,
+        "category": "email"
+      },
+      "expected": {
+        "q25": 0.7919399708528431,
+        "q50": 2.173211295862383,
+        "q75": 4.81574917537993
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.9955475221173086,
+        "hour_cos": 0.09426097392922973,
+        "log_use_today_min": 6.526702726708704,
+        "log_gap_prev_min": null,
+        "hist_log_n": 4.731811933894476,
+        "hist_app_mean_logD": 4.656359573058118,
+        "hist_lm_logR": 0.4311208257867438,
+        "is_weekend": 0,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 1.5857172215299238,
+        "q50": 4.351464384555848,
+        "q75": 9.642670761705336
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.9350760331282139,
+        "hour_cos": -0.35444719249727963,
+        "log_use_today_min": 3.8022729455690865,
+        "log_gap_prev_min": 0.393633943924404,
+        "hist_log_n": 6.350259220059103,
+        "hist_app_mean_logD": 5.110331888372297,
+        "hist_lm_logR": 1.0421555041833237,
+        "is_weekend": 0,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 2.0618898679855624,
+        "q50": 5.658159098984358,
+        "q75": 12.538253904248
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.978089688393389,
+        "hour_cos": 0.2081839606178232,
+        "log_use_today_min": 6.284255959846773,
+        "log_gap_prev_min": 2.2691478975049195,
+        "hist_log_n": 6.839552604948983,
+        "hist_app_mean_logD": 3.198830566217859,
+        "hist_lm_logR": 0.5922612680311903,
+        "is_weekend": 0,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 0.8471999014059579,
+        "q50": 2.324853477980395,
+        "q75": 5.1517821763485925
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.9272134228231997,
+        "hour_cos": -0.374533401095932,
+        "log_use_today_min": 2.549777660295292,
+        "log_gap_prev_min": null,
+        "hist_log_n": 10.482130125096043,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": null,
+        "is_weekend": 0,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 1.3232421469553384,
+        "q50": 3.631190351243033,
+        "q75": 8.046572357202374
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": -0.5369052876004338,
+        "hour_cos": 0.8436425262791674,
+        "log_use_today_min": 4.8282225291670615,
+        "log_gap_prev_min": 1.424137556570796,
+        "hist_log_n": 4.520383120752442,
+        "hist_app_mean_logD": 3.2579174577014545,
+        "hist_lm_logR": 1.7423025272216153,
+        "is_weekend": 1,
+        "category": "rewards"
+      },
+      "expected": {
+        "q25": 2.034524709917789,
+        "q50": 5.583064681711923,
+        "q75": 12.371847683765024
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.9602600067164198,
+        "hour_cos": -0.2791070036759762,
+        "log_use_today_min": 4.467310765700914,
+        "log_gap_prev_min": 1.0692600305269637,
+        "hist_log_n": 8.964392742257722,
+        "hist_app_mean_logD": 3.3379784720292225,
+        "hist_lm_logR": 0.5856891766354623,
+        "is_weekend": 0,
+        "category": "social"
+      },
+      "expected": {
+        "q25": 1.0162672393306285,
+        "q50": 2.788801582713133,
+        "q75": 6.179872591228917
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.4191378756661856,
+        "hour_cos": -0.9079225964706668,
+        "log_use_today_min": 2.8660024560039603,
+        "log_gap_prev_min": 1.5019386905206908,
+        "hist_log_n": 6.902242935394313,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 2.351117132098844,
+        "is_weekend": 0,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 2.6522851833999748,
+        "q50": 7.2782992809493,
+        "q75": 16.128419646600015
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.9688418427930915,
+        "hour_cos": -0.2476802044033527,
+        "log_use_today_min": 4.275975076221996,
+        "log_gap_prev_min": 1.6204804984111365,
+        "hist_log_n": 7.309830241813018,
+        "hist_app_mean_logD": 3.8253716850192396,
+        "hist_lm_logR": 0.7355893119863158,
+        "is_weekend": 1,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 0.8872726058350576,
+        "q50": 2.4348194566230568,
+        "q75": 5.395462379914855
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.3345110987438309,
+        "hour_cos": -0.942391810669636,
+        "log_use_today_min": 5.670694321581657,
+        "log_gap_prev_min": -1.547419593079064,
+        "hist_log_n": 6.853121965628992,
+        "hist_app_mean_logD": 5.294447240973694,
+        "hist_lm_logR": 1.9749847888213177,
+        "is_weekend": 0,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 2.594810155584262,
+        "q50": 7.1205785138757545,
+        "q75": 15.778916744870752
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.6930286187484247,
+        "hour_cos": -0.720910073168388,
+        "log_use_today_min": 3.60067708342898,
+        "log_gap_prev_min": 1.9445312515644098,
+        "hist_log_n": 7.362164751198212,
+        "hist_app_mean_logD": 3.4588069854019454,
+        "hist_lm_logR": 0.93056090740312,
+        "is_weekend": 1,
+        "category": "email"
+      },
+      "expected": {
+        "q25": 0.9238888175648745,
+        "q50": 2.5353002605623156,
+        "q75": 5.6181238163031555
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.6390462834245025,
+        "hour_cos": -0.7691682830443091,
+        "log_use_today_min": 1.7572103071179765,
+        "log_gap_prev_min": -0.2666133504967554,
+        "hist_log_n": 6.428840729670288,
+        "hist_app_mean_logD": 4.682827505830689,
+        "hist_lm_logR": 1.3735206670461209,
+        "is_weekend": 0,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 1.4611626697270597,
+        "q50": 4.009666560362733,
+        "q75": 8.885260475306346
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.7006190684146993,
+        "hour_cos": -0.713535507857681,
+        "log_use_today_min": 4.01328836150022,
+        "log_gap_prev_min": -0.8839552727401325,
+        "hist_log_n": 8.936374262927762,
+        "hist_app_mean_logD": 3.937690220944056,
+        "hist_lm_logR": 0.1392479948174209,
+        "is_weekend": 0,
+        "category": "rewards"
+      },
+      "expected": {
+        "q25": 1.6314836615301638,
+        "q50": 4.477054893989058,
+        "q75": 9.920974299603394
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.7504425235792858,
+        "hour_cos": 0.6609357145774111,
+        "log_use_today_min": 2.821032004634109,
+        "log_gap_prev_min": 0.9721595679465773,
+        "hist_log_n": 5.956594984332321,
+        "hist_app_mean_logD": 4.51465471341892,
+        "hist_lm_logR": 0.04479033987692338,
+        "is_weekend": 1,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 0.9045951844148756,
+        "q50": 2.482355412413473,
+        "q75": 5.500800153712755
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.9377348535288053,
+        "hour_cos": -0.34735190294182944,
+        "log_use_today_min": 3.5756839366088324,
+        "log_gap_prev_min": 1.1631406183349742,
+        "hist_log_n": 8.43444870409456,
+        "hist_app_mean_logD": 3.487784580493715,
+        "hist_lm_logR": 1.005445372733573,
+        "is_weekend": 1,
+        "category": "email"
+      },
+      "expected": {
+        "q25": 0.8459497973682162,
+        "q50": 2.3214229904234935,
+        "q75": 5.144180353343737
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.8902933183445847,
+        "hour_cos": -0.4553875353048082,
+        "log_use_today_min": 3.927021469121047,
+        "log_gap_prev_min": 0.12034988404757163,
+        "hist_log_n": 5.663539613395026,
+        "hist_app_mean_logD": 3.8162668694264905,
+        "hist_lm_logR": 1.3922388842518005,
+        "is_weekend": 1,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 1.20280606153986,
+        "q50": 3.3006942645604735,
+        "q75": 7.314206268392657
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.9116309875711063,
+        "hour_cos": -0.4110096622953401,
+        "log_use_today_min": 1.7387650523370466,
+        "log_gap_prev_min": 2.1651091924000143,
+        "hist_log_n": 6.574565607095373,
+        "hist_app_mean_logD": 3.761789504887111,
+        "hist_lm_logR": 0.6986643214057332,
+        "is_weekend": 1,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 1.134476897552851,
+        "q50": 3.113187993278968,
+        "q75": 6.898699882510306
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.448779408287358,
+        "hour_cos": 0.8936425698774924,
+        "log_use_today_min": 1.8600223574850756,
+        "log_gap_prev_min": -0.7496657929103381,
+        "hist_log_n": 4.996632633086527,
+        "hist_app_mean_logD": 3.166489401497136,
+        "hist_lm_logR": -0.2716338369053536,
+        "is_weekend": 0,
+        "category": "email"
+      },
+      "expected": {
+        "q25": 0.5665267529229988,
+        "q50": 1.5546409881731735,
+        "q75": 3.445022152728998
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.32784481668904364,
+        "hour_cos": -0.9447315894846151,
+        "log_use_today_min": 4.686486901351268,
+        "log_gap_prev_min": 0.5046965901201494,
+        "hist_log_n": 7.378224501620602,
+        "hist_app_mean_logD": 4.4041993448438905,
+        "hist_lm_logR": -0.32565796726663976,
+        "is_weekend": 1,
+        "category": "email"
+      },
+      "expected": {
+        "q25": 0.4493410243926764,
+        "q50": 1.2330644061985259,
+        "q75": 2.732421329047299
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.540935607867709,
+        "hour_cos": -0.8410640095383896,
+        "log_use_today_min": 3.3326438366922115,
+        "log_gap_prev_min": 0.26605064752458196,
+        "hist_log_n": 8.922455434083867,
+        "hist_app_mean_logD": 4.394423721734489,
+        "hist_lm_logR": -0.3745718805301905,
+        "is_weekend": 0,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 0.6008254498618911,
+        "q50": 1.6487621569035393,
+        "q75": 3.6535908922537885
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.5182678537347962,
+        "hour_cos": 0.8552183532789318,
+        "log_use_today_min": 0.5812285634685113,
+        "log_gap_prev_min": 0.9880182605883403,
+        "hist_log_n": 6.547888522881401,
+        "hist_app_mean_logD": 4.3475848580033345,
+        "hist_lm_logR": -0.6235996562401234,
+        "is_weekend": 1,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 1.1239840593846058,
+        "q50": 3.08439394919463,
+        "q75": 6.834893434274458
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.9849663144596501,
+        "hour_cos": 0.1727465177066489,
+        "log_use_today_min": 5.094447407242505,
+        "log_gap_prev_min": null,
+        "hist_log_n": 6.361462138229015,
+        "hist_app_mean_logD": 5.126998115299466,
+        "hist_lm_logR": 0.7492976015711152,
+        "is_weekend": 0,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 1.0606601609270452,
+        "q50": 2.910622935619177,
+        "q75": 6.449823829250689
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.3624941989401316,
+        "hour_cos": -0.9319860276499602,
+        "log_use_today_min": 4.403942090720402,
+        "log_gap_prev_min": -0.3013157587757749,
+        "hist_log_n": 4.930105906759237,
+        "hist_app_mean_logD": 5.054608820323559,
+        "hist_lm_logR": 1.4920667747725676,
+        "is_weekend": 1,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 2.4766421853844838,
+        "q50": 6.7963065019823095,
+        "q75": 15.060342956464705
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": -0.9990068787563687,
+        "hour_cos": -0.044556213903988014,
+        "log_use_today_min": 3.075081013765283,
+        "log_gap_prev_min": 2.0219337669841164,
+        "hist_log_n": 6.310918042624557,
+        "hist_app_mean_logD": 3.5474444176681508,
+        "hist_lm_logR": 0.6594089567716155,
+        "is_weekend": 0,
+        "category": "messaging"
+      },
+      "expected": {
+        "q25": 0.7548851953678809,
+        "q50": 2.071527002085869,
+        "q75": 4.59042085372264
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.9966976759206432,
+        "hour_cos": 0.0812018645992112,
+        "log_use_today_min": 2.2626619021554593,
+        "log_gap_prev_min": 1.1350034000264753,
+        "hist_log_n": 4.184308002852346,
+        "hist_app_mean_logD": 4.1654134788759665,
+        "hist_lm_logR": -0.9840231696067132,
+        "is_weekend": 1,
+        "category": "email"
+      },
+      "expected": {
+        "q25": 0.5913424623298211,
+        "q50": 1.6227393062056217,
+        "q75": 3.595925297551548
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.8770626068039533,
+        "hour_cos": 0.480376085735181,
+        "log_use_today_min": 5.163115860195935,
+        "log_gap_prev_min": -1.4870364134434741,
+        "hist_log_n": 5.244751764583125,
+        "hist_app_mean_logD": 3.342013496398587,
+        "hist_lm_logR": 0.5297008716495007,
+        "is_weekend": 1,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 1.9326925625417077,
+        "q50": 5.303620808306592,
+        "q75": 11.752611254486904
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.28380419562032233,
+        "hour_cos": -0.9588822547885125,
+        "log_use_today_min": 4.50766573123801,
+        "log_gap_prev_min": -1.5764230765907412,
+        "hist_log_n": 7.022249468446076,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 0.5501516009793346,
+        "is_weekend": 1,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 0.9705735774479517,
+        "q50": 2.663410788198985,
+        "q75": 5.902011613591158
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": -0.9978568604328565,
+        "hour_cos": 0.06543459396284765,
+        "log_use_today_min": 7.247258979680526,
+        "log_gap_prev_min": 1.033979571336498,
+        "hist_log_n": 8.725761379149834,
+        "hist_app_mean_logD": 3.3617185598070387,
+        "hist_lm_logR": 2.202213232095758,
+        "is_weekend": 1,
+        "category": "rewards"
+      },
+      "expected": {
+        "q25": 2.3025344897368956,
+        "q50": 6.318526840892041,
+        "q75": 14.001602366771735
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.17158257381983533,
+        "hour_cos": -0.9851697419030696,
+        "log_use_today_min": 4.603112470586456,
+        "log_gap_prev_min": null,
+        "hist_log_n": 11.049975225382443,
+        "hist_app_mean_logD": 5.1956562853169945,
+        "hist_lm_logR": -0.39651467944920893,
+        "is_weekend": 0,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 2.2221515894483934,
+        "q50": 6.097943168731853,
+        "q75": 13.51279778558343
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.005062809359381254,
+        "hour_cos": -0.999987183898569,
+        "log_use_today_min": 4.559341725585527,
+        "log_gap_prev_min": 0.9117922278294216,
+        "hist_log_n": 5.753660413763528,
+        "hist_app_mean_logD": 4.15768539118351,
+        "hist_lm_logR": null,
+        "is_weekend": 0,
+        "category": "social"
+      },
+      "expected": {
+        "q25": 0.9403719975998837,
+        "q50": 2.5805327710583303,
+        "q75": 5.718357247601932
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.6832607772134893,
+        "hour_cos": -0.730174438282811,
+        "log_use_today_min": 3.8120345583011384,
+        "log_gap_prev_min": 1.012971633781659,
+        "hist_log_n": 8.907130446249582,
+        "hist_app_mean_logD": 3.6770825864127366,
+        "hist_lm_logR": 1.9168643764280908,
+        "is_weekend": 1,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 1.4122626444727977,
+        "q50": 3.875476986453393,
+        "q75": 8.587901754997445
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.43728185626796195,
+        "hour_cos": 0.8993245121639049,
+        "log_use_today_min": 5.137472198131761,
+        "log_gap_prev_min": 1.3530306958231795,
+        "hist_log_n": 7.048711475782438,
+        "hist_app_mean_logD": 4.843336721443357,
+        "hist_lm_logR": 0.9983306953232973,
+        "is_weekend": 0,
+        "category": "rewards"
+      },
+      "expected": {
+        "q25": 4.472786750027396,
+        "q50": 12.274049860970264,
+        "q75": 27.19880280811992
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.05142038144169591,
+        "hour_cos": -0.9986770971502202,
+        "log_use_today_min": 4.879189141227059,
+        "log_gap_prev_min": 2.321520663161142,
+        "hist_log_n": 6.43264235470211,
+        "hist_app_mean_logD": 2.063923846388991,
+        "hist_lm_logR": 1.0812225623579408,
+        "is_weekend": 0,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 0.8199058560571202,
+        "q50": 2.2499542055039763,
+        "q75": 4.985808388916323
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": -0.17908921604494013,
+        "hour_cos": -0.9838328377810982,
+        "log_use_today_min": 5.723520523809915,
+        "log_gap_prev_min": null,
+        "hist_log_n": 7.343242285524093,
+        "hist_app_mean_logD": 2.1932292797507325,
+        "hist_lm_logR": 0.753027014897483,
+        "is_weekend": 0,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 0.5421734254529763,
+        "q50": 1.4878115209186118,
+        "q75": 3.2969307304015967
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.5978896900772678,
+        "hour_cos": -0.8015783919862789,
+        "log_use_today_min": 3.33452450044824,
+        "log_gap_prev_min": -0.5213832994003043,
+        "hist_log_n": 6.7651076615509655,
+        "hist_app_mean_logD": 4.51470481659737,
+        "hist_lm_logR": null,
+        "is_weekend": 1,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 1.5077416013558744,
+        "q50": 4.137486678162737,
+        "q75": 9.16850473602977
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": -0.9969247915037004,
+        "hour_cos": -0.07836427812022215,
+        "log_use_today_min": 3.45028654780053,
+        "log_gap_prev_min": -0.41589843388465253,
+        "hist_log_n": 6.84071919156107,
+        "hist_app_mean_logD": 3.907167578492338,
+        "hist_lm_logR": 1.2379568048961826,
+        "is_weekend": 0,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 0.8198384589388381,
+        "q50": 2.2497692569167724,
+        "q75": 4.9853985502558995
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.4362697999028475,
+        "hour_cos": 0.8998159043341751,
+        "log_use_today_min": 3.391411180089341,
+        "log_gap_prev_min": 1.4380069058045382,
+        "hist_log_n": 6.03167426115333,
+        "hist_app_mean_logD": 4.0641206593726595,
+        "hist_lm_logR": 0.0771710900320779,
+        "is_weekend": 0,
+        "category": "messaging"
+      },
+      "expected": {
+        "q25": 1.26366748386643,
+        "q50": 3.4677078455771215,
+        "q75": 7.684301673560799
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.09840755648714541,
+        "hour_cos": -0.9951461967099253,
+        "log_use_today_min": 5.102474762019469,
+        "log_gap_prev_min": 2.7202659691057782,
+        "hist_log_n": 4.48795137438294,
+        "hist_app_mean_logD": 2.7613884171021126,
+        "hist_lm_logR": null,
+        "is_weekend": 1,
+        "category": "social"
+      },
+      "expected": {
+        "q25": 1.091057861627239,
+        "q50": 2.9940391400806896,
+        "q75": 6.634670796783795
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.11540573704867145,
+        "hour_cos": -0.9933184362812627,
+        "log_use_today_min": 6.055854750387068,
+        "log_gap_prev_min": 0.47197630870143936,
+        "hist_log_n": 4.260995415770214,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": -0.3349792747105107,
+        "is_weekend": 0,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 0.7591250275010699,
+        "q50": 2.08316178682149,
+        "q75": 4.616203070621183
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.47244933015240864,
+        "hour_cos": 0.8813578333676625,
+        "log_use_today_min": 3.4187130120674976,
+        "log_gap_prev_min": -2.3048574926810543,
+        "hist_log_n": 7.687383737871498,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 0.9093861122817052,
+        "is_weekend": 0,
+        "category": "rewards"
+      },
+      "expected": {
+        "q25": 2.506305371380987,
+        "q50": 6.8777070793637565,
+        "q75": 15.240723375132001
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.04078804031978356,
+        "hour_cos": -0.9991678216230103,
+        "log_use_today_min": 3.4646144035167343,
+        "log_gap_prev_min": -1.234947295581643,
+        "hist_log_n": 6.2369781733676,
+        "hist_app_mean_logD": 4.538135657175539,
+        "hist_lm_logR": 0.7999504437752284,
+        "is_weekend": 0,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 0.7913820897627657,
+        "q50": 2.1716803799706157,
+        "q75": 4.812356727090439
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.1977361694428978,
+        "hour_cos": -0.9802552765958721,
+        "log_use_today_min": 4.460138527991268,
+        "log_gap_prev_min": null,
+        "hist_log_n": 5.738837616766653,
+        "hist_app_mean_logD": 3.997416287403448,
+        "hist_lm_logR": 0.2184706482930766,
+        "is_weekend": 1,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 1.9480070135450824,
+        "q50": 5.345646137416605,
+        "q75": 11.84573770031016
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.23527789218366504,
+        "hour_cos": 0.9719281421224574,
+        "log_use_today_min": 3.705814595422855,
+        "log_gap_prev_min": 0.30245872430995435,
+        "hist_log_n": 6.681804448615048,
+        "hist_app_mean_logD": 3.4944796140425756,
+        "hist_lm_logR": 0.6526293475089426,
+        "is_weekend": 0,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 1.5088369397020958,
+        "q50": 4.140492463644477,
+        "q75": 9.175165436249127
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.30557022192215233,
+        "hour_cos": -0.9521695434503493,
+        "log_use_today_min": 5.319744819023397,
+        "log_gap_prev_min": 0.5027586727427208,
+        "hist_log_n": 7.908369016810756,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 0.2139016090605712,
+        "is_weekend": 1,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 0.8011181435825735,
+        "q50": 2.19839768546985,
+        "q75": 4.871561205813368
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": 0.9071791418690608,
+        "hour_cos": 0.4207445835155984,
+        "log_use_today_min": 1.0029188231014525,
+        "log_gap_prev_min": 1.1022488422324181,
+        "hist_log_n": 6.949846392398039,
+        "hist_app_mean_logD": 2.098141558540851,
+        "hist_lm_logR": -0.11461029206421824,
+        "is_weekend": 0,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 0.5384918431782755,
+        "q50": 1.4777086640348884,
+        "q75": 3.274543204255656
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.9784722755529105,
+        "hour_cos": 0.20637830790640094,
+        "log_use_today_min": 2.9230541285126037,
+        "log_gap_prev_min": 0.6323784213666861,
+        "hist_log_n": 5.645310498265113,
+        "hist_app_mean_logD": 4.070064191153524,
+        "hist_lm_logR": 0.41059091152205085,
+        "is_weekend": 0,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 1.9501165618613583,
+        "q50": 5.35143507900161,
+        "q75": 11.858565762964442
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": 0.563057567977473,
+        "hour_cos": 0.8264176759625205,
+        "log_use_today_min": 2.982728521690071,
+        "log_gap_prev_min": 2.4579105546917837,
+        "hist_log_n": 8.581148569871313,
+        "hist_app_mean_logD": 4.555719333817101,
+        "hist_lm_logR": -0.138224900160693,
+        "is_weekend": 0,
+        "category": "rewards"
+      },
+      "expected": {
+        "q25": 2.4025789897056953,
+        "q50": 6.593065120841418,
+        "q75": 14.60996819746368
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": 0.0035696538313253513,
+        "hour_cos": 0.9999936287654659,
+        "log_use_today_min": 0.9105161919738651,
+        "log_gap_prev_min": 0.1438065027005495,
+        "hist_log_n": 9.131543839464662,
+        "hist_app_mean_logD": 2.5554888747650226,
+        "hist_lm_logR": 0.9053118990126647,
+        "is_weekend": 0,
+        "category": "messaging"
+      },
+      "expected": {
+        "q25": 0.9529282369277658,
+        "q50": 2.6149891214702428,
+        "q75": 5.79471113983445
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": 0.4146862870393754,
+        "hour_cos": -0.9099644407016665,
+        "log_use_today_min": 2.7385507448425597,
+        "log_gap_prev_min": null,
+        "hist_log_n": 7.439882761530105,
+        "hist_app_mean_logD": 3.3107710673011455,
+        "hist_lm_logR": -0.1719396724604796,
+        "is_weekend": 0,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 0.6592454015245021,
+        "q50": 1.8090759477584168,
+        "q75": 4.0088398308090465
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.9926999254439735,
+        "hour_cos": 0.12061035620347658,
+        "log_use_today_min": 2.8038755949311964,
+        "log_gap_prev_min": 1.6927858386578196,
+        "hist_log_n": 8.187130469584519,
+        "hist_app_mean_logD": 2.9009537113999078,
+        "hist_lm_logR": 1.189953858552516,
+        "is_weekend": 0,
+        "category": "email"
+      },
+      "expected": {
+        "q25": 0.8932027861109186,
+        "q50": 2.45109282990427,
+        "q75": 5.431523523214109
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.9946089700633666,
+        "hour_cos": -0.10369665698318899,
+        "log_use_today_min": 3.7659850085653477,
+        "log_gap_prev_min": -1.0091498111057875,
+        "hist_log_n": 8.605583955120565,
+        "hist_app_mean_logD": 3.0596711384163484,
+        "hist_lm_logR": -0.19490061208946974,
+        "is_weekend": 0,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 0.6579294850592601,
+        "q50": 1.80546486026198,
+        "q75": 4.0008378055727984
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.20062776834541804,
+        "hour_cos": 0.9796675449195698,
+        "log_use_today_min": 5.536557174762666,
+        "log_gap_prev_min": 1.573169620215973,
+        "hist_log_n": 8.431118413651566,
+        "hist_app_mean_logD": 3.901395310222581,
+        "hist_lm_logR": 0.25503880173294635,
+        "is_weekend": 1,
+        "category": "messaging"
+      },
+      "expected": {
+        "q25": 1.5393250803735707,
+        "q50": 4.224156850006663,
+        "q75": 9.360562364932255
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.4256820926891895,
+        "hour_cos": -0.9048727844088097,
+        "log_use_today_min": 3.7067589156657115,
+        "log_gap_prev_min": 1.1880502225688199,
+        "hist_log_n": 7.626329426402067,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 0.21239256499787618,
+        "is_weekend": 1,
+        "category": "utility"
+      },
+      "expected": {
+        "q25": 1.0883718583277526,
+        "q50": 2.9866683128387193,
+        "q75": 6.618337338882132
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.8245404254579226,
+        "hour_cos": 0.5658030459317693,
+        "log_use_today_min": 2.648039109744153,
+        "log_gap_prev_min": 0.8527480042737761,
+        "hist_log_n": 7.601761330747107,
+        "hist_app_mean_logD": 4.364699483317578,
+        "hist_lm_logR": 1.638419926779566,
+        "is_weekend": 1,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 2.1691007662512614,
+        "q50": 5.9523631342973635,
+        "q75": 13.190198261039054
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.3618285728787529,
+        "hour_cos": 0.9322446480664424,
+        "log_use_today_min": 3.9602121595464572,
+        "log_gap_prev_min": 3.180749475052939,
+        "hist_log_n": 7.4790365431356145,
+        "hist_app_mean_logD": 4.48001944152491,
+        "hist_lm_logR": 0.9107918235715513,
+        "is_weekend": 1,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 1.9348580096854207,
+        "q50": 5.309563145310041,
+        "q75": 11.76577923524362
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.8682109379771329,
+        "hour_cos": 0.496195291369101,
+        "log_use_today_min": 5.450603784819815,
+        "log_gap_prev_min": 0.21597801387418825,
+        "hist_log_n": 4.957055862873972,
+        "hist_app_mean_logD": 3.6497584463974144,
+        "hist_lm_logR": 0.5143611830964389,
+        "is_weekend": 1,
+        "category": "social"
+      },
+      "expected": {
+        "q25": 1.4471887063792148,
+        "q50": 3.9713197460672007,
+        "q75": 8.800285470955066
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.7143520001981807,
+        "hour_cos": -0.6997865530380378,
+        "log_use_today_min": 2.721950336779021,
+        "log_gap_prev_min": null,
+        "hist_log_n": 7.7614340894119405,
+        "hist_app_mean_logD": 1.8077357334837099,
+        "hist_lm_logR": 1.0339794384757481,
+        "is_weekend": 1,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 0.5967856382091395,
+        "q50": 1.6376762606992326,
+        "q75": 3.629024990352818
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.887447152368374,
+        "hour_cos": -0.46090948325377734,
+        "log_use_today_min": 2.810048324208144,
+        "log_gap_prev_min": 0.7481467098676389,
+        "hist_log_n": 4.553918613264521,
+        "hist_app_mean_logD": 3.034004309436744,
+        "hist_lm_logR": null,
+        "is_weekend": 1,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 0.8977965604587669,
+        "q50": 2.4636988892911145,
+        "q75": 5.459458045831661
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.7767292597317047,
+        "hour_cos": -0.6298346267685178,
+        "log_use_today_min": 4.789538537288817,
+        "log_gap_prev_min": -0.6622728252304642,
+        "hist_log_n": 5.4292270241932075,
+        "hist_app_mean_logD": 4.875791266340748,
+        "hist_lm_logR": 0.637673659002417,
+        "is_weekend": 0,
+        "category": "utility"
+      },
+      "expected": {
+        "q25": 1.5590249919935795,
+        "q50": 4.278216591951484,
+        "q75": 9.480356587513228
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.5237912334162704,
+        "hour_cos": -0.8518466668340389,
+        "log_use_today_min": 3.7384557586009213,
+        "log_gap_prev_min": 1.1442809875764801,
+        "hist_log_n": 8.701667422778065,
+        "hist_app_mean_logD": 1.5621285898418376,
+        "hist_lm_logR": 2.13018262042217,
+        "is_weekend": 1,
+        "category": "email"
+      },
+      "expected": {
+        "q25": 0.5548617066620088,
+        "q50": 1.5226302155967617,
+        "q75": 3.3740875630130187
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.9981650428683163,
+        "hour_cos": 0.06055202057481008,
+        "log_use_today_min": 4.909370102738268,
+        "log_gap_prev_min": -0.39299199040594424,
+        "hist_log_n": 7.979003127676227,
+        "hist_app_mean_logD": 3.5700989216598855,
+        "hist_lm_logR": 0.7660180112586008,
+        "is_weekend": 0,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 1.1412744208398815,
+        "q50": 3.1318414959874548,
+        "q75": 6.940035297275255
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.9926404732644183,
+        "hour_cos": 0.12109868222813815,
+        "log_use_today_min": 4.018564807297014,
+        "log_gap_prev_min": 0.04222354001514028,
+        "hist_log_n": 8.98838624549167,
+        "hist_app_mean_logD": 2.8823351327463267,
+        "hist_lm_logR": 0.7188921256603666,
+        "is_weekend": 1,
+        "category": "messaging"
+      },
+      "expected": {
+        "q25": 0.8542443174091161,
+        "q50": 2.3441844942117527,
+        "q75": 5.194618933939839
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.5579614154384777,
+        "hour_cos": 0.8298668922676037,
+        "log_use_today_min": 4.982370562424173,
+        "log_gap_prev_min": null,
+        "hist_log_n": 6.244816607613275,
+        "hist_app_mean_logD": 4.521918598534012,
+        "hist_lm_logR": 1.0701166321502646,
+        "is_weekend": 1,
+        "category": "messaging"
+      },
+      "expected": {
+        "q25": 1.728830492329048,
+        "q50": 4.744190333662237,
+        "q75": 10.512935732792235
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.0013172651043632556,
+        "hour_cos": -0.9999991324059461,
+        "log_use_today_min": 2.642293286632971,
+        "log_gap_prev_min": 1.795667124726862,
+        "hist_log_n": 4.871412664556724,
+        "hist_app_mean_logD": 3.299455033794561,
+        "hist_lm_logR": 1.3242576657916916,
+        "is_weekend": 0,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 1.1573822375333869,
+        "q50": 3.1760439487974943,
+        "q75": 7.037986162004792
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": -0.9992672427764544,
+        "hour_cos": 0.03827502467592246,
+        "log_use_today_min": 4.020669628377407,
+        "log_gap_prev_min": 0.21603132119762347,
+        "hist_log_n": 6.293536252953832,
+        "hist_app_mean_logD": 4.190943388420347,
+        "hist_lm_logR": -0.7917056374792308,
+        "is_weekend": 0,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 0.5391134790448441,
+        "q50": 1.479414533339206,
+        "q75": 3.278323342298935
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.8100122786943003,
+        "hour_cos": 0.586412916266744,
+        "log_use_today_min": 3.753069742035177,
+        "log_gap_prev_min": 2.3748420624761923,
+        "hist_log_n": 6.827673458962287,
+        "hist_app_mean_logD": 4.324374346450584,
+        "hist_lm_logR": -0.5612153016789132,
+        "is_weekend": 0,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 0.9053622289698336,
+        "q50": 2.4844603066638156,
+        "q75": 5.505464515051962
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.007359987988424332,
+        "hour_cos": 0.9999729149216043,
+        "log_use_today_min": 2.3986669990480234,
+        "log_gap_prev_min": 2.602989144530631,
+        "hist_log_n": 6.791734679232444,
+        "hist_app_mean_logD": 5.374236451864182,
+        "hist_lm_logR": 0.8230260316979319,
+        "is_weekend": 0,
+        "category": "social"
+      },
+      "expected": {
+        "q25": 2.4902251663754735,
+        "q50": 6.833580397488952,
+        "q75": 15.142940415759652
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": 0.9866303634973947,
+        "hour_cos": 0.16297400352509847,
+        "log_use_today_min": 1.9303299593066154,
+        "log_gap_prev_min": 2.976916600137268,
+        "hist_log_n": 8.436703838544181,
+        "hist_app_mean_logD": 3.6895470924129516,
+        "hist_lm_logR": 0.1463677012286866,
+        "is_weekend": 1,
+        "category": "utility"
+      },
+      "expected": {
+        "q25": 1.0389160485182696,
+        "q50": 2.8509535762681595,
+        "q75": 6.317598919212163
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.9732540285542527,
+        "hour_cos": -0.22973157358734533,
+        "log_use_today_min": 4.960927291689728,
+        "log_gap_prev_min": 1.7605688494764333,
+        "hist_log_n": 6.105076514807598,
+        "hist_app_mean_logD": 4.167885407297506,
+        "hist_lm_logR": 1.6288230199140763,
+        "is_weekend": 1,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 2.0057230786746323,
+        "q50": 5.50402834984262,
+        "q75": 12.196706338443786
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.9999962976350086,
+        "hour_cos": -0.0027211608322859067,
+        "log_use_today_min": 3.564080920079777,
+        "log_gap_prev_min": 2.879176934842088,
+        "hist_log_n": 7.217595449954967,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 0.4387057926642332,
+        "is_weekend": 1,
+        "category": "utility"
+      },
+      "expected": {
+        "q25": 0.818580218455763,
+        "q50": 2.246316441638633,
+        "q75": 4.977747249915201
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.9967315637564959,
+        "hour_cos": -0.08078483651979823,
+        "log_use_today_min": 2.6595370228152806,
+        "log_gap_prev_min": null,
+        "hist_log_n": 5.126608207430819,
+        "hist_app_mean_logD": 4.84068885506063,
+        "hist_lm_logR": -0.7456749203803192,
+        "is_weekend": 1,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 1.0485018754749822,
+        "q50": 2.877258634971126,
+        "q75": 6.375889875548677
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.4951570504537421,
+        "hour_cos": -0.8688034849066562,
+        "log_use_today_min": 3.9073614024226293,
+        "log_gap_prev_min": 0.624116139602261,
+        "hist_log_n": 7.370884013417738,
+        "hist_app_mean_logD": 3.228904746715715,
+        "hist_lm_logR": -0.2581913178846552,
+        "is_weekend": 0,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 0.8394674434390458,
+        "q50": 2.3036343633796026,
+        "q75": 5.104761468405646
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.040687952477352414,
+        "hour_cos": 0.9991719023887735,
+        "log_use_today_min": 5.556839466413774,
+        "log_gap_prev_min": -0.11235266431362723,
+        "hist_log_n": 6.673386800188253,
+        "hist_app_mean_logD": 3.3939351053484677,
+        "hist_lm_logR": -1.3418638661231301,
+        "is_weekend": 0,
+        "category": "rewards"
+      },
+      "expected": {
+        "q25": 1.5894470160328638,
+        "q50": 4.3616995435872905,
+        "q75": 9.665351464110756
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": -0.061046599676413224,
+        "hour_cos": 0.9981349170668,
+        "log_use_today_min": 0.9638975146091706,
+        "log_gap_prev_min": 1.2104121524215183,
+        "hist_log_n": 5.499078504590861,
+        "hist_app_mean_logD": 3.8388303011414457,
+        "hist_lm_logR": null,
+        "is_weekend": 1,
+        "category": "rewards"
+      },
+      "expected": {
+        "q25": 1.6970091566457366,
+        "q50": 4.656867444678709,
+        "q75": 10.319431708855461
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.16742889844029146,
+        "hour_cos": -0.9858841534212174,
+        "log_use_today_min": 2.020388845495686,
+        "log_gap_prev_min": null,
+        "hist_log_n": 6.300722946321867,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 0.5314388974171614,
+        "is_weekend": 1,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 1.3704200210131376,
+        "q50": 3.760654063886265,
+        "q75": 8.333458758257942
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.766602799702801,
+        "hour_cos": -0.6421215986772499,
+        "log_use_today_min": 2.793459791777863,
+        "log_gap_prev_min": 0.8276463736700335,
+        "hist_log_n": 6.38128544595905,
+        "hist_app_mean_logD": 4.046212479397241,
+        "hist_lm_logR": 0.35877343029065806,
+        "is_weekend": 1,
+        "category": "social"
+      },
+      "expected": {
+        "q25": 1.0700773556404526,
+        "q50": 2.936465240187379,
+        "q75": 6.507089340961943
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.7706312036160218,
+        "hour_cos": 0.6372813727179868,
+        "log_use_today_min": 6.005737618189244,
+        "log_gap_prev_min": 3.5749359388539927,
+        "hist_log_n": 6.24718614024857,
+        "hist_app_mean_logD": 4.656497573274369,
+        "hist_lm_logR": 1.4583022504879675,
+        "is_weekend": 0,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 1.6083082176263805,
+        "q50": 4.4134577296432695,
+        "q75": 9.780045531039638
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.40903062885166236,
+        "hour_cos": 0.912520654375129,
+        "log_use_today_min": 4.417708732805669,
+        "log_gap_prev_min": 0.8228689660530832,
+        "hist_log_n": 9.431243027581978,
+        "hist_app_mean_logD": 4.099222370417979,
+        "hist_lm_logR": 1.5458063093703096,
+        "is_weekend": 1,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 2.343264742979135,
+        "q50": 6.430297239769682,
+        "q75": 14.249281093295789
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.9582718289261566,
+        "hour_cos": 0.285858534744931,
+        "log_use_today_min": 5.070831888646063,
+        "log_gap_prev_min": 1.6054941340947346,
+        "hist_log_n": 6.514995398271208,
+        "hist_app_mean_logD": 2.5445188580837677,
+        "hist_lm_logR": 0.5446007716899433,
+        "is_weekend": 1,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 0.9000788691988816,
+        "q50": 2.469961913405583,
+        "q75": 5.4733366563800505
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.17837328229009053,
+        "hour_cos": -0.9839628916605848,
+        "log_use_today_min": 2.5007052338671,
+        "log_gap_prev_min": 0.7389755248930052,
+        "hist_log_n": 6.288141496316396,
+        "hist_app_mean_logD": 3.7549237295993585,
+        "hist_lm_logR": -0.8920720469042056,
+        "is_weekend": 0,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 0.7684951602680106,
+        "q50": 2.108874945801098,
+        "q75": 4.673182400881532
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.8675802964048117,
+        "hour_cos": 0.4972971237501168,
+        "log_use_today_min": 2.528495316129953,
+        "log_gap_prev_min": 1.1520516932378742,
+        "hist_log_n": 3.3972110199720587,
+        "hist_app_mean_logD": 4.470249074518843,
+        "hist_lm_logR": 1.1206945778526585,
+        "is_weekend": 0,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 2.386885384778232,
+        "q50": 6.549999332074074,
+        "q75": 14.51453613471935
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.9446472687146281,
+        "hour_cos": -0.32808769819972405,
+        "log_use_today_min": 4.640334418188124,
+        "log_gap_prev_min": 1.0585723671012601,
+        "hist_log_n": 5.27387175909283,
+        "hist_app_mean_logD": 2.305681781740544,
+        "hist_lm_logR": 1.0754059326424388,
+        "is_weekend": 0,
+        "category": "social"
+      },
+      "expected": {
+        "q25": 0.7032627256290023,
+        "q50": 1.9298666004319014,
+        "q75": 4.276507078404087
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.36923985324655273,
+        "hour_cos": -0.9293341330083945,
+        "log_use_today_min": 4.115470972981181,
+        "log_gap_prev_min": 1.6518092234710289,
+        "hist_log_n": 6.258231249861901,
+        "hist_app_mean_logD": 2.969276427961071,
+        "hist_lm_logR": 0.8955069649348841,
+        "is_weekend": 0,
+        "category": "email"
+      },
+      "expected": {
+        "q25": 0.7907026789992494,
+        "q50": 2.169815967009853,
+        "q75": 4.808225262655547
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.09022243009128378,
+        "hour_cos": 0.9959216400442473,
+        "log_use_today_min": 4.776320402534096,
+        "log_gap_prev_min": 2.61345045639481,
+        "hist_log_n": 5.598835912703663,
+        "hist_app_mean_logD": 4.581380432850675,
+        "hist_lm_logR": 1.3870654035100083,
+        "is_weekend": 0,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 1.7675781098852557,
+        "q50": 4.850520059727488,
+        "q75": 10.748558146310893
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": -0.09381620725953688,
+        "hour_cos": 0.9955895335204341,
+        "log_use_today_min": 3.7840854605634098,
+        "log_gap_prev_min": 3.2600402864546005,
+        "hist_log_n": 8.823543831766377,
+        "hist_app_mean_logD": 4.080354089076034,
+        "hist_lm_logR": -0.18272226140667946,
+        "is_weekend": 1,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 0.725310835054877,
+        "q50": 1.9903701767384754,
+        "q75": 4.410580579798391
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.5563180683898652,
+        "hour_cos": 0.8309694379355773,
+        "log_use_today_min": 4.411721910982065,
+        "log_gap_prev_min": 1.4657749898979928,
+        "hist_log_n": 6.411290296955494,
+        "hist_app_mean_logD": 4.197567218236768,
+        "hist_lm_logR": 2.138404325565287,
+        "is_weekend": 1,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 1.9569629817325718,
+        "q50": 5.37022276184115,
+        "q75": 11.900198515524709
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.9540239809802035,
+        "hour_cos": 0.29973028494745796,
+        "log_use_today_min": 4.250001301534341,
+        "log_gap_prev_min": 1.841221800698935,
+        "hist_log_n": 8.67808396364273,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": null,
+        "is_weekend": 0,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 1.0728452526118004,
+        "q50": 2.94406079690292,
+        "q75": 6.5239207903746435
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.9927846158719447,
+        "hour_cos": -0.11991124421002111,
+        "log_use_today_min": 5.084912367307993,
+        "log_gap_prev_min": -0.49307380152666913,
+        "hist_log_n": 6.764777246429214,
+        "hist_app_mean_logD": 4.24431263088069,
+        "hist_lm_logR": 1.2171951329635802,
+        "is_weekend": 1,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 1.5597536106089687,
+        "q50": 4.280216039212157,
+        "q75": 9.484787282547408
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.9025399959899133,
+        "hour_cos": -0.4306060329797148,
+        "log_use_today_min": 5.124311401981138,
+        "log_gap_prev_min": 0.9326394959177998,
+        "hist_log_n": 6.726601564535371,
+        "hist_app_mean_logD": 4.400734801332956,
+        "hist_lm_logR": -0.5648877653718485,
+        "is_weekend": 1,
+        "category": "messaging"
+      },
+      "expected": {
+        "q25": 1.2286974361470109,
+        "q50": 3.3717443817822,
+        "q75": 7.471650481973094
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": -0.2927359211502084,
+        "hour_cos": -0.956193327977318,
+        "log_use_today_min": 1.8543448994456084,
+        "log_gap_prev_min": 2.3116490005932904,
+        "hist_log_n": 6.530045501321337,
+        "hist_app_mean_logD": 6.096734141427411,
+        "hist_lm_logR": -0.011164976595624765,
+        "is_weekend": 0,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 1.149058637408775,
+        "q50": 3.15320264455878,
+        "q75": 6.9873707468071915
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.3726615329227562,
+        "hour_cos": -0.9279673388000579,
+        "log_use_today_min": 1.008993870755119,
+        "log_gap_prev_min": null,
+        "hist_log_n": 6.674459386220546,
+        "hist_app_mean_logD": 3.6805727789357086,
+        "hist_lm_logR": 1.778277686930394,
+        "is_weekend": 0,
+        "category": "rewards"
+      },
+      "expected": {
+        "q25": 2.3642598098729586,
+        "q50": 6.48791109714565,
+        "q75": 14.376951093298562
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.034568345335452014,
+        "hour_cos": -0.9994023361493453,
+        "log_use_today_min": 5.386699230244228,
+        "log_gap_prev_min": 1.3343203651248627,
+        "hist_log_n": 9.349288331403182,
+        "hist_app_mean_logD": 3.1980277201386613,
+        "hist_lm_logR": 0.4784016572540837,
+        "is_weekend": 0,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 0.8386322524140212,
+        "q50": 2.3013424641996285,
+        "q75": 5.0996827116335695
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.7570098898797566,
+        "hour_cos": -0.6534034179771627,
+        "log_use_today_min": 5.637287353905587,
+        "log_gap_prev_min": 2.2393626196930843,
+        "hist_log_n": 3.0507155018507133,
+        "hist_app_mean_logD": 4.210641129834543,
+        "hist_lm_logR": 1.2835319522181627,
+        "is_weekend": 1,
+        "category": "utility"
+      },
+      "expected": {
+        "q25": 1.676456078015359,
+        "q50": 4.60046647454434,
+        "q75": 10.194449418393257
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.5446933663404568,
+        "hour_cos": -0.8386352822679838,
+        "log_use_today_min": 2.6617700096325194,
+        "log_gap_prev_min": 1.708734658010238,
+        "hist_log_n": 3.546791327229588,
+        "hist_app_mean_logD": 4.219889743960848,
+        "hist_lm_logR": 0.8425278807188369,
+        "is_weekend": 1,
+        "category": "social"
+      },
+      "expected": {
+        "q25": 1.6210607504415817,
+        "q50": 4.448452741114916,
+        "q75": 9.85759307460241
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.9999865375712225,
+        "hour_cos": -0.0051888993358970474,
+        "log_use_today_min": 1.5310193826377372,
+        "log_gap_prev_min": 2.6603918661872292,
+        "hist_log_n": 5.8213722433934585,
+        "hist_app_mean_logD": 3.4220567526706254,
+        "hist_lm_logR": 0.5924558018106318,
+        "is_weekend": 1,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 0.7922759319541453,
+        "q50": 2.174133227431936,
+        "q75": 4.817792138806582
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.8653441546067699,
+        "hour_cos": -0.501178106153785,
+        "log_use_today_min": 4.1703914560644195,
+        "log_gap_prev_min": 1.4386003873054853,
+        "hist_log_n": 6.691197168317834,
+        "hist_app_mean_logD": 3.0042802144989786,
+        "hist_lm_logR": 1.6667273421390618,
+        "is_weekend": 1,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 1.2719584195951932,
+        "q50": 3.4904595134334793,
+        "q75": 7.7347184581258235
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.8742495240285941,
+        "hour_cos": -0.48547684778553196,
+        "log_use_today_min": 5.291159257710527,
+        "log_gap_prev_min": 0.5734286092766103,
+        "hist_log_n": 7.744872391074421,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 0.4961312761754598,
+        "is_weekend": 0,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 1.2268874468787978,
+        "q50": 3.3667774786483244,
+        "q75": 7.460644023596638
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": 0.7169269887668753,
+        "hour_cos": 0.6971482573869496,
+        "log_use_today_min": 6.459022411773699,
+        "log_gap_prev_min": 1.500943671114079,
+        "hist_log_n": 7.406397532597309,
+        "hist_app_mean_logD": 4.127237338957823,
+        "hist_lm_logR": -0.6331925609180777,
+        "is_weekend": 0,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 0.9047056617419571,
+        "q50": 2.4826585800574694,
+        "q75": 5.501471961067318
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.9267674303181511,
+        "hour_cos": 0.37563563475992373,
+        "log_use_today_min": 4.732609226812405,
+        "log_gap_prev_min": -2.8801045991404077,
+        "hist_log_n": 6.069242377930098,
+        "hist_app_mean_logD": 3.252221991314967,
+        "hist_lm_logR": 0.08173951670194102,
+        "is_weekend": 1,
+        "category": "messaging"
+      },
+      "expected": {
+        "q25": 1.1032235570059445,
+        "q50": 3.02742377476525,
+        "q75": 6.708649809896154
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.8070889739855488,
+        "hour_cos": 0.590429833317181,
+        "log_use_today_min": 3.5361031854166334,
+        "log_gap_prev_min": 1.564041236319288,
+        "hist_log_n": 8.25790849433611,
+        "hist_app_mean_logD": 4.6139203503102415,
+        "hist_lm_logR": 1.0723571344045957,
+        "is_weekend": 0,
+        "category": "social"
+      },
+      "expected": {
+        "q25": 2.114221244938053,
+        "q50": 5.801764856626206,
+        "q75": 12.856478510507056
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.33114617005409686,
+        "hour_cos": -0.9435794688623228,
+        "log_use_today_min": 2.8335526371560382,
+        "log_gap_prev_min": -3.842865733745139,
+        "hist_log_n": 8.275301461201709,
+        "hist_app_mean_logD": 3.76703873332211,
+        "hist_lm_logR": 0.9584924524710692,
+        "is_weekend": 0,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 0.879774727975414,
+        "q50": 2.4142440677561123,
+        "q75": 5.34986814241123
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.990346618582757,
+        "hour_cos": 0.1386130407346266,
+        "log_use_today_min": 4.0523818410467785,
+        "log_gap_prev_min": -1.2610618149491908,
+        "hist_log_n": 6.955607632276619,
+        "hist_app_mean_logD": 3.6482888156773607,
+        "hist_lm_logR": -0.4769092929162797,
+        "is_weekend": 0,
+        "category": "utility"
+      },
+      "expected": {
+        "q25": 0.7099598930494634,
+        "q50": 1.9482447104201548,
+        "q75": 4.317232233932902
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.9982781270113306,
+        "hour_cos": 0.05865817190085033,
+        "log_use_today_min": 3.633724642676999,
+        "log_gap_prev_min": 1.656429144283535,
+        "hist_log_n": 8.169964857189898,
+        "hist_app_mean_logD": 4.321740905992044,
+        "hist_lm_logR": 0.13944439646315632,
+        "is_weekend": 0,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 1.1093068017588068,
+        "q50": 3.044117181713985,
+        "q75": 6.74564173097659
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.33270771294452606,
+        "hour_cos": -0.9430299983283792,
+        "log_use_today_min": 2.669254942519518,
+        "log_gap_prev_min": 1.690980270345194,
+        "hist_log_n": 7.093774629497533,
+        "hist_app_mean_logD": 2.7899025448741703,
+        "hist_lm_logR": null,
+        "is_weekend": 0,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 0.6664354046438924,
+        "q50": 1.8288064785706422,
+        "q75": 4.052561896707418
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.13253602372679177,
+        "hour_cos": 0.9911781890329767,
+        "log_use_today_min": 6.797435676206186,
+        "log_gap_prev_min": -0.508584172756045,
+        "hist_log_n": 5.792811294798589,
+        "hist_app_mean_logD": 4.148538961059239,
+        "hist_lm_logR": 0.4019203933289119,
+        "is_weekend": 0,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 1.176595230202279,
+        "q50": 3.2287675064307733,
+        "q75": 7.154819453677337
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.914323770855397,
+        "hour_cos": -0.40498400221338066,
+        "log_use_today_min": 6.442279518546945,
+        "log_gap_prev_min": 0.09540849677807361,
+        "hist_log_n": 7.756901197986664,
+        "hist_app_mean_logD": 5.437627251290369,
+        "hist_lm_logR": -0.3371080371742263,
+        "is_weekend": 0,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 1.2129744614891842,
+        "q50": 3.3285979977271687,
+        "q75": 7.376039823299801
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.8966449623936237,
+        "hour_cos": 0.44275028110000914,
+        "log_use_today_min": 5.567658814599691,
+        "log_gap_prev_min": 2.8887161483106505,
+        "hist_log_n": 6.841058258687501,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 0.20963690772040966,
+        "is_weekend": 1,
+        "category": "utility"
+      },
+      "expected": {
+        "q25": 1.2856983363173662,
+        "q50": 3.5281640659549014,
+        "q75": 7.818270236113916
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.8301507808177329,
+        "hour_cos": -0.5575389503054549,
+        "log_use_today_min": 2.7962031475273337,
+        "log_gap_prev_min": null,
+        "hist_log_n": 6.670628209764125,
+        "hist_app_mean_logD": 3.5463973244438654,
+        "hist_lm_logR": 0.13632284977501252,
+        "is_weekend": 1,
+        "category": "email"
+      },
+      "expected": {
+        "q25": 0.5174242591410311,
+        "q50": 1.4198958078950925,
+        "q75": 3.146432230963894
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.987657811765902,
+        "hour_cos": -0.15662709490311771,
+        "log_use_today_min": 5.189001243411019,
+        "log_gap_prev_min": 4.058779286591864,
+        "hist_log_n": 8.96585727954818,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 1.2335126826215128,
+        "is_weekend": 1,
+        "category": "social"
+      },
+      "expected": {
+        "q25": 1.8961990834107771,
+        "q50": 5.203476802458207,
+        "q75": 11.530696149176253
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.39684097488096826,
+        "hour_cos": 0.9178873790697434,
+        "log_use_today_min": 4.8987818934310745,
+        "log_gap_prev_min": 1.0479276335863845,
+        "hist_log_n": 2.8459912729860077,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 1.2610041998718422,
+        "is_weekend": 1,
+        "category": "email"
+      },
+      "expected": {
+        "q25": 1.2815131099074013,
+        "q50": 3.5166791281507366,
+        "q75": 7.7928200740127895
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.33835356580151243,
+        "hour_cos": 0.9410190564007732,
+        "log_use_today_min": 4.633236216337692,
+        "log_gap_prev_min": 1.5977738140337059,
+        "hist_log_n": 4.457421633846965,
+        "hist_app_mean_logD": 3.6473955397020483,
+        "hist_lm_logR": 0.562576844778156,
+        "is_weekend": 1,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 1.5869225453098719,
+        "q50": 4.354771987846706,
+        "q75": 9.650000278099236
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.4912356135453359,
+        "hour_cos": -0.8710267343685482,
+        "log_use_today_min": 5.720745238253149,
+        "log_gap_prev_min": 3.2191064209516185,
+        "hist_log_n": 4.8171025470370274,
+        "hist_app_mean_logD": 3.5450800627893226,
+        "hist_lm_logR": null,
+        "is_weekend": 0,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 1.3938769286696122,
+        "q50": 3.8250236102676083,
+        "q75": 8.476099094471786
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.13606907851387545,
+        "hour_cos": 0.9906993519087336,
+        "log_use_today_min": 4.89304836817365,
+        "log_gap_prev_min": 1.226240374344801,
+        "hist_log_n": 6.101972428043251,
+        "hist_app_mean_logD": 4.614235233900294,
+        "hist_lm_logR": 0.7715603410034554,
+        "is_weekend": 1,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 1.1929283323974258,
+        "q50": 3.273588179074361,
+        "q75": 7.254140268792868
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.8134545763948204,
+        "hour_cos": 0.5816284485325002,
+        "log_use_today_min": 5.034043955643284,
+        "log_gap_prev_min": -0.293873303611349,
+        "hist_log_n": 6.271434238059507,
+        "hist_app_mean_logD": 2.4252936936667924,
+        "hist_lm_logR": 0.07198642238664432,
+        "is_weekend": 1,
+        "category": "utility"
+      },
+      "expected": {
+        "q25": 0.7310417902286048,
+        "q50": 2.006096844135013,
+        "q75": 4.445430244757589
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.8284804939273545,
+        "hour_cos": 0.5600179204113801,
+        "log_use_today_min": 4.895116808918908,
+        "log_gap_prev_min": 0.9033326235801669,
+        "hist_log_n": 4.317610675495091,
+        "hist_app_mean_logD": 4.569365055639043,
+        "hist_lm_logR": -0.16956016012123576,
+        "is_weekend": 1,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 0.9807248737219434,
+        "q50": 2.6912675861157855,
+        "q75": 5.963741161864706
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.6206536155709547,
+        "hour_cos": -0.7840848738999507,
+        "log_use_today_min": 4.496133087799997,
+        "log_gap_prev_min": 1.0027403403578845,
+        "hist_log_n": 5.132018878948327,
+        "hist_app_mean_logD": 3.543526878597499,
+        "hist_lm_logR": -0.01844707497277498,
+        "is_weekend": 0,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 0.9280181144829462,
+        "q50": 2.546631718799812,
+        "q75": 5.643233873832753
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.34058156191233885,
+        "hour_cos": -0.9402149752505284,
+        "log_use_today_min": 1.6337235969120005,
+        "log_gap_prev_min": -0.7799326877243071,
+        "hist_log_n": 5.325911137582779,
+        "hist_app_mean_logD": 4.168631778173568,
+        "hist_lm_logR": null,
+        "is_weekend": 0,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 1.1410749288320823,
+        "q50": 3.1312940576704866,
+        "q75": 6.93882219589458
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.35140789328165134,
+        "hour_cos": -0.9362224588949741,
+        "log_use_today_min": 4.149623054041808,
+        "log_gap_prev_min": 0.7073724201235543,
+        "hist_log_n": 10.501304602805813,
+        "hist_app_mean_logD": 2.926132517056331,
+        "hist_lm_logR": -0.18173174263768654,
+        "is_weekend": 1,
+        "category": "rewards"
+      },
+      "expected": {
+        "q25": 1.2010193893778927,
+        "q50": 3.29579134733531,
+        "q75": 7.303341600226708
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": 0.4359690370286432,
+        "hour_cos": 0.8999616651570874,
+        "log_use_today_min": 3.287542127819453,
+        "log_gap_prev_min": 0.055050753474500835,
+        "hist_log_n": 9.478658039926863,
+        "hist_app_mean_logD": 4.9548793397402795,
+        "hist_lm_logR": 0.7877498348853696,
+        "is_weekend": 1,
+        "category": "email"
+      },
+      "expected": {
+        "q25": 1.1618653889548758,
+        "q50": 3.188346440992387,
+        "q75": 7.065247991885519
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.9455707827536015,
+        "hour_cos": 0.3254164943618276,
+        "log_use_today_min": 2.3125010395907752,
+        "log_gap_prev_min": 2.290280883081998,
+        "hist_log_n": 6.026346037228597,
+        "hist_app_mean_logD": 4.886310848744376,
+        "hist_lm_logR": 1.202927726798615,
+        "is_weekend": 1,
+        "category": "email"
+      },
+      "expected": {
+        "q25": 1.3397733518434485,
+        "q50": 3.6765546496990984,
+        "q75": 8.147097825341355
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.6225297364921494,
+        "hour_cos": 0.7825961456479421,
+        "log_use_today_min": 6.3030238367010725,
+        "log_gap_prev_min": 1.0969251583992206,
+        "hist_log_n": 6.101469212438097,
+        "hist_app_mean_logD": 4.649990905421277,
+        "hist_lm_logR": -0.4915663814787652,
+        "is_weekend": 1,
+        "category": "messaging"
+      },
+      "expected": {
+        "q25": 1.1619536118920666,
+        "q50": 3.188588538993137,
+        "q75": 7.0657844713570235
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": 0.06916449957069826,
+        "hour_cos": 0.9976052686304012,
+        "log_use_today_min": 6.366592213237514,
+        "log_gap_prev_min": 0.6712078703527695,
+        "hist_log_n": 4.876161610930377,
+        "hist_app_mean_logD": 2.6057730460368416,
+        "hist_lm_logR": 0.6876000095374943,
+        "is_weekend": 0,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 0.8363376837168461,
+        "q50": 2.2950457967811837,
+        "q75": 5.085729548871279
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.9010581231252375,
+        "hour_cos": 0.4336983499507744,
+        "log_use_today_min": 5.868359553388809,
+        "log_gap_prev_min": 0.9080879901952241,
+        "hist_log_n": 3.692488244877688,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 0.5083623292842887,
+        "is_weekend": 0,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 1.2589907408189194,
+        "q50": 3.454874106666645,
+        "q75": 7.655862622239448
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.5677646125619492,
+        "hour_cos": 0.8231909527699995,
+        "log_use_today_min": 4.380825725038403,
+        "log_gap_prev_min": 1.3497610119439891,
+        "hist_log_n": 6.486244188293847,
+        "hist_app_mean_logD": 4.191687818491821,
+        "hist_lm_logR": 0.9189970955120937,
+        "is_weekend": 1,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 1.398781244524211,
+        "q50": 3.8384818457475185,
+        "q75": 8.505922005174416
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.3059894354072982,
+        "hour_cos": -0.9520349076683705,
+        "log_use_today_min": 5.856778046959027,
+        "log_gap_prev_min": 1.877793596610076,
+        "hist_log_n": 5.112220527866981,
+        "hist_app_mean_logD": 2.5309914918357093,
+        "hist_lm_logR": null,
+        "is_weekend": 1,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 1.0804966700482477,
+        "q50": 2.965057523188043,
+        "q75": 6.570448694718677
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.8091631383064951,
+        "hour_cos": 0.5875840498226479,
+        "log_use_today_min": 4.053192823221041,
+        "log_gap_prev_min": null,
+        "hist_log_n": 6.5361998209430405,
+        "hist_app_mean_logD": 3.837137002200782,
+        "hist_lm_logR": -0.3939265593777743,
+        "is_weekend": 0,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 1.068811246940104,
+        "q50": 2.9329908332491565,
+        "q75": 6.499390194367438
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.9563280369201581,
+        "hour_cos": 0.2922955452969422,
+        "log_use_today_min": 4.310200476843655,
+        "log_gap_prev_min": -0.3465081486647099,
+        "hist_log_n": 4.172748382979943,
+        "hist_app_mean_logD": 4.15837634506377,
+        "hist_lm_logR": -0.25407752966317454,
+        "is_weekend": 0,
+        "category": "messaging"
+      },
+      "expected": {
+        "q25": 1.2679045504095008,
+        "q50": 3.479335041086405,
+        "q75": 7.710067073037794
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.8442816108346698,
+        "hour_cos": -0.5358997682462786,
+        "log_use_today_min": 2.5636145012253877,
+        "log_gap_prev_min": 2.532133808231868,
+        "hist_log_n": 5.480111192909964,
+        "hist_app_mean_logD": 4.316620666429803,
+        "hist_lm_logR": 0.6907412295270412,
+        "is_weekend": 0,
+        "category": "messaging"
+      },
+      "expected": {
+        "q25": 1.4135559869960184,
+        "q50": 3.8790261274038813,
+        "q75": 8.595766509169376
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": -0.9875076398114304,
+        "hour_cos": -0.15757113096648862,
+        "log_use_today_min": 4.571856550874045,
+        "log_gap_prev_min": null,
+        "hist_log_n": 6.900347441539243,
+        "hist_app_mean_logD": 4.003657817900726,
+        "hist_lm_logR": 1.4216609970708813,
+        "is_weekend": 0,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 0.9528507423956273,
+        "q50": 2.614776463947186,
+        "q75": 5.7942398992821635
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.5848677978971251,
+        "hour_cos": -0.8111286328215567,
+        "log_use_today_min": 4.118316129012609,
+        "log_gap_prev_min": -0.8498114699609238,
+        "hist_log_n": 7.239703942596168,
+        "hist_app_mean_logD": 4.097815901371192,
+        "hist_lm_logR": -0.9502129308145291,
+        "is_weekend": 1,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 0.9667020555637418,
+        "q50": 2.6527867063233312,
+        "q75": 5.878469073742751
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.2901440992785584,
+        "hour_cos": 0.9569829683196217,
+        "log_use_today_min": 2.2817653963136193,
+        "log_gap_prev_min": 1.6457584472711302,
+        "hist_log_n": 7.319656214733311,
+        "hist_app_mean_logD": 5.074657032152344,
+        "hist_lm_logR": 0.9220820203525921,
+        "is_weekend": 0,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 1.5019412512958303,
+        "q50": 4.121569579980574,
+        "q75": 9.133233084078055
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": 0.03729083002831293,
+        "hour_cos": -0.9993044551065503,
+        "log_use_today_min": 3.967969691490762,
+        "log_gap_prev_min": 1.6719890527628964,
+        "hist_log_n": 4.60901387065498,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 1.539298526371982,
+        "is_weekend": 1,
+        "category": "shopping_finance"
+      },
+      "expected": {
+        "q25": 1.3282112281183256,
+        "q50": 3.6448263131983714,
+        "q75": 8.07678910265504
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.9505271809226757,
+        "hour_cos": -0.3106413982829573,
+        "log_use_today_min": 3.9295252064799295,
+        "log_gap_prev_min": null,
+        "hist_log_n": 8.001564612615168,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 0.557299561568185,
+        "is_weekend": 0,
+        "category": "social"
+      },
+      "expected": {
+        "q25": 1.6375148130319206,
+        "q50": 4.493605348635968,
+        "q75": 9.957649444109483
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.14256246680589996,
+        "hour_cos": -0.9897858066562769,
+        "log_use_today_min": 6.458977468347373,
+        "log_gap_prev_min": 1.358290841680471,
+        "hist_log_n": 5.420473789861705,
+        "hist_app_mean_logD": 3.59495398237654,
+        "hist_lm_logR": 1.0716336197166134,
+        "is_weekend": 1,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 2.293915051560627,
+        "q50": 6.294873709217828,
+        "q75": 13.949187974497908
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 1.6094379124341003,
+        "hour_sin": 0.7718480596555991,
+        "hour_cos": -0.6358070248164035,
+        "log_use_today_min": 5.241811051186319,
+        "log_gap_prev_min": 2.0370902461046474,
+        "hist_log_n": 7.655586831973976,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": 0.1550035723893014,
+        "is_weekend": 0,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 0.6190883879807412,
+        "q50": 1.6988786112766896,
+        "q75": 3.764646947539334
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.9871075671334869,
+        "hour_cos": 0.16005827347503346,
+        "log_use_today_min": 4.052373955310475,
+        "log_gap_prev_min": 1.5526417230190241,
+        "hist_log_n": 6.651945688268931,
+        "hist_app_mean_logD": 2.409687872232379,
+        "hist_lm_logR": 0.5819179059277368,
+        "is_weekend": 1,
+        "category": "messaging"
+      },
+      "expected": {
+        "q25": 0.7419308979138913,
+        "q50": 2.0359783158304525,
+        "q75": 4.511646389018586
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.2847979214509938,
+        "hour_cos": 0.958587577604255,
+        "log_use_today_min": 4.372167220119241,
+        "log_gap_prev_min": 1.8981364446305462,
+        "hist_log_n": 4.521830736802175,
+        "hist_app_mean_logD": 3.9350214144448854,
+        "hist_lm_logR": -0.5162984866323519,
+        "is_weekend": 1,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 1.103071428722852,
+        "q50": 3.027006310165148,
+        "q75": 6.707724725065463
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": 0.8007679859414948,
+        "hour_cos": -0.5989746511257401,
+        "log_use_today_min": 4.09652396716191,
+        "log_gap_prev_min": -0.8329481663402736,
+        "hist_log_n": 6.175375001685891,
+        "hist_app_mean_logD": 4.888890807388684,
+        "hist_lm_logR": -1.0454076557516183,
+        "is_weekend": 1,
+        "category": "social"
+      },
+      "expected": {
+        "q25": 1.0357733284373056,
+        "q50": 2.84232944435027,
+        "q75": 6.298488188354552
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.9707473540470375,
+        "hour_cos": -0.24010325822586345,
+        "log_use_today_min": 3.7635471258833797,
+        "log_gap_prev_min": 1.4945042791589658,
+        "hist_log_n": 7.238384688362382,
+        "hist_app_mean_logD": 2.959526154267434,
+        "hist_lm_logR": 1.358750416785031,
+        "is_weekend": 1,
+        "category": "browser_search"
+      },
+      "expected": {
+        "q25": 0.91065981805345,
+        "q50": 2.498997747456145,
+        "q75": 5.537678901495235
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": 0.11558917704889339,
+        "hour_cos": 0.9932971066851849,
+        "log_use_today_min": 2.5784953654984744,
+        "log_gap_prev_min": null,
+        "hist_log_n": 7.624561079887054,
+        "hist_app_mean_logD": 4.135133386199471,
+        "hist_lm_logR": -0.051194116186473404,
+        "is_weekend": 1,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 1.175516392172517,
+        "q50": 3.225807000484647,
+        "q75": 7.148259091095057
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": 0.37291871897753176,
+        "hour_cos": -0.9278640143017493,
+        "log_use_today_min": 3.833425873059861,
+        "log_gap_prev_min": null,
+        "hist_log_n": 6.448644159006828,
+        "hist_app_mean_logD": 3.10058921262777,
+        "hist_lm_logR": 0.3360527072704916,
+        "is_weekend": 1,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 0.9304513291795803,
+        "q50": 2.553308853252678,
+        "q75": 5.6580301363022665
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.7863249283818997,
+        "hour_cos": -0.6178131651277757,
+        "log_use_today_min": 3.031663319749409,
+        "log_gap_prev_min": 2.218119716320336,
+        "hist_log_n": 9.057605255612627,
+        "hist_app_mean_logD": 3.3021003555069575,
+        "hist_lm_logR": -0.3448085951149047,
+        "is_weekend": 0,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 0.6718702375125681,
+        "q50": 1.843720538494415,
+        "q75": 4.0856108560590565
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.6393783375612949,
+        "hour_cos": -0.7688922820898613,
+        "log_use_today_min": 2.3522834429993473,
+        "log_gap_prev_min": 3.0345530366787212,
+        "hist_log_n": 8.239920962715422,
+        "hist_app_mean_logD": 5.077781788616326,
+        "hist_lm_logR": -0.36201633191616023,
+        "is_weekend": 0,
+        "category": "email"
+      },
+      "expected": {
+        "q25": 0.833559204960373,
+        "q50": 2.2874212019367306,
+        "q75": 5.068833752128141
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": -0.9860151335208148,
+        "hour_cos": 0.16665580238302474,
+        "log_use_today_min": 4.725770176143884,
+        "log_gap_prev_min": 3.4571692896446917,
+        "hist_log_n": 6.26824324024005,
+        "hist_app_mean_logD": 3.408968290614838,
+        "hist_lm_logR": 0.5420780058678535,
+        "is_weekend": 0,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 1.7701164855775926,
+        "q50": 4.857485772951672,
+        "q75": 10.763993887777524
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 3.4011973816621555,
+        "hour_sin": -0.9285694311809704,
+        "hour_cos": 0.37115874161367834,
+        "log_use_today_min": 4.564140498259483,
+        "log_gap_prev_min": 2.813965103516712,
+        "hist_log_n": 7.8384795991412775,
+        "hist_app_mean_logD": 4.2390745046529394,
+        "hist_lm_logR": null,
+        "is_weekend": 0,
+        "category": "messaging"
+      },
+      "expected": {
+        "q25": 1.7499033776011805,
+        "q50": 4.8020177372475015,
+        "q75": 10.6410789426404
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": -0.9711929329542299,
+        "hour_cos": -0.23829453829192274,
+        "log_use_today_min": 1.6295515475587519,
+        "log_gap_prev_min": 0.9033235971742247,
+        "hist_log_n": 9.684614618209485,
+        "hist_app_mean_logD": 2.3112754567408134,
+        "hist_lm_logR": 0.9456652589088643,
+        "is_weekend": 1,
+        "category": "social"
+      },
+      "expected": {
+        "q25": 0.8333607585951337,
+        "q50": 2.2868766330319734,
+        "q75": 5.067627009249979
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.302585092994046,
+        "hour_sin": 0.6019149683043201,
+        "hour_cos": 0.7985601861670849,
+        "log_use_today_min": 3.8716477523340256,
+        "log_gap_prev_min": 1.5235822015053415,
+        "hist_log_n": 9.726243901328688,
+        "hist_app_mean_logD": 5.395792523030208,
+        "hist_lm_logR": 1.0002031099899553,
+        "is_weekend": 0,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 1.9108914486389204,
+        "q50": 5.243795027641804,
+        "q75": 11.620039721083117
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": 0.15629517983500504,
+        "hour_cos": -0.9877103911371711,
+        "log_use_today_min": 5.378555558650158,
+        "log_gap_prev_min": 2.0789900404665653,
+        "hist_log_n": 4.753266180172503,
+        "hist_app_mean_logD": 4.355101103162174,
+        "hist_lm_logR": 0.9038872849654556,
+        "is_weekend": 0,
+        "category": "calls"
+      },
+      "expected": {
+        "q25": 1.1987535529315236,
+        "q50": 3.2895735258576,
+        "q75": 7.28956315691061
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": -0.6049625172836534,
+        "hour_cos": -0.7962539498689004,
+        "log_use_today_min": 5.464145263460004,
+        "log_gap_prev_min": 1.213030355708242,
+        "hist_log_n": 5.223454301790644,
+        "hist_app_mean_logD": 3.7064356438907096,
+        "hist_lm_logR": 0.8437313111106685,
+        "is_weekend": 1,
+        "category": "games"
+      },
+      "expected": {
+        "q25": 1.74291425947476,
+        "q50": 4.782838467328727,
+        "q75": 10.59857844879906
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.70805020110221,
+        "hour_sin": 0.9996119520207206,
+        "hour_cos": 0.027855796117225537,
+        "log_use_today_min": 5.419159924609795,
+        "log_gap_prev_min": 1.22588772649742,
+        "hist_log_n": 8.98451904368748,
+        "hist_app_mean_logD": 4.332707123203626,
+        "hist_lm_logR": null,
+        "is_weekend": 0,
+        "category": "social"
+      },
+      "expected": {
+        "q25": 1.5936167013376212,
+        "q50": 4.373141834086571,
+        "q75": 9.69070712149266
+      }
+    },
+    {
+      "input": {
+        "log_elapsed_min": 2.995732273553991,
+        "hour_sin": 0.26418707645979955,
+        "hour_cos": 0.9644714555815657,
+        "log_use_today_min": 4.089383890045986,
+        "log_gap_prev_min": 2.1553467318391153,
+        "hist_log_n": 5.017971235268275,
+        "hist_app_mean_logD": null,
+        "hist_lm_logR": -0.11160606617623725,
+        "is_weekend": 0,
+        "category": "media"
+      },
+      "expected": {
+        "q25": 1.1945245590228173,
+        "q50": 3.277968482961941,
+        "q75": 7.263846846738
+      }
+    }
+  ]
+}

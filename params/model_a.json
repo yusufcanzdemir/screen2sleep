@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "model": "weibull_aft",
+  "trained_on": "LSApp",
+  "created": "2026-10-23",
+  "target": "remaining_min",
+  "min_elapsed_min": 5,
+  "landmarks_min": [
+    5,
+    10,
+    15,
+    20,
+    30
+  ],
+  "session_rules": {
+    "merge_gap_s": 30,
+    "utc_offset_h": -5
+  },
+  "feature_spec": [
+    {
+      "name": "log_elapsed_min",
+      "type": "numeric",
+      "mean": 1.8440134076619057,
+      "std": 0.42891695966179944,
+      "fill": null,
+      "definition": "ln(minutes the current app session has lasted)"
+    },
+    {
+      "name": "hour_sin",
+      "type": "numeric",
+      "mean": -0.18041465939782572,
+      "std": 0.6708628012628568,
+      "fill": null,
+      "definition": "sin(2*pi*local_hour/24) at the prediction moment, local_hour fractional"
+    },
+    {
+      "name": "hour_cos",
+      "type": "numeric",
+      "mean": -0.06814685028260445,
+      "std": 0.716118904527536,
+      "fill": null,
+      "definition": "cos(2*pi*local_hour/24) at the prediction moment, local_hour fractional"
+    },
+    {
+      "name": "log_use_today_min",
+      "type": "numeric",
+      "mean": 4.036952427186144,
+      "std": 1.3473950628796822,
+      "fill": null,
+      "definition": "ln(1 + minutes of earlier app sessions today, before this session started)"
+    },
+    {
+      "name": "log_gap_prev_min",
+      "type": "numeric",
+      "mean": 1.0505026022626234,
+      "std": 1.3412320837677376,
+      "fill": 1.0505026022626234,
+      "definition": "ln(1 + minutes since the user's previous app session ended)"
+    },
+    {
+      "name": "hist_log_n",
+      "type": "numeric",
+      "mean": 6.668538493443325,
+      "std": 1.5596681589154544,
+      "fill": null,
+      "definition": "ln(1 + number of the user's earlier app sessions)"
+    },
+    {
+      "name": "hist_app_mean_logD",
+      "type": "numeric",
+      "mean": 3.8572106539298403,
+      "std": 0.8261651508821976,
+      "fill": 3.8572106539298403,
+      "definition": "mean ln(1 + duration_s) over the user's earlier sessions of the same app"
+    },
+    {
+      "name": "hist_lm_logR",
+      "type": "numeric",
+      "mean": 0.6692211264802754,
+      "std": 0.7313897994693931,
+      "fill": 0.6692211264802755,
+      "definition": "mean ln(remaining minutes) over the user's earlier sessions that reached this elapsed landmark"
+    },
+    {
+      "name": "is_weekend",
+      "type": "binary",
+      "definition": "1 if the local day at the prediction moment is Saturday or Sunday"
+    },
+    {
+      "name": "category",
+      "type": "one_hot",
+      "prefix": "cat_",
+      "levels": [
+        "social",
+        "messaging",
+        "calls",
+        "browser_search",
+        "email",
+        "media",
+        "rewards",
+        "games",
+        "shopping_finance"
+      ],
+      "reference": "utility",
+      "mapping": "shared/app_categories.json"
+    }
+  ],
+  "lambda_coef": {
+    "intercept": 1.312978816603612,
+    "log_elapsed_min": 0.14236444673652487,
+    "hour_sin": 0.008779649197355074,
+    "hour_cos": 0.056521935398003306,
+    "log_use_today_min": 0.015605342003208475,
+    "log_gap_prev_min": 0.019325424052571587,
+    "hist_log_n": 0.004629038244352564,
+    "hist_app_mean_logD": 0.21064188004738837,
+    "hist_lm_logR": 0.20651635723038497,
+    "is_weekend": 0.016879037187949836,
+    "cat_social": 0.12678300830864242,
+    "cat_messaging": 0.0027036859007142176,
+    "cat_calls": -0.13798141452538576,
+    "cat_browser_search": -0.09227032442263043,
+    "cat_email": -0.41953988699382183,
+    "cat_media": 0.03422941970187643,
+    "cat_rewards": 0.6627993819975223,
+    "cat_games": 0.4067294270490732,
+    "cat_shopping_finance": -0.07967930184393161
+  },
+  "rho_log": -0.137961889721088,
+  "prediction": "z = (x - mean) / std after fill for numeric; lambda = exp(intercept + sum(coef * z)); rho = exp(rho_log); r_q = lambda * (-ln(1 - q))^(1/rho)"
+}
