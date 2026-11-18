@@ -1,0 +1,69 @@
+package com.screen2sleep.core.night
+
+import com.screen2sleep.core.session.AppSession
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class NightsTest {
+    private val min = 60_000L
+    private val target = 1_000 * min
+    private val end = target + 300 * min
+
+    private fun s(
+        app: String,
+        startMin: Long,
+        endMin: Long,
+    ) = AppSession(app, target + startMin * min, target + endMin * min, censored = false)
+
+    @Test
+    fun countsOnlyThePartAfterBedtime() {
+        val use = Nights.usePastBedtime(1, listOf(s("tiktok", -20, 15), s("mail", -30, -5)), target, end)
+        assertEquals(mapOf("tiktok" to 15.0), use.minutesPerApp)
+    }
+
+    @Test
+    fun clipsAtTheEndOfTheNightWindow() {
+        val use = Nights.usePastBedtime(1, listOf(s("youtube", 290, 330)), target, end)
+        assertEquals(10.0, use.totalMin, 1e-9)
+    }
+
+    @Test
+    fun addsSessionsOfTheSameApp() {
+        val use = Nights.usePastBedtime(1, listOf(s("insta", 0, 10), s("insta", 30, 35)), target, end)
+        assertEquals(15.0, use.minutesPerApp.getValue("insta"), 1e-9)
+    }
+
+    @Test
+    fun coveredNeedsReadsWithoutGaps() {
+        assertEquals(true, Nights.covered(listOf(0L to 50L, 40L to 100L), 10, 90))
+        assertEquals(false, Nights.covered(listOf(0L to 40L, 60L to 100L), 10, 90))
+        assertEquals(false, Nights.covered(listOf(20L to 100L), 10, 90))
+        assertEquals(false, Nights.covered(emptyList(), 10, 90))
+        assertEquals(true, Nights.covered(listOf(60L to 100L, 0L to 61L), 10, 90))
+    }
+
+    @Test
+    fun depthNeedsEnoughNights() {
+        assertEquals(SeaDepth.UNKNOWN, Nights.depth(listOf(night(1, 0.0), night(2, 0.0))))
+    }
+
+    @Test
+    fun depthFollowsTheMedianNotOneLateNight() {
+        val calm = (1L..6L).map { night(it, 0.0) } + night(7, 120.0)
+        assertEquals(SeaDepth.DEEP, Nights.depth(calm))
+        assertEquals(SeaDepth.MID, Nights.depth((1L..7L).map { night(it, 12.0) }))
+        assertEquals(SeaDepth.SURFACE, Nights.depth((1L..7L).map { night(it, 45.0) }))
+    }
+
+    @Test
+    fun depthUsesOnlyTheLatestNights() {
+        val old = (1L..7L).map { night(it, 60.0) }
+        val recent = (8L..14L).map { night(it, 0.0) }
+        assertEquals(SeaDepth.DEEP, Nights.depth(old + recent))
+    }
+
+    private fun night(
+        n: Long,
+        minutes: Double,
+    ) = NightUse(n, if (minutes > 0) mapOf("app" to minutes) else emptyMap())
+}

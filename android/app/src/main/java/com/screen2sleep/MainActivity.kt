@@ -4,21 +4,16 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.ui.Modifier
-import com.screen2sleep.home.HomeScreen
+import com.screen2sleep.ui.AppRoot
+import com.screen2sleep.ui.theme.Screen2SleepTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MaterialTheme {
-                Scaffold { padding ->
-                    HomeScreen(Modifier.padding(padding))
-                }
+            Screen2SleepTheme {
+                AppRoot()
             }
         }
     }

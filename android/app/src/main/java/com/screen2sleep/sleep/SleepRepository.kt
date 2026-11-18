@@ -1,0 +1,213 @@
+package com.screen2sleep.sleep
+
+import android.content.Context
+import android.content.pm.PackageManager
+import androidx.work.WorkManager
+import com.screen2sleep.core.modelb.ModelB
+import com.screen2sleep.core.modelb.ModelBParams
+import com.screen2sleep.core.modelb.NightSums
+import com.screen2sleep.core.modelb.RegularityGroup
+import com.screen2sleep.core.modelb.SleepCost
+import com.screen2sleep.core.modelb.Slope
+import com.screen2sleep.core.night.NightUse
+import com.screen2sleep.core.night.Nights
+import com.screen2sleep.core.night.SeaDepth
+import com.screen2sleep.core.session.SessionBuilder
+import com.screen2sleep.core.usage.UsageEventTypes
+import com.screen2sleep.core.usage.UsageSync
+import com.screen2sleep.core.usage.toAppEvent
+import com.screen2sleep.data.DiaryDao
+import com.screen2sleep.data.DiaryEntry
+import com.screen2sleep.data.UsageDao
+import com.screen2sleep.settings.SettingsStore
+import com.screen2sleep.settings.UserSettings
+import com.screen2sleep.usage.hasUsageAccess
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlin.math.sqrt
+
+data class Weekly(
+    val nightsWithData: Int,
+    val nightsPastBedtime: Int,
+    val totalPastMin: Double,
+    val perApp: List<Pair<String, Double>>,
+    val sleepCost: SleepCost?,
+    val slope: Slope?,
+    val diaryNights: Int,
+)
+
+/** What the morning diary opens with; times in minutes after 00:00 of the evening's date. */
+data class DiaryDraft(
+    val night: Long,
+    val inBedMin: Int,
+    val trySleepMin: Int,
+    val wakeMin: Int,
+    val wakeFromPhone: Boolean,
+    val bedFromPhone: Boolean,
+    val existing: DiaryEntry?,
+)
+
+/**
+ * Everything the screens read. Nights without usage data are left out, never counted as zero use, and every
+ * number comes from this phone only.
+ */
+class SleepRepository(
+    private val context: Context,
+    private val usageDao: UsageDao,
+    private val diaryDao: DiaryDao,
+    private val settings: SettingsStore,
+    private val usageSync: UsageSync,
+    private val zone: () -> ZoneId = ZoneId::systemDefault,
+    private val now: () -> Long = System::currentTimeMillis,
+) {
+    val modelB: ModelB by lazy {
+        ModelB(ModelBParams.parse(context.assets.open("params/model_b.json").bufferedReader().readText()))
+    }
+
+    suspend fun refresh() {
+        if (hasUsageAccess(context)) usageSync.sync()
+    }
+
+    fun today(): Long = Instant.ofEpochMilli(now()).atZone(zone()).toLocalDate().toEpochDay()
+
+    /** Epoch ms of [minutes] after 00:00 of the evening [night] (minutes may pass 1440 into the next day). */
+    fun at(
+        night: Long,
+        minutes: Int,
+    ): Long =
+        LocalDate
+            .ofEpochDay(night)
+            .atStartOfDay(zone())
+            .plusMinutes(minutes.toLong())
+            .toInstant()
+            .toEpochMilli()
+
+    suspend fun recentNights(
+        s: UserSettings,
+        count: Int = 7,
+    ): List<NightUse> {
+        val today = today()
+        return (today - count until today).mapNotNull { night ->
+            val target = at(night, s.bedtimeMin)
+            val end = maxOf(at(night, NIGHT_END_MIN), target + 60 * 60_000L)
+            val windows = usageDao.okWindows(target, end).map { it.start to it.end }
+            if (!Nights.covered(windows, target, end)) return@mapNotNull null
+            val events =
+                usageDao
+                    .eventsBetween(target - LOOKBACK_MS, end)
+                    .mapNotNull { it.toRaw().toAppEvent() }
+            Nights.usePastBedtime(night, SessionBuilder.build(events), target, end)
+        }
+    }
+
+    suspend fun depth(s: UserSettings): SeaDepth = Nights.depth(recentNights(s))
+
+    suspend fun lastNight(s: UserSettings): NightUse? = recentNights(s, count = 1).firstOrNull()
+
+    /** The person's own slope from diary nights, and the group prior it started from. */
+    suspend fun personalSlope(s: UserSettings): Triple<RegularityGroup, Slope, Int> {
+        val diary = diaryDao.all().filter { modelB.isValidNight(it.asleepMin.toDouble()) }
+        var sums = NightSums.EMPTY
+        diary.forEach { sums = modelB.addNight(sums, it.inBedMin.toDouble(), it.asleepMin.toDouble()) }
+        val weekdayWakes =
+            diary
+                .filter { LocalDate.ofEpochDay(it.night + 1).dayOfWeek !in WEEKEND }
+                .map { it.wakeMin.toDouble() }
+        val group = modelB.groupFor(sd(weekdayWakes), weekdayWakes.size, s.fixedWeekdayWake)
+        return Triple(group, modelB.slope(sums, group), diary.size)
+    }
+
+    suspend fun weekly(s: UserSettings): Weekly {
+        val nights = recentNights(s)
+        val perApp = HashMap<String, Double>()
+        nights.forEach { n -> n.minutesPerApp.forEach { (app, m) -> perApp.merge(app, m, Double::plus) } }
+        val total = perApp.values.sum()
+        val (_, slope, diaryNights) = personalSlope(s)
+        return Weekly(
+            nightsWithData = nights.size,
+            nightsPastBedtime = nights.count { it.totalMin >= 1.0 },
+            totalPastMin = total,
+            perApp =
+                perApp.entries
+                    .sortedByDescending { it.value }
+                    .filter { it.value >= 1.0 }
+                    .map { label(it.key) to it.value },
+            sleepCost = if (nights.isEmpty()) null else modelB.sleepCost(total, total, slope),
+            slope = slope,
+            diaryNights = diaryNights,
+        )
+    }
+
+    /** Last night's diary, opened with the phone's guesses: first unlock this morning, last use last night. */
+    suspend fun diaryDraft(s: UserSettings): DiaryDraft {
+        val night = today() - 1
+        val existing = diaryDao.forNight(night)
+        val events = usageDao.eventsBetween(at(night, EVENING_FROM_MIN), at(night, MORNING_TO_MIN))
+        val morningFrom = at(night, WAKE_SEARCH_FROM_MIN)
+        val firstUse =
+            events.firstOrNull {
+                it.timestampMs >= morningFrom && it.eventType == UsageEventTypes.ACTIVITY_RESUMED
+            }
+        val lastUse =
+            events
+                .filter { it.timestampMs < morningFrom && it.eventType == UsageEventTypes.ACTIVITY_PAUSED }
+                .maxByOrNull { it.timestampMs }
+        val wake = firstUse?.let { minutesAfter(night, it.timestampMs) } ?: (s.wakeMin + 1440)
+        val bed = lastUse?.let { minutesAfter(night, it.timestampMs) } ?: s.bedtimeMin
+        return DiaryDraft(
+            night = night,
+            inBedMin = existing?.inBedMin ?: bed,
+            trySleepMin = existing?.trySleepMin ?: bed,
+            wakeMin = existing?.wakeMin ?: wake,
+            wakeFromPhone = firstUse != null,
+            bedFromPhone = lastUse != null,
+            existing = existing,
+        )
+    }
+
+    suspend fun needsDiary(): Boolean {
+        val hour = Instant.ofEpochMilli(now()).atZone(zone()).hour
+        return hour in 4..13 && diaryDao.forNight(today() - 1) == null
+    }
+
+    suspend fun saveDiary(entry: DiaryEntry) = diaryDao.save(entry)
+
+    /** One-tap delete: usage events, read log, diaries, settings and the background job. */
+    suspend fun deleteAll() {
+        WorkManager.getInstance(context).cancelAllWork()
+        usageDao.deleteAll()
+        diaryDao.deleteAll()
+        settings.clear()
+    }
+
+    fun label(packageName: String): String =
+        try {
+            val pm = context.packageManager
+            pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
+        } catch (_: PackageManager.NameNotFoundException) {
+            packageName.substringAfterLast('.').replaceFirstChar { it.uppercase() }
+        }
+
+    private fun minutesAfter(
+        night: Long,
+        ms: Long,
+    ): Int = ((ms - at(night, 0)) / 60_000L).toInt()
+
+    private fun sd(xs: List<Double>): Double? {
+        if (xs.size < 2) return null
+        val m = xs.average()
+        return sqrt(xs.sumOf { (it - m) * (it - m) } / (xs.size - 1))
+    }
+
+    companion object {
+        /** A night's window ends at 05:00 the next morning. */
+        const val NIGHT_END_MIN = 29 * 60
+        const val EVENING_FROM_MIN = 18 * 60
+        const val WAKE_SEARCH_FROM_MIN = 28 * 60
+        const val MORNING_TO_MIN = 36 * 60
+        private const val LOOKBACK_MS = 3 * 60 * 60_000L
+        private val WEEKEND = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
+    }
+}
