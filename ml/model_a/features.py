@@ -28,6 +28,23 @@ def load_categories(path: Path = CATEGORIES_PATH) -> tuple[dict[str, str], list[
     return app2cat, list(spec["categories"]), spec["default_category"]
 
 
+def _running_overlap_min(s: pd.DataFrame, day: pd.Series) -> np.ndarray:
+    """Minutes of earlier same-day sessions that fall after each session's start, i.e. not yet known then.
+
+    Sessions of different apps can overlap (re-entry merging, censored ends), so an earlier-started
+    session may still be running when the next one starts. s must be sorted by user and start.
+    """
+    keys = [s.user_id, day]
+    prev_end = s.groupby(keys).end.cummax().groupby(keys).shift()
+    pos = s.groupby(keys).cumcount().to_numpy()
+    starts, ends = s.start.to_numpy(), s.end.to_numpy()
+    out = np.zeros(len(s))
+    for i in np.flatnonzero((prev_end > s.start).to_numpy()):
+        over = ends[i - pos[i]:i] - starts[i]
+        out[i] = over[over > np.timedelta64(0)].sum() / np.timedelta64(1, "m")
+    return out
+
+
 def add_session_history(s: pd.DataFrame) -> pd.DataFrame:
     """Per-session context known at the session start, from the user's earlier sessions only."""
     s = s.sort_values(["user_id", "start"], kind="stable").reset_index(drop=True)
@@ -36,12 +53,34 @@ def add_session_history(s: pd.DataFrame) -> pd.DataFrame:
     s["hist_n"] = g.cumcount()
     prev_end = g["end"].cummax().groupby(s.user_id).shift()
     s["gap_prev_min"] = ((s.start - prev_end).dt.total_seconds() / 60).clip(lower=0)
-    s["hist_app_mean_logD"] = s.groupby(["user_id", "app_name"]).logD.transform(
+    # Completed sessions only: a censored duration is a lower bound, not the session's length.
+    # Same-app sessions never overlap after re-entry merging, so earlier ones have ended by now.
+    s["hist_app_mean_logD"] = s.logD.where(s.event == 1).groupby([s.user_id, s.app_name]).transform(
         lambda x: x.shift().expanding().mean())
 
     day = (s.local_start - pd.Timedelta(hours=DAY_START_HOUR)).dt.date
     s["use_today_min"] = s.groupby([s.user_id, day]).duration_min.transform(lambda x: x.shift(fill_value=0).cumsum())
+    s["use_today_min"] -= _running_overlap_min(s, day)
     return s
+
+
+def past_landmark_logR(L: pd.DataFrame) -> np.ndarray:
+    """Mean ln(R) of the user's earlier completed sessions at the same landmark that ended before the prediction moment.
+
+    Ordered by end time, not start: a session that started earlier but is still running at
+    start + t has no known remaining time yet. Censored sessions are left out (R is only a lower bound).
+    """
+    out = np.full(len(L), np.nan)
+    moment = (L.start + pd.to_timedelta(L.t, unit="m")).to_numpy()
+    for idx in L.groupby(["user_id", "t"]).indices.values():
+        g = L.iloc[idx]
+        done = g[g.event == 1].sort_values("end")
+        if done.empty:
+            continue
+        k = np.searchsorted(done.end.to_numpy(), moment[idx], side="left")
+        csum = np.concatenate([[0], np.log(done.R.to_numpy()).cumsum()])
+        out[idx] = np.where(k > 0, csum[k] / np.maximum(k, 1), np.nan)
+    return out
 
 
 def build_snapshots(s: pd.DataFrame, landmarks: list[int] = LANDMARKS_MIN) -> pd.DataFrame:
@@ -52,11 +91,9 @@ def build_snapshots(s: pd.DataFrame, landmarks: list[int] = LANDMARKS_MIN) -> pd
         alive = s[s.duration_min > t].copy()
         alive["t"] = t
         alive["R"] = alive.duration_min - t
-        # Mean log remaining time of the user's earlier sessions that also reached t.
-        alive["lr"] = np.log(alive.R)
-        alive["hist_lm_logR"] = alive.groupby("user_id").lr.transform(lambda x: x.shift().expanding().mean())
-        parts.append(alive.drop(columns="lr"))
+        parts.append(alive)
     L = pd.concat(parts, ignore_index=True)
+    L["hist_lm_logR"] = past_landmark_logR(L)
 
     moment = L.local_start + pd.to_timedelta(L.t, unit="m")
     hour = moment.dt.hour + moment.dt.minute / 60

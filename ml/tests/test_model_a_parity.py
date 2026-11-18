@@ -11,7 +11,7 @@ PARAMS = ROOT / "params" / "model_a.json"
 CASES = ROOT / "parity" / "model_a_cases.json"
 
 
-def predict(params: dict, x: dict, q: float) -> float:
+def predict(params: dict, x: dict, q: float, state: dict | None = None) -> float:
     lin = params["lambda_coef"]["intercept"]
     for f in params["feature_spec"]:
         if f["type"] == "numeric":
@@ -22,7 +22,10 @@ def predict(params: dict, x: dict, q: float) -> float:
         elif f["type"] == "one_hot" and x["category"] != f["reference"]:
             lin += params["lambda_coef"][f["prefix"] + x["category"]]
     lam, rho = math.exp(lin), math.exp(params["rho_log"])
-    return lam * (-math.log(1 - q)) ** (1 / rho)
+    a = params["personal"]["prior_shape"]
+    state = state or {"n_events": 0.0, "exposure": 0.0}
+    theta = (a + state["n_events"]) / (a + state["exposure"])
+    return lam * (-math.log(1 - q) / theta) ** (1 / rho)
 
 
 @pytest.mark.skipif(not PARAMS.exists(), reason="run python -m ml.export.model_a first")
@@ -31,7 +34,8 @@ def test_params_reproduce_parity_cases():
     parity = json.loads(CASES.read_text(encoding="utf-8"))
     for case in parity["cases"]:
         for q, key in zip(parity["quantiles"], ["q25", "q50", "q75"]):
-            assert predict(params, case["input"], q) == pytest.approx(case["expected"][key], rel=parity["rel_tol"])
+            assert predict(params, case["input"], q, case["personal"]) == pytest.approx(
+                case["expected"][key], rel=parity["rel_tol"])
 
 
 def test_params_have_contract_header():

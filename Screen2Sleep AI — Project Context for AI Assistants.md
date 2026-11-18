@@ -221,7 +221,7 @@ The app is native Kotlin, runs every step on the device and has no backend.
 | Model B runtime | Yaren | Population β plus personal offset → possible extra latency with an uncertainty range. |
 | Morning diary | Yaren | Primary sleep measure, adapted from the Consensus Sleep Diary: time into bed, time trying to sleep, minutes to fall asleep, number of awakenings, final wake time, quality (1–5). Must take under a minute. |
 | Health Connect | Yaren | Optional supporting data: `SleepSessionRecord` with `READ_SLEEP`. Request background or history permissions only if a feature truly needs them. |
-| Personalisation job | Yaren | Morning WorkManager job that updates personal offsets for Models A and B from the diary and Health Connect. |
+| Personalisation job | Yaren | Morning WorkManager job that updates the Model B personal offset from the diary and Health Connect, and the Model A offset from the phone's own sessions (see Model A personal offset). |
 | Decision rule and nudges | Yaren | See rules below. Needs `POST_NOTIFICATIONS` on Android 13+. |
 | Settings | Yaren | Target bedtime; separate consents for usage access, notifications and Health Connect; opt-out; one-tap delete of all data. |
 
@@ -274,7 +274,7 @@ Models are trained in Python and shipped to the phone as JSON parameter files in
   ],
   "lambda_coef": {"intercept": 0.0},
   "rho_log": 0.0,
-  "personal": {"tau2": 0.0, "sigma2": 0.0}
+  "personal": {"type": "gamma_frailty", "prior_shape": 30.0, "update_landmark_min": 5}
 }
 ```
 
@@ -283,8 +283,10 @@ The numbers are placeholders and the feature list is an example. The current lis
 The model is a landmark model: it predicts the remaining time R directly, with elapsed time as a feature (it is not a model of total duration conditioned on T > t). Kotlin computes the q-th quantile of remaining time in closed form; q = 0.5 gives the median and q = 0.25 / 0.75 the displayed range:
 
 ```latex
-r_q = \lambda\,\bigl(-\ln(1-q)\bigr)^{1/\rho}
+r_q = \lambda\,\bigl(-\ln(1-q)\,/\,\theta\bigr)^{1/\rho}
 ```
+
+**Model A personal offset (DEFAULT, `ml/model_a/personal.py`).** θ is a per-user multiplier on the Weibull hazard with a Gamma(a, a) prior, a = `personal.prior_shape`. The phone keeps two numbers per user, `n_events` and `exposure`, both starting at 0, so θ = 1 and the prediction equals the population model. When a session that reached 5 min is over, with R its remaining minutes after 5 min and λ the value computed at that 5-min moment: `exposure += (R/λ)^ρ`, and `n_events += 1` if the session was seen to end (a censored session adds exposure only). Then θ = (a + n_events) / (a + exposure); θ < 1 means the user's sessions run longer than the model expects. The update needs no diary data and can run when the session ends or in the morning job. Measured with an online update (26 Oct 2026): MAE at t = 5 falls from 3.22 to 3.18 (chronological) and from 3.01 to 2.96 (user-held-out), at t = 30 from 14.1 to 12.5 (chronological). The estimated frailty variance 1/a is about 0.03, small because the history features already carry most of the personal signal.
 
 **Model B file (`params/model_b.json`, DEFAULT shape).** Fields: `fixed_effects` (`intercept`, `within_use_per_10min`, `between_use_per_10min`, `weekend`), `tau2`, `sigma2`, `target` (`"sleep_onset_latency"` or `"time_awake_in_bed"`), `use_unit_min: 10`, plus the common header fields. Cohort is set to a fixed reference level at runtime.
 
@@ -343,7 +345,7 @@ Bensu (P1) works on `docs/` and report files through a short branch off `main`.
 
 Workflow:
 
-1. Start each task on a short branch off the matching team branch: `model-a/<short-name>`, `model-b/<short-name>` or `mobile/<short-name>` (for example `model-a/sessions`, `mobile/usage-logging`).
+1. Start each task on a short branch off the matching team branch: `model-a-<short-name>`, `model-b-<short-name>` or `mobile-<short-name>` (for example `model-a-sessions`, `mobile-usage-logging`). Use a dash, not a slash: git cannot create `model-a/sessions` while a branch called `model-a` exists.
 2. Open a pull request into the team branch; one teammate reviews it.
 3. When a milestone works end to end, open a pull request from the team branch into `main`.
 4. Changes to `shared/`, `params/` or `parity/`, or to this document, need a review from the other sub-team as well.

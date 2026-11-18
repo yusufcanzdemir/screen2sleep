@@ -68,6 +68,20 @@ def metrics(pred_q: np.ndarray, te: pd.DataFrame) -> dict:
                 width=np.mean(hi - lo))
 
 
+def bootstrap_mae_diff(pred_a: np.ndarray, pred_b: np.ndarray, te: pd.DataFrame, n_boot: int = 2000,
+                       seed: int = 42) -> tuple[float, float, float]:
+    """MAE(a) - MAE(b) on completed sessions with a paired 95% interval, resampling users (not rows)."""
+    done = (te.event == 1).to_numpy()
+    R = te.R.to_numpy()[done]
+    err_a, err_b = np.abs(pred_a[done, 1] - R), np.abs(pred_b[done, 1] - R)
+    codes, users = pd.factorize(te.user_id.to_numpy()[done])
+    sum_a, sum_b, cnt = np.bincount(codes, err_a), np.bincount(codes, err_b), np.bincount(codes)
+    pick = np.random.default_rng(seed).integers(0, len(users), (n_boot, len(users)))
+    diffs = (sum_a[pick].sum(1) - sum_b[pick].sum(1)) / cnt[pick].sum(1)
+    lo, hi = np.quantile(diffs, [0.025, 0.975])
+    return float(err_a.mean() - err_b.mean()), float(lo), float(hi)
+
+
 def is_evening(te: pd.DataFrame) -> np.ndarray:
     start, end = EVENING_HOURS
     return ((te.local_hour >= start) | (te.local_hour < end)).to_numpy()
