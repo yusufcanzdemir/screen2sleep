@@ -32,10 +32,17 @@ class ModelAParityTest {
 
         cases.forEachIndexed { i, case ->
             val input = toInput(case.jsonObject.getValue("input").jsonObject)
+            val state =
+                case.jsonObject["personal"]?.jsonObject?.let {
+                    PersonalState(
+                        nEvents = it.getValue("n_events").jsonPrimitive.double,
+                        exposure = it.getValue("exposure").jsonPrimitive.double,
+                    )
+                } ?: PersonalState.NEW
             val expected = case.jsonObject.getValue("expected").jsonObject
             quantiles.zip(keys).forEach { (q, key) ->
                 val want = expected.getValue(key).jsonPrimitive.double
-                val got = model.quantile(input, q)
+                val got = model.quantile(input, q, state)
                 assertTrue("case $i $key: expected $want, got $got", abs(got - want) <= relTol * abs(want))
             }
         }
@@ -47,6 +54,36 @@ class ModelAParityTest {
         val r = model.predict(input)
         assertTrue(r.q25Min < r.medianMin && r.medianMin < r.q75Min)
         assertEquals(model.quantile(input, 0.5), r.medianMin, 0.0)
+    }
+
+    @Test
+    fun newUserGetsPopulationPrediction() {
+        val input = averageInput(category = "social")
+        assertEquals(1.0, model.theta(PersonalState.NEW), 0.0)
+        assertEquals(model.predict(input), model.predict(input, PersonalState.NEW))
+    }
+
+    @Test
+    fun longerSessionsThanExpectedLowerThetaAndLengthenPrediction() {
+        val input = averageInput(category = "social")
+        val lambda = model.scale(input)
+        var state = PersonalState.NEW
+        repeat(20) { state = model.updatePersonal(state, lambda, remainingMin = 4 * lambda, ended = true) }
+        assertTrue(model.theta(state) < 1.0)
+        assertTrue(model.predict(input, state).medianMin > model.predict(input).medianMin)
+    }
+
+    @Test
+    fun censoredSessionsOnlyAddExposure() {
+        val state = model.updatePersonal(PersonalState.NEW, scaleAtLandmark = 2.0, remainingMin = 3.0, ended = false)
+        assertEquals(0.0, state.nEvents, 0.0)
+        assertTrue(state.exposure > 0.0)
+    }
+
+    @Test
+    fun rejectsUnknownPersonalType() {
+        val changed = paramsText.replaceFirst("\"gamma_frailty\"", "\"lognormal\"")
+        assertThrows(IllegalArgumentException::class.java) { ModelAParams.parse(changed) }
     }
 
     @Test

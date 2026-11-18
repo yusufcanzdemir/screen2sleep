@@ -17,6 +17,7 @@ data class ModelAParams(
     @SerialName("feature_spec") val featureSpec: List<FeatureSpec>,
     @SerialName("lambda_coef") val lambdaCoef: Map<String, Double>,
     @SerialName("rho_log") val rhoLog: Double,
+    val personal: PersonalSpec,
 ) {
     companion object {
         const val SUPPORTED_SCHEMA_VERSION = 1
@@ -45,6 +46,23 @@ data class ModelAParams(
         featureSpec.filterIsInstance<FeatureSpec.Numeric>().forEach {
             require(it.std > 0.0) { "Feature ${it.name} has std ${it.std}" }
         }
+        require(personal.type == PersonalSpec.GAMMA_FRAILTY) { "Unsupported personal type '${personal.type}'" }
+        require(personal.priorShape > 0.0) { "personal.prior_shape must be > 0, got ${personal.priorShape}" }
+    }
+}
+
+/**
+ * Per-user gamma frailty (ml/model_a/personal.py): theta ~ Gamma(a, a) multiplies the Weibull hazard.
+ * The update rule is applied once per session, at [updateLandmarkMin].
+ */
+@Serializable
+data class PersonalSpec(
+    val type: String,
+    @SerialName("prior_shape") val priorShape: Double,
+    @SerialName("update_landmark_min") val updateLandmarkMin: Double,
+) {
+    companion object {
+        const val GAMMA_FRAILTY = "gamma_frailty"
     }
 }
 
