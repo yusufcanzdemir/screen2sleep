@@ -60,12 +60,33 @@ class LivePredictor(
     private val features = FeatureBuilder(ZoneId.systemDefault(), categories::of)
     private val ignored: Set<String> by lazy { setOf(context.packageName, "com.android.systemui") + launchers() }
 
-    private suspend fun load(nowMs: Long): Pair<List<AppEvent>, List<AppSession>> {
-        val events = usageDao.eventsBetween(nowMs - HISTORY_MS, nowMs + 1).mapNotNull { it.toRaw().toAppEvent() }
+    suspend fun load(
+        nowMs: Long,
+        historyMs: Long = HISTORY_MS,
+    ): Pair<List<AppEvent>, List<AppSession>> {
+        val events = usageDao.eventsBetween(nowMs - historyMs, nowMs + 1).mapNotNull { it.toRaw().toAppEvent() }
         return events to SessionBuilder.build(events)
     }
 
-    private fun record(s: AppSession) = SessionRecord(s.app, s.startMs, s.endMs, ended = !s.censored)
+    fun record(s: AppSession) = SessionRecord(s.app, s.startMs, s.endMs, ended = !s.censored)
+
+    /** Model A for [session] at landmark [t] from [history], with the current personal offset. */
+    suspend fun predictAt(
+        history: List<SessionRecord>,
+        session: AppSession,
+        t: Int,
+    ): com.screen2sleep.core.modela.RemainingTime {
+        val (n, e, _) = settings.modelAState()
+        val others = history.filterNot { it.startMs == session.startMs && it.app == session.app }
+        return modelA.predict(features.build(others, session.app, session.startMs, t), PersonalState(n, e))
+    }
+
+    fun category(app: String): String = categoryOf(app)
+
+    /** Screen2Sleep itself, the launcher and the system UI: never predicted, never in the pilot sessions. */
+    fun isIgnored(app: String): Boolean = app in ignored
+
+    private val categoryOf = categories::of
 
     suspend fun current(
         s: UserSettings,

@@ -44,6 +44,7 @@ fun SettingsTab(
     onTab: (Tab) -> Unit,
     onDiary: () -> Unit,
     onDiagnostics: () -> Unit,
+    onExport: () -> Unit,
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as Screen2SleepApp
@@ -105,6 +106,8 @@ fun SettingsTab(
             }
             Card {
                 LinkRow("Sabah günlüğü", onDiary)
+                RowDivider()
+                LinkRow("Pilot verisini dışa aktar", onExport)
                 RowDivider()
                 LinkRow("Pilot tanılama", onDiagnostics)
                 RowDivider()

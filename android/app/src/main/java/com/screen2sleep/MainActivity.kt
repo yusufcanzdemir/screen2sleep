@@ -1,9 +1,11 @@
 package com.screen2sleep
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.screen2sleep.live.LaunchRequests
 import com.screen2sleep.ui.AppRoot
 import com.screen2sleep.ui.theme.Screen2SleepTheme
 
@@ -11,10 +13,22 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        handle(intent)
         setContent {
             Screen2SleepTheme {
                 AppRoot()
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handle(intent)
+    }
+
+    private fun handle(intent: Intent?) {
+        if (intent?.getStringExtra(LaunchRequests.EXTRA_OPEN) == LaunchRequests.OPEN_DIARY) {
+            LaunchRequests.openDiary.value = true
         }
     }
 }

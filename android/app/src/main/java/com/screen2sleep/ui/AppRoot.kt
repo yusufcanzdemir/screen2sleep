@@ -10,6 +10,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import com.screen2sleep.BuildConfig
 import com.screen2sleep.health.HealthSleep
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.LaunchedEffect
+import com.screen2sleep.live.LaunchRequests
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,7 +31,7 @@ import com.screen2sleep.home.HomeScreen
 import com.screen2sleep.settings.UserSettings
 import com.screen2sleep.ui.theme.Palette
 
-private enum class Overlay { NONE, DIARY, DIAGNOSTICS }
+private enum class Overlay { NONE, DIARY, DIAGNOSTICS, EXPORT }
 
 @Composable
 fun AppRoot() {
@@ -46,8 +48,16 @@ private fun Main(settings: UserSettings) {
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
     var overlay by rememberSaveable { mutableStateOf(Overlay.NONE) }
     BackHandler(enabled = overlay == Overlay.NONE && tab != Tab.HOME) { tab = Tab.HOME }
+    val openDiary by LaunchRequests.openDiary.collectAsState()
+    LaunchedEffect(openDiary) {
+        if (openDiary) {
+            overlay = Overlay.DIARY
+            LaunchRequests.openDiary.value = false
+        }
+    }
     when (overlay) {
         Overlay.DIARY -> DiaryScreen(settings, onClose = { overlay = Overlay.NONE })
+        Overlay.EXPORT -> com.screen2sleep.pilot.PilotExportScreen(onClose = { overlay = Overlay.NONE })
         Overlay.DIAGNOSTICS -> {
             BackHandler { overlay = Overlay.NONE }
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -85,6 +95,7 @@ private fun Main(settings: UserSettings) {
                         { tab = it },
                         onDiary = { overlay = Overlay.DIARY },
                         onDiagnostics = { overlay = Overlay.DIAGNOSTICS },
+                        onExport = { overlay = Overlay.EXPORT },
                     )
             }
     }

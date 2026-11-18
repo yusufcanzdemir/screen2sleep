@@ -41,6 +41,9 @@ data class Weekly(
     val sleepCost: SleepCost?,
     val slope: Slope?,
     val diaryNights: Int,
+    val nudgesShown: Int = 0,
+    /** Nudges after which the session ended within 10 minutes (counted, never scored). */
+    val nudgesFollowed: Int = 0,
 )
 
 /** What the morning diary opens with; times in minutes after 00:00 of the evening's date. */
@@ -156,6 +159,19 @@ class SleepRepository(
         nights.forEach { n -> n.minutesPerApp.forEach { (app, m) -> perApp.merge(app, m, Double::plus) } }
         val total = perApp.values.sum()
         val (_, slope, diaryNights) = personalSlope(s)
+        val nudges = nudgeDao.since(today() - 7)
+        val sessions =
+            if (nudges.isEmpty()) {
+                emptyList()
+            } else {
+                SessionBuilder.build(usageDao.eventsBetween(at(today() - 8, 0), now()).mapNotNull { it.toRaw().toAppEvent() })
+            }
+        val followed =
+            nudges.count { n ->
+                sessions
+                    .firstOrNull { it.app == n.app && it.startMs == n.sessionStartMs && !it.censored }
+                    ?.let { it.endMs - n.shownMs <= 10 * 60_000L } == true
+            }
         return Weekly(
             nightsWithData = nights.size,
             nightsPastBedtime = nights.count { it.totalMin >= 1.0 },
@@ -168,6 +184,8 @@ class SleepRepository(
             sleepCost = if (nights.isEmpty()) null else modelB.sleepCost(total, total, slope),
             slope = slope,
             diaryNights = diaryNights,
+            nudgesShown = nudges.size,
+            nudgesFollowed = followed,
         )
     }
 

@@ -124,4 +124,16 @@ private fun WeekContent(w: Weekly) {
             textAlign = TextAlign.Center,
         )
     }
+    if (w.nudgesShown > 0) {
+        Text(
+            if (w.nudgesFollowed == 0) {
+                "Bu hafta sana ${w.nudgesShown} kez yazdım."
+            } else {
+                "Bu hafta sana ${w.nudgesShown} kez yazdım; ${w.nudgesFollowed} kez oturumu 10 dk içinde kapattın."
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = Palette.Soft,
+            textAlign = TextAlign.Center,
+        )
+    }
 }

@@ -22,8 +22,10 @@ import kotlin.math.roundToInt
 object Notifications {
     private const val CHANNEL_NUDGE = "yunus_nudges"
     private const val CHANNEL_EVENING = "evening_mode"
+    private const val CHANNEL_MORNING = "morning_diary"
     const val EVENING_ID = 1
     private const val PROMPT_ID = 2
+    private const val MORNING_ID = 3
     private const val NUDGE_BASE_ID = 1000
 
     fun createChannels(context: Context) {
@@ -36,6 +38,11 @@ object Notifications {
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL_EVENING, "Akşam modu", NotificationManager.IMPORTANCE_LOW).apply {
                 description = "Akşam modu açıkken görünen sessiz bildirim."
+            },
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL_MORNING, "Sabah günlüğü", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "Kalkıştan yarım saat sonra, günlük boşsa tek bir hatırlatma."
             },
         )
     }
@@ -165,6 +172,30 @@ object Notifications {
             .setContentIntent(openApp(context))
             .addAction(NotificationCompat.Action(0, "Durdur", stop))
             .build()
+    }
+
+    fun postMorning(context: Context) {
+        if (!notificationsAllowed(context)) return
+        val open =
+            PendingIntent.getActivity(
+                context,
+                3,
+                Intent(context, MainActivity::class.java)
+                    .putExtra(LaunchRequests.EXTRA_OPEN, LaunchRequests.OPEN_DIARY)
+                    .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+        val n =
+            NotificationCompat
+                .Builder(context, CHANNEL_MORNING)
+                .setSmallIcon(R.drawable.ic_stat_yunus)
+                .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.yunus_sleepy))
+                .setContentTitle("Günaydın!")
+                .setContentText("Dün geceyi 30 saniyede anlatır mısın?")
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build()
+        notify(context, MORNING_ID, n)
     }
 
     /** Android 12+ may refuse to start the evening mode in the background; then one tap starts it. */
