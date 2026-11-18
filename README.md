@@ -17,8 +17,10 @@ Start each task on a short branch off your team branch, then open a pull request
 ```bash
 git checkout model-a
 git pull
-git checkout -b model-a/sessions
+git checkout -b model-a-sessions
 ```
+
+Use a dash in task branch names (`model-a-sessions`, `mobile-usage-logging`), not a slash: git cannot create `model-a/sessions` while the `model-a` branch exists.
 
 Nobody commits directly to `main`. See the **Branching** section of the context document for details.
 

@@ -2,7 +2,8 @@
 /model_A_params.json
 /s2s.ipynb
 /screen2sleep_modelA_outputs
-
+/docs
+/team
 # Datasets and pilot exports: never commit (see Hard rules)
 data/
 *.tsv.gz

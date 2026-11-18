@@ -93,13 +93,16 @@ def merge_reentries(sessions: pd.DataFrame, gap_s: int = MERGE_GAP_S) -> pd.Data
     return merged.reset_index(drop=True)
 
 
-def build_sessions(events: pd.DataFrame) -> pd.DataFrame:
-    """All rules in order; one row per app session, sorted by user and start."""
+def build_sessions(events: pd.DataFrame, utc_offset_h: float = UTC_OFFSET_H) -> pd.DataFrame:
+    """All rules in order; one row per app session, sorted by user and start.
+
+    utc_offset_h = 0 gives the unshifted-time sensitivity check (LSApp has no documented time zone).
+    """
     s = merge_reentries(pair_events(drop_consecutive_duplicates(events)))
     s["duration_s"] = (s.end - s.start).dt.total_seconds()
     s["duration_min"] = s.duration_s / 60
     s["event"] = (~s.censored).astype(int)
-    s["local_start"] = s.start + pd.Timedelta(hours=UTC_OFFSET_H)
+    s["local_start"] = s.start + pd.Timedelta(hours=utc_offset_h)
     return s.sort_values(["user_id", "start"], kind="stable").reset_index(drop=True)
 
 
