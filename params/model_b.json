@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "model": "bedtime_sleep_cost",
+  "trained_on": "GLOBEM INS-W_1..4",
+  "created": "2026-11-18",
+  "target": "asleep_min",
+  "feature_spec": [
+    {
+      "name": "bedtime_min",
+      "type": "numeric",
+      "scale": 30.0,
+      "definition": "time the person got into bed, in minutes after 00:00 of the evening's date (01:00 the next morning = 1500); x = bedtime_min / scale"
+    }
+  ],
+  "groups": [
+    {
+      "name": "regular",
+      "max_wake_sd_min": 56.660795576604436,
+      "beta": -17.72273824829171,
+      "tau": 6.367133849723982,
+      "sigma": 49.96269097528352
+    },
+    {
+      "name": "middle",
+      "max_wake_sd_min": 95.77761276168303,
+      "beta": -14.971641111089227,
+      "tau": 6.132219558841685,
+      "sigma": 71.27458793718203
+    },
+    {
+      "name": "irregular",
+      "max_wake_sd_min": null,
+      "beta": -6.593261960723389,
+      "tau": 5.055494801109922,
+      "sigma": 98.23949296407103
+    }
+  ],
+  "group_rule": {
+    "measure": "SD of wake time (minutes) over mornings before a weekday",
+    "min_weekday_mornings": 5,
+    "fallback": {
+      "fixed_weekday_wake": "regular",
+      "otherwise": "middle"
+    }
+  },
+  "night_filter": {
+    "min_asleep_min": 120,
+    "max_asleep_min": 900
+  },
+  "personal": {
+    "type": "normal_slope",
+    "state": [
+      "n",
+      "sum_x",
+      "sum_y",
+      "sum_xx",
+      "sum_xy"
+    ],
+    "update": "after each valid night: x = bedtime_min / scale, y = asleep_min; n += 1, sum_x += x, sum_y += y, sum_xx += x*x, sum_xy += x*y"
+  },
+  "prediction": "Sxx = sum_xx - sum_x^2/n, Sxy = sum_xy - sum_x*sum_y/n (both 0 when n < 2); precision = 1/tau^2 + Sxx/sigma^2; mean = (beta/tau^2 + Sxy/sigma^2)/precision; sd = precision^-0.5; for a bedtime delay [low, high] in minutes: cost_low = -min(mean + z50*sd, 0) * low/scale, cost_high = -min(mean - z50*sd, 0) * high/scale",
+  "z50": 0.6744897501960817
+}
