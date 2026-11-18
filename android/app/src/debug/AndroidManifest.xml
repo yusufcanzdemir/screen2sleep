@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: lets "Pilot tanılama" write one sample night to Health Connect to test the watch path.
+     Release builds ask for READ_SLEEP alone. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.health.WRITE_SLEEP" />
+</manifest>

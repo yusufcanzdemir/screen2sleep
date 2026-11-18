@@ -24,6 +24,7 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -158,7 +159,8 @@ private fun ConsentStep(onNext: () -> Unit) {
                 },
             )
             RowDivider()
-            ToggleRow("Uyku kaydı (Health Connect)", "Yakında; şimdilik sabah günlüğü yeterli.", false, {}, enabled = false)
+            val current by app.settings.settings.collectAsState(initial = UserSettings())
+            com.screen2sleep.health.HealthConnectRow(current.healthConnect)
         }
         Text(
             if (showKvkk) "Gizle" else "KVKK aydınlatma metni",

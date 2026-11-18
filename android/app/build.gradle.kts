@@ -25,6 +25,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true // BuildConfig.DEBUG gates the debug-only sample sleep writer
     }
 }
 
@@ -94,6 +95,7 @@ dependencies {
     ksp(libs.room.compiler)
     implementation(libs.datastore.preferences)
     implementation(libs.work.runtime.ktx)
+    implementation(libs.health.connect.client)
 
     testImplementation(libs.junit)
 }

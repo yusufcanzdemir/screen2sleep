@@ -117,7 +117,7 @@ private fun WeekContent(w: Weekly) {
                 "Senden öğrendiğim: 30 dk geç yattığında yaklaşık $perHalfHour dk daha az uyuyorsun (${w.diaryNights} gece)."
             } else {
                 "Senin gibi uyananlarda 30 dk geç yatmak yaklaşık $perHalfHour dk daha az uyku demek. " +
-                    "Sabah günlüklerinle bunu sana göre ayarlayacağım."
+                    "Sabah günlüklerin ya da saatinin uyku kaydıyla bunu sana göre ayarlayacağım."
             },
             style = MaterialTheme.typography.bodyMedium,
             color = Palette.Soft,

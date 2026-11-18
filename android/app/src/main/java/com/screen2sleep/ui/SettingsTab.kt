@@ -100,6 +100,8 @@ fun SettingsTab(
                         }
                     },
                 )
+                RowDivider()
+                com.screen2sleep.health.HealthConnectRow(settings.healthConnect)
             }
             Card {
                 LinkRow("Sabah günlüğü", onDiary)

@@ -9,6 +9,7 @@ import com.screen2sleep.core.modelb.NightSums
 import com.screen2sleep.core.modelb.RegularityGroup
 import com.screen2sleep.core.modelb.SleepCost
 import com.screen2sleep.core.modelb.Slope
+import com.screen2sleep.core.night.MeasuredNight
 import com.screen2sleep.core.night.NightUse
 import com.screen2sleep.core.night.Nights
 import com.screen2sleep.core.night.SeaDepth
@@ -20,6 +21,7 @@ import com.screen2sleep.data.DiaryDao
 import com.screen2sleep.data.DiaryEntry
 import com.screen2sleep.data.NudgeDao
 import com.screen2sleep.data.UsageDao
+import com.screen2sleep.health.HealthSleep
 import com.screen2sleep.live.EveningScheduler
 import com.screen2sleep.live.EveningService
 import com.screen2sleep.settings.SettingsStore
@@ -50,6 +52,7 @@ data class DiaryDraft(
     val wakeFromPhone: Boolean,
     val bedFromPhone: Boolean,
     val existing: DiaryEntry?,
+    val fromWatch: Boolean = false,
 )
 
 /**
@@ -63,6 +66,7 @@ class SleepRepository(
     private val nudgeDao: NudgeDao,
     private val settings: SettingsStore,
     private val usageSync: UsageSync,
+    private val health: HealthSleep,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
@@ -117,17 +121,33 @@ class SleepRepository(
 
     suspend fun lastNight(s: UserSettings): NightUse? = recentNights(s, count = 1).firstOrNull()
 
-    /** The person's own slope from diary nights, and the group prior it started from. */
+    /** Nights measured by a watch through Health Connect, if the person turned it on; empty otherwise. */
+    suspend fun watchNights(
+        s: UserSettings,
+        days: Int = 90,
+    ): List<MeasuredNight> {
+        if (!s.healthConnect) return emptyList()
+        val to = now()
+        return runCatching { health.nights(to - days * 86_400_000L, to) }.getOrDefault(emptyList())
+    }
+
+    /**
+     * The person's own slope and the group prior it started from, learned from every night we know:
+     * a watch night when there is one (Model B was trained on wearable sleep), else the morning diary.
+     */
     suspend fun personalSlope(s: UserSettings): Triple<RegularityGroup, Slope, Int> {
-        val diary = diaryDao.all().filter { modelB.isValidNight(it.asleepMin.toDouble()) }
+        val byNight = HashMap<Long, Triple<Double, Double, Double>>() // bed, asleep, wake
+        diaryDao.all().forEach { byNight[it.night] = Triple(it.inBedMin.toDouble(), it.asleepMin.toDouble(), it.wakeMin.toDouble()) }
+        watchNights(s).forEach { byNight[it.night] = Triple(it.bedMin.toDouble(), it.asleepMin, it.wakeMin.toDouble()) }
+        val nights = byNight.entries.filter { modelB.isValidNight(it.value.second) }.sortedBy { it.key }
         var sums = NightSums.EMPTY
-        diary.forEach { sums = modelB.addNight(sums, it.inBedMin.toDouble(), it.asleepMin.toDouble()) }
+        nights.forEach { sums = modelB.addNight(sums, it.value.first, it.value.second) }
         val weekdayWakes =
-            diary
-                .filter { LocalDate.ofEpochDay(it.night + 1).dayOfWeek !in WEEKEND }
-                .map { it.wakeMin.toDouble() }
+            nights
+                .filter { LocalDate.ofEpochDay(it.key + 1).dayOfWeek !in WEEKEND }
+                .map { it.value.third }
         val group = modelB.groupFor(sd(weekdayWakes), weekdayWakes.size, s.fixedWeekdayWake)
-        return Triple(group, modelB.slope(sums, group), diary.size)
+        return Triple(group, modelB.slope(sums, group), nights.size)
     }
 
     suspend fun weekly(s: UserSettings): Weekly {
@@ -165,8 +185,9 @@ class SleepRepository(
             events
                 .filter { it.timestampMs < morningFrom && it.eventType == UsageEventTypes.ACTIVITY_PAUSED }
                 .maxByOrNull { it.timestampMs }
-        val wake = firstUse?.let { minutesAfter(night, it.timestampMs) } ?: (s.wakeMin + 1440)
-        val bed = lastUse?.let { minutesAfter(night, it.timestampMs) } ?: s.bedtimeMin
+        val watch = watchNights(s, days = 2).firstOrNull { it.night == night }
+        val wake = watch?.wakeMin ?: firstUse?.let { minutesAfter(night, it.timestampMs) } ?: (s.wakeMin + 1440)
+        val bed = watch?.bedMin ?: lastUse?.let { minutesAfter(night, it.timestampMs) } ?: s.bedtimeMin
         return DiaryDraft(
             night = night,
             inBedMin = existing?.inBedMin ?: bed,
@@ -175,6 +196,7 @@ class SleepRepository(
             wakeFromPhone = firstUse != null,
             bedFromPhone = lastUse != null,
             existing = existing,
+            fromWatch = watch != null,
         )
     }
 

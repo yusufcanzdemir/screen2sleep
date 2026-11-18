@@ -25,6 +25,7 @@ data class UserSettings(
     val fixedWeekdayWake: Boolean = true,
     val notifications: Boolean = true,
     val eveningModeMin: Int = 60,
+    val healthConnect: Boolean = false,
 ) {
     val eveningStartMin: Int get() = bedtimeMin - eveningModeMin
 }
@@ -39,6 +40,7 @@ class SettingsStore(
         val fixedWake = booleanPreferencesKey("fixed_weekday_wake")
         val notifications = booleanPreferencesKey("notifications")
         val evening = intPreferencesKey("evening_mode_min")
+        val health = booleanPreferencesKey("health_connect")
         val nEvents = doublePreferencesKey("model_a_n_events")
         val exposure = doublePreferencesKey("model_a_exposure")
         val appliedUntil = longPreferencesKey("model_a_applied_until_ms")
@@ -57,6 +59,7 @@ class SettingsStore(
             prefs[Keys.fixedWake] = s.fixedWeekdayWake
             prefs[Keys.notifications] = s.notifications
             prefs[Keys.evening] = s.eveningModeMin
+            prefs[Keys.health] = s.healthConnect
         }
     }
 
@@ -91,6 +94,7 @@ class SettingsStore(
             fixedWeekdayWake = this[Keys.fixedWake] ?: d.fixedWeekdayWake,
             notifications = this[Keys.notifications] ?: d.notifications,
             eveningModeMin = this[Keys.evening] ?: d.eveningModeMin,
+            healthConnect = this[Keys.health] ?: d.healthConnect,
         )
     }
 }

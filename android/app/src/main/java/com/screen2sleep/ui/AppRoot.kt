@@ -5,6 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import com.screen2sleep.live.Notifications
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.runtime.rememberCoroutineScope
+import com.screen2sleep.BuildConfig
+import com.screen2sleep.health.HealthSleep
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,9 +52,25 @@ private fun Main(settings: UserSettings) {
             BackHandler { overlay = Overlay.NONE }
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 val context = LocalContext.current
+                val app = context.applicationContext as Screen2SleepApp
+                val scope = rememberCoroutineScope()
+                val writeSleep =
+                    rememberLauncherForActivityResult(HealthSleep.permissionContract()) { granted ->
+                        if (granted.containsAll(app.health.writePermissions)) {
+                            scope.launch {
+                                runCatching { app.health.writeSampleNight(app.sleep.today() - 1) }
+                                app.settings.update { it.copy(healthConnect = granted.containsAll(app.health.readPermissions)) }
+                            }
+                        }
+                    }
                 Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SecondaryButton("Kapat", { overlay = Overlay.NONE })
-                    SecondaryButton("Örnek uyarı göster", { Notifications.postSample(context) })
+                    SecondaryButton("Örnek uyarı", { Notifications.postSample(context) })
+                    if (BuildConfig.DEBUG) {
+                        SecondaryButton("Örnek saat uykusu", {
+                            writeSleep.launch(app.health.readPermissions + app.health.writePermissions)
+                        })
+                    }
                 }
                 HomeScreen()
             }

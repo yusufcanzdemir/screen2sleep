@@ -56,6 +56,7 @@ fun DiaryScreen(
     var awakenings by remember { mutableIntStateOf(0) }
     var quality by remember { mutableIntStateOf(3) }
     var guessed by remember { mutableStateOf(false) }
+    var fromWatch by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         val d = withContext(Dispatchers.IO) { app.sleep.diaryDraft(settings) }
@@ -64,6 +65,7 @@ fun DiaryScreen(
         trySleep = d.trySleepMin
         wake = d.wakeMin
         guessed = d.wakeFromPhone || d.bedFromPhone
+        fromWatch = d.fromWatch
         d.existing?.let { e ->
             latency = LATENCY.indexOfFirst { it.second == e.latencyMin }.coerceAtLeast(0)
             awakenings = e.awakenings
@@ -88,7 +90,11 @@ fun DiaryScreen(
         Mascot(Pose.SLEEPY, 170.dp)
         Text("Günaydın! Nasıl uyudun?", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(
-            if (guessed) "Saatleri telefonundan tahmin ettim, yanlışsa düzelt." else "Saatleri düzeltip kaydetmen yeterli.",
+            when {
+                fromWatch -> "Yatış ve kalkışı saatinden aldım, yanlışsa düzelt."
+                guessed -> "Saatleri telefonundan tahmin ettim, yanlışsa düzelt."
+                else -> "Saatleri düzeltip kaydetmen yeterli."
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = Palette.Muted,
         )

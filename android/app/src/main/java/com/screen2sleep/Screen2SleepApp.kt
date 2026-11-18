@@ -4,6 +4,7 @@ import android.app.Application
 import com.screen2sleep.core.usage.UsageSync
 import com.screen2sleep.data.AppDatabase
 import com.screen2sleep.data.RoomUsageStore
+import com.screen2sleep.health.HealthSleep
 import com.screen2sleep.live.AppCategories
 import com.screen2sleep.live.EveningScheduler
 import com.screen2sleep.live.LivePredictor
@@ -24,8 +25,9 @@ class Screen2SleepApp : Application() {
     val database: AppDatabase by lazy { AppDatabase.create(this) }
     val usageSync: UsageSync by lazy { UsageSync(AndroidUsageSource(this), RoomUsageStore(database.usageDao())) }
     val settings: SettingsStore by lazy { SettingsStore(this) }
+    val health: HealthSleep by lazy { HealthSleep(this) }
     val sleep: SleepRepository by lazy {
-        SleepRepository(this, database.usageDao(), database.diaryDao(), database.nudgeDao(), settings, usageSync)
+        SleepRepository(this, database.usageDao(), database.diaryDao(), database.nudgeDao(), settings, usageSync, health)
     }
     val live: LivePredictor by lazy {
         LivePredictor(this, database.usageDao(), database.nudgeDao(), settings, sleep, AppCategories(this))
