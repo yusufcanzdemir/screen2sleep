@@ -61,7 +61,11 @@ fun SettingsTab(
             notifPermission = granted
             scope.launch { app.settings.update { it.copy(notifications = granted) } }
         }
-    fun update(change: (UserSettings) -> UserSettings) = scope.launch { app.settings.update(change) }
+    fun update(change: (UserSettings) -> UserSettings) =
+        scope.launch {
+            app.settings.update(change)
+            com.screen2sleep.live.EveningScheduler.schedule(app, app.settings.current())
+        }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         Column(

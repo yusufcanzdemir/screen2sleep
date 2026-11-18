@@ -3,8 +3,10 @@ package com.screen2sleep.settings
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -37,6 +39,9 @@ class SettingsStore(
         val fixedWake = booleanPreferencesKey("fixed_weekday_wake")
         val notifications = booleanPreferencesKey("notifications")
         val evening = intPreferencesKey("evening_mode_min")
+        val nEvents = doublePreferencesKey("model_a_n_events")
+        val exposure = doublePreferencesKey("model_a_exposure")
+        val appliedUntil = longPreferencesKey("model_a_applied_until_ms")
     }
 
     val settings: Flow<UserSettings> = context.dataStore.data.map { it.toSettings() }
@@ -57,6 +62,24 @@ class SettingsStore(
 
     suspend fun clear() {
         context.dataStore.edit { it.clear() }
+    }
+
+    /** Model A's personal offset state: n_events, exposure, and the end of the last session already added. */
+    suspend fun modelAState(): Triple<Double, Double, Long> {
+        val p = context.dataStore.data.first()
+        return Triple(p[Keys.nEvents] ?: 0.0, p[Keys.exposure] ?: 0.0, p[Keys.appliedUntil] ?: 0L)
+    }
+
+    suspend fun saveModelAState(
+        nEvents: Double,
+        exposure: Double,
+        appliedUntilMs: Long,
+    ) {
+        context.dataStore.edit {
+            it[Keys.nEvents] = nEvents
+            it[Keys.exposure] = exposure
+            it[Keys.appliedUntil] = appliedUntilMs
+        }
     }
 
     private fun Preferences.toSettings(): UserSettings {

@@ -2,6 +2,9 @@ package com.screen2sleep.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import com.screen2sleep.live.Notifications
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -43,7 +46,11 @@ private fun Main(settings: UserSettings) {
         Overlay.DIAGNOSTICS -> {
             BackHandler { overlay = Overlay.NONE }
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
-                SecondaryButton("Kapat", { overlay = Overlay.NONE }, Modifier.padding(16.dp))
+                val context = LocalContext.current
+                Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SecondaryButton("Kapat", { overlay = Overlay.NONE })
+                    SecondaryButton("Örnek uyarı göster", { Notifications.postSample(context) })
+                }
                 HomeScreen()
             }
         }

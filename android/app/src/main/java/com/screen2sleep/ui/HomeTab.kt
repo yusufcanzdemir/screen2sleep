@@ -19,7 +19,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.screen2sleep.live.EveningService
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -131,10 +133,30 @@ fun HomeTab(
                     }
                     VSpace(10.dp)
                 }
+                val eveningOn by EveningService.running.collectAsState()
+                val context = LocalContext.current
                 GlassCard(s.card) {
-                    Text(eveningStatus(settings), color = text, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        if (eveningOn) "Akşam modu açık; yatış saatine kadar yanındayım." else eveningStatus(settings),
+                        color = text,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
                     lastNightLine(data?.lastNight)?.let {
                         Text(it, color = text.copy(alpha = 0.8f), style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (!eveningOn && inEveningWindow(settings)) {
+                        VSpace(10.dp)
+                        Text(
+                            "Akşam modunu başlat",
+                            color = text,
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier =
+                                Modifier
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(text.copy(alpha = 0.15f))
+                                    .clickable { EveningService.start(context) }
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                        )
                     }
                 }
             }
@@ -166,15 +188,21 @@ private fun lastNightLine(n: NightUse?): String? =
         else -> "Dün gece yatış saatinden sonra ${n.totalMin.minutesText()} telefondaydın."
     }
 
+private fun eveningMinutes(now: LocalDateTime): Int {
+    val minutes = now.hour * 60 + now.minute
+    return if (minutes < 12 * 60) minutes + 1440 else minutes // after midnight belongs to last evening
+}
+
+private fun inEveningWindow(s: UserSettings): Boolean = eveningMinutes(LocalDateTime.now()) in s.eveningStartMin until s.bedtimeMin
+
 /** Where tonight stands relative to the evening window; nothing is sent after the bedtime. */
 private fun eveningStatus(s: UserSettings): String {
     val now = LocalDateTime.now()
-    var minutes = now.hour * 60 + now.minute
-    if (minutes < 12 * 60) minutes += 1440 // after midnight belongs to last evening
+    val minutes = eveningMinutes(now)
     val day = now.toLocalDate().format(DateTimeFormatter.ofPattern("EEEE", Locale("tr")))
     return when {
         minutes < s.eveningStartMin -> "Akşam modu ${clock(s.eveningStartMin)}'te başlıyor."
-        minutes < s.bedtimeMin -> "Akşam modundayım. Yatış saatine ${s.bedtimeMin - minutes} dk var."
+        minutes < s.bedtimeMin -> "Yatış saatine ${s.bedtimeMin - minutes} dk var."
         minutes < 29 * 60 -> "Yatış saatin geçti; bu saatten sonra sana yazmıyorum. İyi uykular."
         else -> "Günaydın! Bugün $day, akşam modu ${clock(s.eveningStartMin)}'te."
     }

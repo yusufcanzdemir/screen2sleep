@@ -1,0 +1,180 @@
+package com.screen2sleep.live
+
+import android.content.Context
+import android.content.Intent
+import com.screen2sleep.core.modela.FeatureBuilder
+import com.screen2sleep.core.modela.ModelA
+import com.screen2sleep.core.modela.ModelAParams
+import com.screen2sleep.core.modela.PersonalState
+import com.screen2sleep.core.modela.SessionRecord
+import com.screen2sleep.core.modelb.SleepCost
+import com.screen2sleep.core.night.Foreground
+import com.screen2sleep.core.night.NudgeContext
+import com.screen2sleep.core.night.NudgeDecision
+import com.screen2sleep.core.night.NudgePolicy
+import com.screen2sleep.core.session.AppEvent
+import com.screen2sleep.core.session.AppSession
+import com.screen2sleep.core.session.SessionBuilder
+import com.screen2sleep.core.usage.toAppEvent
+import com.screen2sleep.data.NudgeAction
+import com.screen2sleep.data.NudgeDao
+import com.screen2sleep.data.NudgeLog
+import com.screen2sleep.data.UsageDao
+import com.screen2sleep.settings.SettingsStore
+import com.screen2sleep.settings.UserSettings
+import com.screen2sleep.sleep.SleepRepository
+import com.screen2sleep.ui.notificationsAllowed
+import java.time.ZoneId
+
+/** Model A's view of the session in the foreground, joined with Model B's sleep cost. Times in epoch ms. */
+data class LivePrediction(
+    val app: String,
+    val label: String,
+    val sessionStartMs: Long,
+    val elapsedMin: Double,
+    val endQ25Ms: Long,
+    val endMedianMs: Long,
+    val endQ75Ms: Long,
+    val bedtimeMs: Long,
+    val cost: SleepCost,
+) {
+    fun remainingMin(nowMs: Long): Pair<Double, Double> =
+        maxOf(0.0, (endQ25Ms - nowMs) / 60_000.0) to maxOf(0.0, (endQ75Ms - nowMs) / 60_000.0)
+}
+
+/**
+ * Runs the two models on the phone: predicts the running session at its latest landmark, updates Model A's
+ * personal offset from sessions that are over, and decides whether Yunus speaks. Nothing leaves the phone.
+ */
+class LivePredictor(
+    private val context: Context,
+    private val usageDao: UsageDao,
+    private val nudgeDao: NudgeDao,
+    private val settings: SettingsStore,
+    private val sleep: SleepRepository,
+    categories: AppCategories,
+) {
+    val modelA: ModelA by lazy {
+        ModelA(ModelAParams.parse(context.assets.open("params/model_a.json").bufferedReader().readText()))
+    }
+    private val features = FeatureBuilder(ZoneId.systemDefault(), categories::of)
+    private val ignored: Set<String> by lazy { setOf(context.packageName, "com.android.systemui") + launchers() }
+
+    private suspend fun load(nowMs: Long): Pair<List<AppEvent>, List<AppSession>> {
+        val events = usageDao.eventsBetween(nowMs - HISTORY_MS, nowMs + 1).mapNotNull { it.toRaw().toAppEvent() }
+        return events to SessionBuilder.build(events)
+    }
+
+    private fun record(s: AppSession) = SessionRecord(s.app, s.startMs, s.endMs, ended = !s.censored)
+
+    suspend fun current(
+        s: UserSettings,
+        nowMs: Long = System.currentTimeMillis(),
+    ): LivePrediction? {
+        val (events, sessions) = load(nowMs)
+        val running = Foreground.running(events, ignored) ?: return null
+        val session =
+            sessions
+                .filter { it.app == running.app && it.startMs <= running.sinceMs }
+                .maxByOrNull { it.startMs } ?: return null
+        val elapsed = (nowMs - session.startMs) / 60_000.0
+        val t = FeatureBuilder.landmarkFor(elapsed) ?: return null
+        val history = sessions.filter { it !== session }.map(::record)
+        val input = features.build(history, session.app, session.startMs, t)
+        val (n, e, _) = settings.modelAState()
+        val r = modelA.predict(input, PersonalState(n, e))
+        val base = session.startMs + t * 60_000L
+        val q25 = base + (r.q25Min * 60_000).toLong()
+        val q50 = base + (r.medianMin * 60_000).toLong()
+        val q75 = base + (r.q75Min * 60_000).toLong()
+        val bedtime = sleep.at(sleep.eveningNight(nowMs), s.bedtimeMin)
+        val slope = sleep.personalSlope(s).second
+        val cost =
+            sleep.modelB.sleepCost(
+                maxOf(0.0, (q25 - bedtime) / 60_000.0),
+                maxOf(0.0, (q75 - bedtime) / 60_000.0),
+                slope,
+            )
+        return LivePrediction(session.app, sleep.label(session.app), session.startMs, elapsed, q25, q50, q75, bedtime, cost)
+    }
+
+    /** Adds every session that is over and reached the update landmark to Model A's personal offset. */
+    suspend fun updatePersonal(nowMs: Long = System.currentTimeMillis()) {
+        val (_, sessions) = load(nowMs)
+        val (n0, e0, applied) = settings.modelAState()
+        val landmark = modelA.updateLandmarkMin
+        val settled = nowMs - SETTLE_MS
+        val due =
+            sessions
+                .filter { it.endMs in (applied + 1)..settled && it.durationMin > landmark }
+                .sortedBy { it.endMs }
+        if (due.isEmpty()) return
+        var state = PersonalState(n0, e0)
+        val history = sessions.map(::record)
+        for (s in due) {
+            val input = features.build(history, s.app, s.startMs, landmark.toInt())
+            state = modelA.updatePersonal(state, modelA.scale(input), s.durationMin - landmark, ended = !s.censored)
+        }
+        settings.saveModelAState(state.nEvents, state.exposure, due.last().endMs)
+    }
+
+    /** One evening-mode tick: learn from finished sessions, predict the running one, maybe send one nudge. */
+    suspend fun check(nowMs: Long = System.currentTimeMillis()): NudgeDecision? {
+        val s = settings.current()
+        updatePersonal(nowMs)
+        val p = current(s, nowMs) ?: return null
+        val night = sleep.eveningNight(nowMs)
+        val tonight = nudgeDao.forNight(night)
+        val decision =
+            NudgePolicy.decide(
+                NudgeContext(
+                    nowMs = nowMs,
+                    eveningStartMs = sleep.at(night, s.eveningStartMin),
+                    bedtimeMs = p.bedtimeMs,
+                    sessionStartMs = p.sessionStartMs,
+                    endQ25Ms = p.endQ25Ms,
+                    endMedianMs = p.endMedianMs,
+                    endQ75Ms = p.endQ75Ms,
+                    sentTonight = tonight.size,
+                    lastSentMs = tonight.lastOrNull()?.shownMs,
+                    sentThisSession = tonight.any { it.sessionStartMs == p.sessionStartMs },
+                    silencedTonight = tonight.any { it.action == NudgeAction.SILENCE },
+                    sessionImportant =
+                        tonight.any { it.sessionStartMs == p.sessionStartMs && it.action == NudgeAction.IMPORTANT },
+                ),
+            )
+        if (decision == NudgeDecision.NOTIFY && s.notifications && notificationsAllowed(context)) {
+            val (low, high) = p.remainingMin(nowMs)
+            val id =
+                nudgeDao.insert(
+                    NudgeLog(
+                        night = night,
+                        shownMs = nowMs,
+                        app = p.app,
+                        sessionStartMs = p.sessionStartMs,
+                        q25Min = low,
+                        q50Min = maxOf(0.0, (p.endMedianMs - nowMs) / 60_000.0),
+                        q75Min = high,
+                        costLowMin = p.cost.lowMin,
+                        costHighMin = p.cost.highMin,
+                    ),
+                )
+            Notifications.postNudge(context, id, p, nowMs)
+        }
+        return decision
+    }
+
+    private fun launchers(): Set<String> {
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        return context.packageManager
+            .queryIntentActivities(home, 0)
+            .map { it.activityInfo.packageName }
+            .toSet()
+    }
+
+    companion object {
+        private const val HISTORY_MS = 14L * 24 * 3_600_000
+        /** A session counts as over once nothing has extended it for this long (re-entry merge is 30 s). */
+        private const val SETTLE_MS = 2 * 60_000L
+    }
+}

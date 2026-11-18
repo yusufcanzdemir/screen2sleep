@@ -18,7 +18,10 @@ import com.screen2sleep.core.usage.UsageSync
 import com.screen2sleep.core.usage.toAppEvent
 import com.screen2sleep.data.DiaryDao
 import com.screen2sleep.data.DiaryEntry
+import com.screen2sleep.data.NudgeDao
 import com.screen2sleep.data.UsageDao
+import com.screen2sleep.live.EveningScheduler
+import com.screen2sleep.live.EveningService
 import com.screen2sleep.settings.SettingsStore
 import com.screen2sleep.settings.UserSettings
 import com.screen2sleep.usage.hasUsageAccess
@@ -57,6 +60,7 @@ class SleepRepository(
     private val context: Context,
     private val usageDao: UsageDao,
     private val diaryDao: DiaryDao,
+    private val nudgeDao: NudgeDao,
     private val settings: SettingsStore,
     private val usageSync: UsageSync,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
@@ -71,6 +75,13 @@ class SleepRepository(
     }
 
     fun today(): Long = Instant.ofEpochMilli(now()).atZone(zone()).toLocalDate().toEpochDay()
+
+    /** The evening a moment belongs to: before noon it is still last night. */
+    fun eveningNight(ms: Long): Long {
+        val t = Instant.ofEpochMilli(ms).atZone(zone())
+        val day = t.toLocalDate().toEpochDay()
+        return if (t.hour < 12) day - 1 else day
+    }
 
     /** Epoch ms of [minutes] after 00:00 of the evening [night] (minutes may pass 1440 into the next day). */
     fun at(
@@ -174,11 +185,14 @@ class SleepRepository(
 
     suspend fun saveDiary(entry: DiaryEntry) = diaryDao.save(entry)
 
-    /** One-tap delete: usage events, read log, diaries, settings and the background job. */
+    /** One-tap delete: usage events, read log, diaries, nudges, settings, the personal offsets and all jobs. */
     suspend fun deleteAll() {
+        context.stopService(android.content.Intent(context, EveningService::class.java))
+        EveningScheduler.cancel(context)
         WorkManager.getInstance(context).cancelAllWork()
         usageDao.deleteAll()
         diaryDao.deleteAll()
+        nudgeDao.deleteAll()
         settings.clear()
     }
 

@@ -12,6 +12,10 @@
     <!-- Yunus's evening messages (Android 13+ asks at runtime; the app works without it). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Evening mode runs as a foreground service with an ongoing notification, only in the evening window. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
     <!-- See launcher apps only, so app names can be shown; no QUERY_ALL_PACKAGES. -->
     <queries>
         <intent>
@@ -40,6 +44,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".live.EveningService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Reads app usage once a minute in the hour before the user's own bedtime to remind them, on their request, that the current session may run past it." />
+        </service>
+
+        <receiver
+            android:name=".live.NudgeActionReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

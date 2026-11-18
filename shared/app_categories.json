@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "LSApp app name -> category. Taken from Deniz's Model A prototype. Android package names to be added.",
+  "note": "categories: LSApp app name -> category (Deniz's Model A prototype). packages: Android package -> the same categories, for the phone. A package not listed falls back to Android's own app category (games, social, video/audio -> media), else default_category.",
   "default_category": "utility",
   "categories": {
     "social": ["Facebook", "Twitter", "Instagram", "Reddit", "Snapchat", "Pinterest", "Quora", "Badoo",
@@ -19,5 +19,33 @@
     "games": ["Army Men Strike", "Minesweeper Classic (Mines)", "Words With Friends 2", "Baseball Boy!"],
     "shopping_finance": ["Amazon Shopping", "OfferUp", "eBay", "Walmart", "Robinhood",
                          "PayPal Mobile Cash", "Samsung Pay"]
+  },
+  "packages": {
+    "social": ["com.instagram.android", "com.instagram.barcelona", "com.zhiliaoapp.musically",
+               "com.ss.android.ugc.trill", "com.facebook.katana", "com.facebook.lite", "com.twitter.android",
+               "com.snapchat.android", "com.reddit.frontpage", "com.pinterest", "com.linkedin.android",
+               "com.tumblr", "com.quora.android", "com.bereal.ft"],
+    "messaging": ["com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger", "org.thunderdog.challegram",
+                  "com.facebook.orca", "com.facebook.mlite", "com.discord", "com.google.android.apps.messaging",
+                  "com.samsung.android.messaging", "com.viber.voip", "com.turkcell.bip", "com.skype.raider",
+                  "com.tencent.mm", "com.imo.android.imoim"],
+    "calls": ["com.google.android.dialer", "com.samsung.android.dialer", "com.android.dialer",
+              "com.google.android.contacts", "com.samsung.android.app.contacts", "com.android.server.telecom",
+              "com.android.incallui"],
+    "browser_search": ["com.android.chrome", "com.google.android.googlequicksearchbox", "com.sec.android.app.sbrowser",
+                       "com.microsoft.emmx", "org.mozilla.firefox", "com.opera.browser", "com.opera.mini.native",
+                       "com.brave.browser", "com.yandex.browser", "com.duckduckgo.mobile.android",
+                       "com.microsoft.bing"],
+    "email": ["com.google.android.gm", "com.microsoft.office.outlook", "com.samsung.android.email.provider",
+              "com.yahoo.mobile.client.android.mail", "ch.protonmail.android"],
+    "media": ["com.google.android.youtube", "com.google.android.apps.youtube.music", "com.netflix.mediaclient",
+              "com.spotify.music", "com.amazon.avod.thirdpartyclient", "com.disney.disneyplus",
+              "tv.twitch.android.app", "com.apple.android.music", "com.soundcloud.android",
+              "au.com.shiftyjelly.pocketcasts", "com.mxtech.videoplayer.ad"],
+    "rewards": [],
+    "games": [],
+    "shopping_finance": ["com.amazon.mShop.android.shopping", "com.ebay.mobile", "com.paypal.android.p2pmobile",
+                         "trendyol.com", "com.pozitron.hepsiburada", "com.mobillium.papara",
+                         "com.samsung.android.spay", "com.google.android.apps.walletnfcrel"]
   }
 }

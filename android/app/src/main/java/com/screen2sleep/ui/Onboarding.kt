@@ -211,6 +211,7 @@ private fun BedtimeStep() {
                     it.copy(onboarded = true, bedtimeMin = bed, wakeMin = wake, fixedWeekdayWake = fixed)
                 }
                 if (hasUsageAccess(app)) UsageSyncWorker.schedule(app)
+                com.screen2sleep.live.EveningScheduler.schedule(app, app.settings.current())
             }
         })
     }
