@@ -17,6 +17,7 @@ kotlin {
 dependencies {
     implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.core)
 }
 
 // Parity tests read params/ and parity/ straight from the repo root, the same files Python writes.

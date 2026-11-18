@@ -1,4 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Screen2Sleep</string>
+
+    <!-- Usage access (wording to be checked by Bensu with the consent texts) -->
+    <string name="usage_access_title">Usage access is needed</string>
+    <string name="usage_access_body">Screen2Sleep reads only which app is in the foreground, when, and for how long. It never reads screen content, messages or what you type, and nothing leaves this phone.</string>
+    <string name="usage_access_open_settings">Open usage access settings</string>
+
+    <!-- Debug views for the pilot build -->
+    <string name="last_read">Last read %1$s: %2$s, %3$d events</string>
+    <string name="no_read_yet">No read yet</string>
+    <string name="stored_events">Stored events: %1$d</string>
+    <string name="read_now">Read now</string>
+    <string name="reading">Reading…</string>
+    <string name="debug_today_sessions">Today\'s sessions (%1$d)</string>
+    <string name="session_open">open</string>
+    <string name="session_parts">%1$d parts merged</string>
 </resources>
