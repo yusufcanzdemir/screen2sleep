@@ -6,6 +6,8 @@ import com.screen2sleep.core.session.AppSession
 data class NightUse(
     val night: Long,
     val minutesPerApp: Map<String, Double>,
+    /** Same minutes by local clock slot (slot = minute of day / slotMin), filled when a zone is given. */
+    val minutesPerSlot: Map<Int, Double> = emptyMap(),
 ) {
     val totalMin: Double get() = minutesPerApp.values.sum()
 }
@@ -49,15 +51,31 @@ object Nights {
         sessions: List<AppSession>,
         targetMs: Long,
         windowEndMs: Long,
+        zone: java.time.ZoneId? = null,
+        slotMin: Int = 60,
     ): NightUse {
         require(windowEndMs > targetMs) { "window must end after the target bedtime" }
         val perApp = HashMap<String, Double>()
+        val perSlot = HashMap<Int, Double>()
         for (s in sessions) {
             val from = maxOf(s.startMs, targetMs)
             val to = minOf(s.endMs, windowEndMs)
-            if (to > from) perApp.merge(s.app, (to - from) / 60_000.0, Double::plus)
+            if (to <= from) continue
+            perApp.merge(s.app, (to - from) / 60_000.0, Double::plus)
+            if (zone != null) {
+                // Split at slot boundaries: with 60-min slots a 00:50-01:20 session is 10 min at 00 and 20 at 01.
+                var t = from
+                while (t < to) {
+                    val at = java.time.Instant.ofEpochMilli(t).atZone(zone)
+                    val minuteOfDay = at.hour * 60 + at.minute
+                    val slotStart = at.toLocalDate().atStartOfDay(zone).plusMinutes((minuteOfDay / slotMin * slotMin).toLong())
+                    val end = minOf(to, slotStart.plusMinutes(slotMin.toLong()).toInstant().toEpochMilli())
+                    perSlot.merge(minuteOfDay / slotMin, (end - t) / 60_000.0, Double::plus)
+                    t = end
+                }
+            }
         }
-        return NightUse(night, perApp)
+        return NightUse(night, perApp, perSlot)
     }
 
     /**

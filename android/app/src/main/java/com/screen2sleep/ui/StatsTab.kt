@@ -1,5 +1,10 @@
 package com.screen2sleep.ui
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import com.screen2sleep.sleep.PersonalSlope
+import com.screen2sleep.live.Accuracy
 import androidx.compose.ui.res.pluralStringResource
 import com.screen2sleep.R
 import androidx.compose.ui.res.stringResource
@@ -24,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.screen2sleep.Screen2SleepApp
 import com.screen2sleep.settings.UserSettings
+import com.screen2sleep.sleep.SleepRepository
 import com.screen2sleep.sleep.Stats
 import com.screen2sleep.ui.theme.T
 import kotlinx.coroutines.Dispatchers
@@ -38,10 +44,16 @@ fun StatsTab(settings: UserSettings) {
     val app = LocalContext.current.applicationContext as Screen2SleepApp
     var period by rememberSaveable { mutableIntStateOf(0) }
     val days = PERIODS[period]
-    val stats by produceState<Stats?>(null, settings, days) {
+    val loaded by produceState<Pair<Stats, Accuracy?>?>(null, settings, days) {
         value = null
-        value = withContext(Dispatchers.IO) { app.sleep.stats(settings, days) }
+        value =
+            withContext(Dispatchers.IO) {
+                val st = app.sleep.stats(settings, days, app.live::category)
+                val from = app.sleep.at(app.sleep.today() - days, 0)
+                st to runCatching { app.live.accuracy(settings, from) }.getOrNull()
+            }
     }
+    val stats = loaded?.first
 
     LargeTitlePage(stringResource(R.string.tab_stats)) {
         Segmented(PERIODS.map { pluralStringResource(R.plurals.days, it, it) }, period, { period = it })
@@ -50,7 +62,7 @@ fun StatsTab(settings: UserSettings) {
         when {
             s == null -> VSpace(240.dp)
             s.nightsWithData == 0 -> Empty()
-            else -> Content(s)
+            else -> Content(s, loaded?.second)
         }
     }
 }
@@ -71,7 +83,10 @@ private fun Empty() {
 }
 
 @Composable
-private fun Content(s: Stats) {
+private fun Content(
+    s: Stats,
+    accuracy: Accuracy?,
+) {
     // Headline: average minutes past bedtime, and the change against the period before.
     Group {
         Column(Modifier.padding(16.dp)) {
@@ -161,6 +176,62 @@ private fun Content(s: Stats) {
         }
     }
 
+    if (s.perCategory.isNotEmpty()) {
+        SectionHeader(stringResource(R.string.by_kind))
+        Group {
+            val total = s.perCategory.sumOf { it.second }
+            Rows(
+                *s.perCategory.take(5).map { (cat, minutes) ->
+                    @Composable {
+                        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                            Row {
+                                Text(categoryName(cat), style = MaterialTheme.typography.bodyLarge, color = T.label, modifier = Modifier.weight(1f))
+                                Text(stringResource(R.string.percent, (100 * minutes / total).roundToInt()), style = MaterialTheme.typography.bodyLarge, color = T.secondary)
+                            }
+                            VSpace(8.dp)
+                            ShareBar((minutes / total).toFloat())
+                        }
+                    }
+                }.toTypedArray(),
+            )
+        }
+    }
+
+    if (s.perSlot.size >= 2) {
+        SectionHeader(stringResource(R.string.by_hour))
+        Group {
+            Column(Modifier.padding(16.dp)) {
+                NightBars(
+                    values = s.perSlot.map { it.second },
+                    // A clock label on every hour (or every other slot when there are only a few), not on each bar.
+                    labels =
+                        s.perSlot.mapIndexed { i, (k, _) ->
+                            val m = k * SleepRepository.SLOT_MIN
+                            if (m % 60 == 0 || (s.perSlot.size <= 6 && i % 2 == 0)) clock(m) else ""
+                        },
+                    goodMax = -1.0,
+                    height = 100.dp,
+                )
+            }
+        }
+    }
+
+    if (accuracy != null) {
+        SectionHeader(stringResource(R.string.accuracy_header))
+        Group {
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Metric(
+                    value = "${accuracy.inRange}/${accuracy.checked}",
+                    unit = null,
+                    caption = stringResource(R.string.accuracy_caption),
+                    note = stringResource(R.string.accuracy_note, accuracy.medianErrorMin.roundToInt()),
+                    modifier = Modifier.weight(1f),
+                )
+                Mascot(Pose.THINKING, 56.dp)
+            }
+        }
+    }
+
     SectionHeader(stringResource(R.string.your_sleep_math))
     Group {
         Column(Modifier.padding(16.dp)) {
@@ -179,6 +250,82 @@ private fun Content(s: Stats) {
                 style = MaterialTheme.typography.bodySmall,
                 color = T.secondary,
             )
+            s.personal?.let { p ->
+                VSpace(16.dp)
+                WakeRegularity(p)
+            }
         }
     }
 }
+
+/** Weekday wake spread and the three Model B groups: the cost of 30 min later bedtime in each, the person's lit. */
+@Composable
+private fun WakeRegularity(p: PersonalSlope) {
+    val app = LocalContext.current.applicationContext as Screen2SleepApp
+    val groups = app.sleep.modelB.params.groups
+    Row(verticalAlignment = Alignment.Bottom) {
+        Text(stringResource(R.string.wake_regularity), style = MaterialTheme.typography.bodyLarge, color = T.label, modifier = Modifier.weight(1f))
+        Text(
+            if (p.wakeSdMin != null && p.weekdayMornings >= MIN_MORNINGS) {
+                "±${p.wakeSdMin.roundToInt()} ${stringResource(R.string.unit_min)}"
+            } else {
+                stringResource(R.string.wake_mornings, p.weekdayMornings.coerceAtMost(MIN_MORNINGS), MIN_MORNINGS)
+            },
+            style = MaterialTheme.typography.titleLarge,
+            color = T.label,
+        )
+    }
+    VSpace(10.dp)
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(T.fill).padding(3.dp)) {
+        groups.forEach { g ->
+            val on = g.name == p.group.name
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(if (on) T.card else androidx.compose.ui.graphics.Color.Transparent)
+                        .padding(vertical = 8.dp),
+            ) {
+                Text(groupName(g.name), style = MaterialTheme.typography.labelMedium, color = if (on) T.label else T.secondary)
+                Text(
+                    "≈ ${(-g.beta).roundToInt()} ${stringResource(R.string.unit_min)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (on) T.warm else T.secondary,
+                )
+            }
+        }
+    }
+    VSpace(6.dp)
+    Text(stringResource(R.string.groups_caption), style = MaterialTheme.typography.bodySmall, color = T.secondary)
+}
+
+private const val MIN_MORNINGS = 5
+
+@Composable
+private fun groupName(name: String): String =
+    stringResource(
+        when (name) {
+            "regular" -> R.string.group_regular
+            "irregular" -> R.string.group_irregular
+            else -> R.string.group_middle
+        },
+    )
+
+@Composable
+private fun categoryName(cat: String): String =
+    stringResource(
+        when (cat) {
+            "social" -> R.string.cat_social
+            "messaging" -> R.string.cat_messaging
+            "calls" -> R.string.cat_calls
+            "browser_search" -> R.string.cat_browser
+            "email" -> R.string.cat_email
+            "media" -> R.string.cat_media
+            "rewards" -> R.string.cat_rewards
+            "games" -> R.string.cat_games
+            "shopping_finance" -> R.string.cat_shopping
+            else -> R.string.cat_other
+        },
+    )

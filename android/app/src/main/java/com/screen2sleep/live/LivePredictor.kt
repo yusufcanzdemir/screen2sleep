@@ -44,6 +44,13 @@ data class LivePrediction(
         maxOf(0.0, (endQ25Ms - nowMs) / 60_000.0) to maxOf(0.0, (endQ75Ms - nowMs) / 60_000.0)
 }
 
+/** [inRange] of [checked] evening sessions ended inside the shown range; [medianErrorMin] from the median. */
+data class Accuracy(
+    val inRange: Int,
+    val checked: Int,
+    val medianErrorMin: Double,
+)
+
 /** The inputs that pushed this prediction longer, in words the person can check against their own night. */
 enum class Reason {
     APP_HISTORY, // hist_app_mean_logD: your sessions in this app are usually long
@@ -149,7 +156,7 @@ class LivePredictor(
         val q75 = base + (r.q75Min * 60_000).toLong()
         val tonight = sleep.eveningNight(nowMs)
         val bedtime = sleep.at(tonight, s.bedtimeFor(tonight))
-        val slope = sleep.personalSlope(s).second
+        val slope = sleep.personalSlope(s).slope
         val cost =
             sleep.modelB.sleepCost(
                 maxOf(0.0, (q25 - bedtime) / 60_000.0),
@@ -157,6 +164,36 @@ class LivePredictor(
                 slope,
             )
         return LivePrediction(session.app, sleep.label(session.app), session.startMs, elapsed, q25, q50, q75, bedtime, cost, reasons)
+    }
+
+    /**
+     * How often Model A's displayed range held, on evening sessions since [fromMs] that the phone saw end:
+     * the prediction at the 5-minute landmark against the minutes the session really went on. The 25-75 % range
+     * is meant to hold about half the time. Uses today's personal offset, so it is a check, not a strict test.
+     */
+    suspend fun accuracy(
+        s: UserSettings,
+        fromMs: Long,
+        nowMs: Long = System.currentTimeMillis(),
+    ): Accuracy? {
+        val (_, sessions) = load(nowMs, historyMs = nowMs - fromMs + HISTORY_MS)
+        val history = sessions.map(::record)
+        val errors = ArrayList<Double>()
+        var inRange = 0
+        for (sess in sessions) {
+            if (sess.startMs < fromMs || sess.censored || sess.durationMin <= LANDMARK) continue
+            if (isIgnored(sess.app) || sess.app in s.excludedApps) continue
+            val night = sleep.eveningNight(sess.startMs)
+            val start = ((sess.startMs - sleep.at(night, 0)) / 60_000L).toInt()
+            if (start < s.eveningStartFor(night) - 60 || start > s.bedtimeFor(night) + 120) continue
+            val p = predictAt(history, sess, LANDMARK.toInt())
+            val actual = sess.durationMin - LANDMARK
+            if (actual in p.q25Min..p.q75Min) inRange++
+            errors += kotlin.math.abs(actual - p.medianMin)
+        }
+        if (errors.size < MIN_CHECKED) return null
+        errors.sort()
+        return Accuracy(inRange, errors.size, errors[errors.size / 2])
     }
 
     /** Adds every session that is over and reached the update landmark to Model A's personal offset. */
@@ -234,6 +271,8 @@ class LivePredictor(
     }
 
     companion object {
+        private const val LANDMARK = 5.0
+        private const val MIN_CHECKED = 3
         private const val HISTORY_MS = 14L * 24 * 3_600_000
         /** A session counts as over once nothing has extended it for this long (re-entry merge is 30 s). */
         private const val SETTLE_MS = 2 * 60_000L

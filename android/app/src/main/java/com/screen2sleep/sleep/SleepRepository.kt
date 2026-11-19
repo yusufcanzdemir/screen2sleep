@@ -41,6 +41,16 @@ data class NightStat(
     val bedMin: Int?,
 )
 
+/** The person's Model B slope, the regularity group it started from, and the weekday wake spread behind it. */
+data class PersonalSlope(
+    val group: RegularityGroup,
+    val slope: Slope,
+    val nights: Int,
+    /** SD of wake time on mornings before a weekday; null with fewer than two such mornings. */
+    val wakeSdMin: Double?,
+    val weekdayMornings: Int,
+)
+
 /** Everything the statistics and home screens show for the last [days] nights. */
 data class Stats(
     val days: Int,
@@ -58,6 +68,11 @@ data class Stats(
     val avgBedMin: Double?,
     val nudgesShown: Int,
     val nudgesFollowed: Int,
+    /** Minutes past bedtime by 15-minute clock slot (minute of day / 15), evening first, gaps filled with 0. */
+    val perSlot: List<Pair<Int, Double>> = emptyList(),
+    /** Minutes past bedtime by Model A app category, largest first; empty unless asked for. */
+    val perCategory: List<Pair<String, Double>> = emptyList(),
+    val personal: PersonalSlope? = null,
 ) {
     companion object {
         /** A night counts as on time when no more than this was used past the bedtime. */
@@ -136,7 +151,7 @@ class SleepRepository(
                     .eventsBetween(target - LOOKBACK_MS, end)
                     .mapNotNull { it.toRaw().toAppEvent() }
             val sessions = SessionBuilder.build(events).filterNot { it.app in s.excludedApps }
-            Nights.usePastBedtime(night, sessions, target, end)
+            Nights.usePastBedtime(night, sessions, target, end, zone(), slotMin = SLOT_MIN)
         }
     }
 
@@ -158,7 +173,7 @@ class SleepRepository(
      * The person's own slope and the group prior it started from, learned from every night we know:
      * a watch night when there is one (Model B was trained on wearable sleep), else the morning diary.
      */
-    suspend fun personalSlope(s: UserSettings): Triple<RegularityGroup, Slope, Int> {
+    suspend fun personalSlope(s: UserSettings): PersonalSlope {
         val byNight = HashMap<Long, Triple<Double, Double, Double>>() // bed, asleep, wake
         diaryDao.all().forEach { byNight[it.night] = Triple(it.inBedMin.toDouble(), it.asleepMin.toDouble(), it.wakeMin.toDouble()) }
         watchNights(s).forEach { byNight[it.night] = Triple(it.bedMin.toDouble(), it.asleepMin, it.wakeMin.toDouble()) }
@@ -169,13 +184,16 @@ class SleepRepository(
             nights
                 .filter { LocalDate.ofEpochDay(it.key + 1).dayOfWeek !in WEEKEND }
                 .map { it.value.third }
-        val group = modelB.groupFor(sd(weekdayWakes), weekdayWakes.size, s.fixedWeekdayWake)
-        return Triple(group, modelB.slope(sums, group), nights.size)
+        val wakeSd = sd(weekdayWakes)
+        val group = modelB.groupFor(wakeSd, weekdayWakes.size, s.fixedWeekdayWake)
+        return PersonalSlope(group, modelB.slope(sums, group), nights.size, wakeSd, weekdayWakes.size)
     }
 
+    /** [categoryOf] (Model A's app category) also fills [Stats.perCategory]; the home screen leaves it out. */
     suspend fun stats(
         s: UserSettings,
         days: Int,
+        categoryOf: ((String) -> String)? = null,
     ): Stats {
         val all = recentNights(s, count = days * 2)
         val from = today() - days
@@ -193,7 +211,13 @@ class SleepRepository(
         val perApp = HashMap<String, Double>()
         cur.forEach { n -> n.minutesPerApp.forEach { (app, m) -> perApp.merge(app, m, Double::plus) } }
         val total = perApp.values.sum()
-        val (_, slope, learned) = personalSlope(s)
+        val personal = personalSlope(s)
+        val slope = personal.slope
+        val learned = personal.nights
+        val perSlot = HashMap<Int, Double>()
+        cur.forEach { n -> n.minutesPerSlot.forEach { (k, m) -> perSlot.merge(k, m, Double::plus) } }
+        val perCategory = HashMap<String, Double>()
+        if (categoryOf != null) perApp.forEach { (app, m) -> perCategory.merge(categoryOf(app), m, Double::plus) }
         val nudges = nudgeDao.since(from)
         val sessions =
             if (nudges.isEmpty()) {
@@ -223,6 +247,9 @@ class SleepRepository(
             avgBedMin = nights.mapNotNull { it.bedMin?.toDouble() }.takeIf { it.isNotEmpty() }?.average(),
             nudgesShown = nudges.size,
             nudgesFollowed = followed,
+            perSlot = slotsInOrder(perSlot),
+            perCategory = perCategory.entries.sortedByDescending { it.value }.filter { it.value >= 1.0 }.map { it.key to it.value },
+            personal = personal,
         )
     }
 
@@ -318,6 +345,15 @@ class SleepRepository(
         ms: Long,
     ): Int = ((ms - at(night, 0)) / 60_000L).toInt()
 
+    /** Slots from the first to the last with use, evening first (noon-based order), empty ones in between as 0. */
+    private fun slotsInOrder(m: Map<Int, Double>): List<Pair<Int, Double>> {
+        val perDay = 1440 / SLOT_MIN
+        val order = { k: Int -> (k + perDay / 2) % perDay }
+        val used = m.filterValues { it >= 0.5 }.keys.map(order)
+        if (used.isEmpty()) return emptyList()
+        return (used.min()..used.max()).map { o -> ((o + perDay / 2) % perDay).let { k -> k to (m[k] ?: 0.0) } }
+    }
+
     private fun sd(xs: List<Double>): Double? {
         if (xs.size < 2) return null
         val m = xs.average()
@@ -332,6 +368,7 @@ class SleepRepository(
         const val MORNING_TO_MIN = 36 * 60
         private const val LOOKBACK_MS = 3 * 60 * 60_000L
         private const val INSIGHT_MIN_DELAY = 10.0
+        const val SLOT_MIN = 15
         private val WEEKEND = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
 
         /** Names for common apps when the package is not installed (e.g. after a reinstall). */

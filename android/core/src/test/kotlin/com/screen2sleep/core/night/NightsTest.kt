@@ -16,6 +16,17 @@ class NightsTest {
     ) = AppSession(app, target + startMin * min, target + endMin * min, censored = false)
 
     @Test
+    fun splitsMinutesAtClockHours() {
+        // target is 16:40 UTC; a session from 16:50 to 17:20 is 10 min in hour 16 and 20 in hour 17.
+        val use = Nights.usePastBedtime(1, listOf(s("insta", 10, 40), s("tiktok", -30, 5)), target, end, java.time.ZoneOffset.UTC)
+        assertEquals(15.0, use.minutesPerSlot.getValue(16), 1e-9)
+        assertEquals(20.0, use.minutesPerSlot.getValue(17), 1e-9)
+        assertEquals(use.totalMin, use.minutesPerSlot.values.sum(), 1e-9)
+        val quarters = Nights.usePastBedtime(1, listOf(s("insta", 10, 40)), target, end, java.time.ZoneOffset.UTC, slotMin = 15)
+        assertEquals(mapOf(67 to 10.0, 68 to 15.0, 69 to 5.0), quarters.minutesPerSlot) // 16:50-17:00, 17:00-17:15, 17:15-17:20
+    }
+
+    @Test
     fun countsOnlyThePartAfterBedtime() {
         val use = Nights.usePastBedtime(1, listOf(s("tiktok", -20, 15), s("mail", -30, -5)), target, end)
         assertEquals(mapOf("tiktok" to 15.0), use.minutesPerApp)
