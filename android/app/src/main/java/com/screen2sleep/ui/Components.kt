@@ -501,7 +501,8 @@ fun NightBars(
     goodMax: Double = 5.0,
     height: Dp = 140.dp,
 ) {
-    val max = maxOf(30.0, values.filterNotNull().maxOrNull() ?: 0.0)
+    // A round top for the scale: 30, 60, 90 … so the side labels read cleanly.
+    val max = (Math.ceil(maxOf(30.0, values.filterNotNull().maxOrNull() ?: 0.0) / 30.0) * 30.0)
     val grow by animateFloatAsState(1f, label = "bars")
     val bar = T.warm
     val calm = T.good
@@ -510,18 +511,22 @@ fun NightBars(
     val noData = stringResource(R.string.no_data)
     val desc = values.zip(labels).joinToString { (v, l) -> "$l: " + (v?.let { "${it.roundToInt()} ${minUnit()}" } ?: noData) }
     val measurer = rememberTextMeasurer()
-    val valueStyle = MaterialTheme.typography.labelSmall.copy(color = T.secondary)
-    val showValues = values.size <= 14
+    val axisStyle = MaterialTheme.typography.labelSmall.copy(color = T.tertiary)
+    val axisWidth = 30.dp
     Column(modifier.semantics { contentDescription = desc }) {
         Canvas(Modifier.fillMaxWidth().height(height)) {
             val n = values.size.coerceAtLeast(1)
-            val top = if (showValues) 16.dp.toPx() else 0f
+            val top = 6.dp.toPx()
             val plot = size.height - top
-            val slot = size.width / n
+            val plotWidth = size.width - axisWidth.toPx()
+            val slot = plotWidth / n
             val w = (slot * if (n > 14) 0.62f else 0.5f).coerceAtMost(28.dp.toPx())
             listOf(0.0, 0.5, 1.0).forEach { f ->
                 val y = top + plot * (1 - f.toFloat())
-                drawLine(grid, Offset(0f, y), Offset(size.width, y), strokeWidth = 0.5.dp.toPx())
+                drawLine(grid, Offset(0f, y), Offset(plotWidth, y), strokeWidth = 0.5.dp.toPx())
+                val label = (max * f).roundToInt().toString() + if (f == 1.0) " ${minUnit()}" else ""
+                val t = measurer.measure(label, axisStyle)
+                drawText(t, topLeft = Offset(plotWidth + 6.dp.toPx(), (y - t.size.height / 2f).coerceIn(0f, size.height - t.size.height)))
             }
             values.forEachIndexed { i, v ->
                 val x = slot * i + (slot - w) / 2
@@ -535,17 +540,18 @@ fun NightBars(
                         size = Size(w, h),
                         cornerRadius = CornerRadius(4.dp.toPx()),
                     )
-                    if (showValues) {
-                        val t = measurer.measure(v.roundToInt().toString(), valueStyle)
-                        drawText(t, topLeft = Offset(x + w / 2 - t.size.width / 2, size.height - h - t.size.height - 2.dp.toPx()))
-                    }
                 }
             }
         }
         Spacer(Modifier.height(6.dp))
-        Row(Modifier.fillMaxWidth()) {
-            labels.forEach { l ->
-                Text(l, style = MaterialTheme.typography.labelSmall, color = T.secondary, textAlign = TextAlign.Center, modifier = Modifier.weight(1f), maxLines = 1)
+        // Day labels centred under their bar; drawn, not laid out, so "22" under a thin 30-day bar is not clipped.
+        val labelStyle = MaterialTheme.typography.labelSmall.copy(color = T.secondary)
+        Canvas(Modifier.fillMaxWidth().height(16.dp)) {
+            val slot = (size.width - axisWidth.toPx()) / labels.size.coerceAtLeast(1)
+            labels.forEachIndexed { i, l ->
+                if (l.isEmpty()) return@forEachIndexed
+                val t = measurer.measure(l, labelStyle)
+                drawText(t, topLeft = Offset(slot * i + slot / 2 - t.size.width / 2f, 0f))
             }
         }
     }
