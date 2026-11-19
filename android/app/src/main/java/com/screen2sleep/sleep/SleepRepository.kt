@@ -33,18 +33,37 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.sqrt
 
-data class Weekly(
+/** One evening in the statistics. Null means no data for that night, never zero. */
+data class NightStat(
+    val night: Long,
+    val pastMin: Double?,
+    val asleepMin: Double?,
+    val bedMin: Int?,
+)
+
+/** Everything the statistics and home screens show for the last [days] nights. */
+data class Stats(
+    val days: Int,
+    val nights: List<NightStat>,
+    val onTimeNights: Int,
     val nightsWithData: Int,
-    val nightsPastBedtime: Int,
+    val avgPastMin: Double?,
+    val prevAvgPastMin: Double?,
     val totalPastMin: Double,
     val perApp: List<Pair<String, Double>>,
     val sleepCost: SleepCost?,
-    val slope: Slope?,
-    val diaryNights: Int,
-    val nudgesShown: Int = 0,
-    /** Nudges after which the session ended within 10 minutes (counted, never scored). */
-    val nudgesFollowed: Int = 0,
-)
+    val slope: Slope,
+    val learnedNights: Int,
+    val avgAsleepMin: Double?,
+    val avgBedMin: Double?,
+    val nudgesShown: Int,
+    val nudgesFollowed: Int,
+) {
+    companion object {
+        /** A night counts as on time when no more than this was used past the bedtime. */
+        const val ON_TIME_MIN = 5.0
+    }
+}
 
 /** What the morning diary opens with; times in minutes after 00:00 of the evening's date. */
 data class DiaryDraft(
@@ -153,18 +172,33 @@ class SleepRepository(
         return Triple(group, modelB.slope(sums, group), nights.size)
     }
 
-    suspend fun weekly(s: UserSettings): Weekly {
-        val nights = recentNights(s)
+    suspend fun stats(
+        s: UserSettings,
+        days: Int,
+    ): Stats {
+        val all = recentNights(s, count = days * 2)
+        val from = today() - days
+        val cur = all.filter { it.night >= from }
+        val prev = all.filter { it.night < from }
+        val use = cur.associateBy { it.night }
+        val slept = HashMap<Long, Pair<Double, Int>>() // asleep, bed
+        diaryDao.all().forEach { slept[it.night] = it.asleepMin.toDouble() to it.inBedMin }
+        watchNights(s, days + 1).forEach { slept[it.night] = it.asleepMin to it.bedMin }
+        val nights =
+            (from until today()).map { n ->
+                val sl = slept[n]?.takeIf { modelB.isValidNight(it.first) }
+                NightStat(n, use[n]?.totalMin, sl?.first, sl?.second)
+            }
         val perApp = HashMap<String, Double>()
-        nights.forEach { n -> n.minutesPerApp.forEach { (app, m) -> perApp.merge(app, m, Double::plus) } }
+        cur.forEach { n -> n.minutesPerApp.forEach { (app, m) -> perApp.merge(app, m, Double::plus) } }
         val total = perApp.values.sum()
-        val (_, slope, diaryNights) = personalSlope(s)
-        val nudges = nudgeDao.since(today() - 7)
+        val (_, slope, learned) = personalSlope(s)
+        val nudges = nudgeDao.since(from)
         val sessions =
             if (nudges.isEmpty()) {
                 emptyList()
             } else {
-                SessionBuilder.build(usageDao.eventsBetween(at(today() - 8, 0), now()).mapNotNull { it.toRaw().toAppEvent() })
+                SessionBuilder.build(usageDao.eventsBetween(at(from - 1, 0), now()).mapNotNull { it.toRaw().toAppEvent() })
             }
         val followed =
             nudges.count { n ->
@@ -172,18 +206,20 @@ class SleepRepository(
                     .firstOrNull { it.app == n.app && it.startMs == n.sessionStartMs && !it.censored }
                     ?.let { it.endMs - n.shownMs <= 10 * 60_000L } == true
             }
-        return Weekly(
-            nightsWithData = nights.size,
-            nightsPastBedtime = nights.count { it.totalMin >= 1.0 },
+        return Stats(
+            days = days,
+            nights = nights,
+            onTimeNights = cur.count { it.totalMin <= Stats.ON_TIME_MIN },
+            nightsWithData = cur.size,
+            avgPastMin = cur.map { it.totalMin }.takeIf { it.isNotEmpty() }?.average(),
+            prevAvgPastMin = prev.map { it.totalMin }.takeIf { it.size >= 3 }?.average(),
             totalPastMin = total,
-            perApp =
-                perApp.entries
-                    .sortedByDescending { it.value }
-                    .filter { it.value >= 1.0 }
-                    .map { label(it.key) to it.value },
-            sleepCost = if (nights.isEmpty()) null else modelB.sleepCost(total, total, slope),
+            perApp = perApp.entries.sortedByDescending { it.value }.filter { it.value >= 1.0 }.map { label(it.key) to it.value },
+            sleepCost = if (cur.isEmpty()) null else modelB.sleepCost(total, total, slope),
             slope = slope,
-            diaryNights = diaryNights,
+            learnedNights = learned,
+            avgAsleepMin = nights.mapNotNull { it.asleepMin }.takeIf { it.isNotEmpty() }?.average(),
+            avgBedMin = nights.mapNotNull { it.bedMin?.toDouble() }.takeIf { it.isNotEmpty() }?.average(),
             nudgesShown = nudges.size,
             nudgesFollowed = followed,
         )

@@ -4,44 +4,37 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.screen2sleep.BuildConfig
 import com.screen2sleep.Screen2SleepApp
+import com.screen2sleep.health.HealthConnectRow
+import com.screen2sleep.live.EveningScheduler
 import com.screen2sleep.settings.UserSettings
-import com.screen2sleep.ui.theme.Palette
+import com.screen2sleep.ui.theme.T
 import com.screen2sleep.usage.hasUsageAccess
 import com.screen2sleep.usage.usageAccessSettingsIntent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+private val EVENING_OPTIONS = listOf(30, 45, 60, 90)
+
 @Composable
 fun SettingsTab(
     settings: UserSettings,
-    onTab: (Tab) -> Unit,
     onDiary: () -> Unit,
     onDiagnostics: () -> Unit,
     onExport: () -> Unit,
@@ -52,6 +45,7 @@ fun SettingsTab(
     var usage by remember { mutableStateOf(hasUsageAccess(context)) }
     var notifPermission by remember { mutableStateOf(notificationsAllowed(context)) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var pickEvening by remember { mutableStateOf(false) }
     LifecycleResumeEffect(Unit) {
         usage = hasUsageAccess(context)
         notifPermission = notificationsAllowed(context)
@@ -62,102 +56,117 @@ fun SettingsTab(
             notifPermission = granted
             scope.launch { app.settings.update { it.copy(notifications = granted) } }
         }
+
     fun update(change: (UserSettings) -> UserSettings) =
         scope.launch {
             app.settings.update(change)
-            com.screen2sleep.live.EveningScheduler.schedule(app, app.settings.current())
+            EveningScheduler.schedule(app, app.settings.current())
         }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(24.dp),
-        ) {
-            ScreenTitle("Ayarlar")
-            Card {
-                TimeStepper("Yatış", settings.bedtimeMin, { m -> update { it.copy(bedtimeMin = m.coerceIn(BED_MIN, BED_MAX)) } })
-                RowDivider()
-                TimeStepper("Kalkış", settings.wakeMin, { m -> update { it.copy(wakeMin = ((m % 1440) + 1440) % 1440) } })
-                RowDivider()
-                ToggleRow("Hafta içi hep aynı saatte kalkarım", null, settings.fixedWeekdayWake, { on -> update { it.copy(fixedWeekdayWake = on) } })
-            }
-            Card {
-                ToggleRow(
-                    "Uygulama kullanımı",
-                    if (usage) "Açık; sistem ayarlarından kapatabilirsin." else "Kapalı; tahmin için gerekli.",
-                    usage,
-                    { context.startActivity(usageAccessSettingsIntent()) },
-                )
-                RowDivider()
-                ToggleRow(
-                    "Yunus'un mesajları",
-                    "Gecede en fazla 2, yatış saatinden sonra hiç.",
-                    settings.notifications && notifPermission,
-                    { on ->
-                        if (on && !notifPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        } else {
-                            update { it.copy(notifications = on) }
-                        }
-                    },
-                )
-                RowDivider()
-                com.screen2sleep.health.HealthConnectRow(settings.healthConnect)
-            }
-            Card {
-                LinkRow("Sabah günlüğü", onDiary)
-                RowDivider()
-                LinkRow("Pilot verisini dışa aktar", onExport)
-                RowDivider()
-                LinkRow("Pilot tanılama", onDiagnostics)
-                RowDivider()
-                if (!confirmDelete) {
-                    LinkRow("Tüm verilerimi sil", { confirmDelete = true }, color = Palette.Danger)
-                } else {
-                    Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            "Senden öğrendiğim her şey ve tüm ayarların bu telefondan silinir. Emin misin?",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Palette.Soft,
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SecondaryButton("Vazgeç", { confirmDelete = false }, Modifier.weight(1f))
-                            SecondaryButton(
-                                "Sil",
-                                { scope.launch { withContext(Dispatchers.IO) { app.sleep.deleteAll() } } },
-                                Modifier.weight(1f),
-                                color = Palette.Danger,
-                            )
-                        }
-                    }
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Mascot(Pose.HAPPY, 64.dp)
-                Text(
-                    "Uyku sorunların uzun süredir sürüyorsa bir uzmana danışmak iyi gelebilir. YEDAM: 115",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Palette.Soft,
-                    modifier = Modifier.padding(start = 8.dp),
-                )
-            }
-            Text("Tüm hesaplamalar bu telefonda yapılır.", style = MaterialTheme.typography.bodySmall, color = Palette.Muted)
+    LargeTitlePage("Ayarlar") {
+        SectionHeader("Uyku planı")
+        Group {
+            Rows(
+                { TimeRow("Yatış saati", settings.bedtimeMin, { m -> update { it.copy(bedtimeMin = normalizeBedtime(m)) } }, icon = Icons.MoonFilled) },
+                { TimeRow("Kalkış saati", settings.wakeMin, { m -> update { it.copy(wakeMin = ((m % 1440) + 1440) % 1440) } }, icon = Icons.Clock, iconTint = Color(0xFFFF9F0A)) },
+                { ToggleRow("Hafta içi sabit kalkış", settings.fixedWeekdayWake, { on -> update { it.copy(fixedWeekdayWake = on) } }) },
+                { ListRow("Akşam modu", value = "${settings.eveningModeMin} dk önce", chevron = true, onClick = { pickEvening = true }) },
+            )
         }
-        BottomNav(Tab.SETTINGS, onTab)
+        SectionFooter("Akşam modu ${clock(settings.eveningStartMin)}'te başlar, yatış saatinde biter.")
+
+        SectionHeader("İzinler")
+        Group {
+            Rows(
+                {
+                    ListRow(
+                        "Uygulama kullanımı",
+                        value = if (usage) "Açık" else "Kapalı",
+                        icon = Icons.Phone,
+                        iconTint = Color(0xFF5E5CE6),
+                        chevron = true,
+                        onClick = { context.startActivity(usageAccessSettingsIntent()) },
+                    )
+                },
+                {
+                    ToggleRow(
+                        "Bildirimler",
+                        settings.notifications && notifPermission,
+                        { on ->
+                            if (on && !notifPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                update { it.copy(notifications = on) }
+                            }
+                        },
+                        icon = Icons.Bell,
+                        iconTint = Color(0xFFFF453A),
+                    )
+                },
+                { HealthConnectRow(settings.healthConnect) },
+            )
+        }
+        SectionFooter("Gecede en fazla 2 hatırlatma, yatış saatinden sonra hiç.")
+
+        SectionHeader("Veri")
+        Group {
+            Rows(
+                { ListRow("Sabah günlüğü", icon = Icons.Moon, iconTint = Color(0xFF64D2FF), chevron = true, onClick = onDiary) },
+                { ListRow("Pilot verisini dışa aktar", icon = Icons.Export, iconTint = Color(0xFF30D158), chevron = true, onClick = onExport) },
+                { ListRow("Tanılama", icon = Icons.Pulse, iconTint = Color(0xFF8E8E93), chevron = true, onClick = onDiagnostics) },
+            )
+        }
+        SectionFooter("Tüm hesaplamalar bu telefonda yapılır; uygulamanın internet izni yoktur.")
+
+        VSpace(20.dp)
+        Group { ListRow("Tüm verilerimi sil", titleColor = T.danger, onClick = { confirmDelete = true }) }
+        SectionFooter(
+            "Uyku sorunların uzun süredir sürüyorsa bir uzmana danışmak iyi gelebilir. YEDAM: 115\n" +
+                "Screen2Sleep ${BuildConfig.VERSION_NAME}",
+        )
+    }
+
+    if (pickEvening) {
+        AlertDialog(
+            onDismissRequest = { pickEvening = false },
+            containerColor = T.cardRaised,
+            title = { Text("Akşam modu", style = MaterialTheme.typography.titleMedium, color = T.label) },
+            text = {
+                Group {
+                    Rows(
+                        *EVENING_OPTIONS.map { m ->
+                            @Composable {
+                                ListRow("Yatıştan $m dk önce", onClick = {
+                                    pickEvening = false
+                                    update { it.copy(eveningModeMin = m) }
+                                }) { if (m == settings.eveningModeMin) androidx.compose.material3.Icon(Icons.Check, null, tint = T.accent) }
+                            }
+                        }.toTypedArray(),
+                    )
+                }
+            },
+            confirmButton = { TextButton({ pickEvening = false }) { Text("Kapat", color = T.accent) } },
+        )
+    }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            containerColor = T.cardRaised,
+            title = { Text("Tüm veriler silinsin mi?", color = T.label) },
+            text = { Text("Kullanım kayıtların, günlüklerin, öğrenilen kişisel ayarlar ve tüm tercihlerin bu telefondan kalıcı olarak silinir.", color = T.secondary) },
+            confirmButton = {
+                TextButton({
+                    confirmDelete = false
+                    scope.launch { withContext(Dispatchers.IO) { app.sleep.deleteAll() } }
+                }) { Text("Sil", color = T.danger) }
+            },
+            dismissButton = { TextButton({ confirmDelete = false }) { Text("Vazgeç", color = T.accent) } },
+        )
     }
 }
 
-@Composable
-private fun LinkRow(
-    text: String,
-    onClick: () -> Unit,
-    color: androidx.compose.ui.graphics.Color = Palette.Ink,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(onClick = onClick),
-    ) {
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = color, modifier = Modifier.weight(1f))
-        Text("›", style = MaterialTheme.typography.titleLarge, color = Palette.Muted)
-    }
+/** A bedtime picked on the clock: 12:00–23:59 is this evening, 00:00–11:59 the next morning (+1440). */
+fun normalizeBedtime(m: Int): Int {
+    val c = ((m % 1440) + 1440) % 1440
+    return if (c < 12 * 60) c + 1440 else c
 }

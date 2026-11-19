@@ -3,23 +3,13 @@ package com.screen2sleep.pilot
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,16 +18,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.screen2sleep.Screen2SleepApp
-import com.screen2sleep.ui.Card
-import com.screen2sleep.ui.Mascot
-import com.screen2sleep.ui.Pose
-import com.screen2sleep.ui.PrimaryButton
-import com.screen2sleep.ui.SecondaryButton
-import com.screen2sleep.ui.theme.Palette
+import com.screen2sleep.ui.Group
+import com.screen2sleep.ui.Rows
+import com.screen2sleep.ui.SectionFooter
+import com.screen2sleep.ui.SheetPage
+import com.screen2sleep.ui.ToggleRow
+import com.screen2sleep.ui.VSpace
+import com.screen2sleep.ui.theme.T
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -65,47 +56,52 @@ fun PilotExportScreen(onClose: () -> Unit) {
                         withContext(Dispatchers.IO) {
                             context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
                         }
-                        "Kaydedildi. Dosyayı yalnızca pilot ekibine, onam formunda yazdığı yoldan ver."
+                        "Kaydedildi. Dosyayı yalnızca pilot ekibine, onam formundaki yoldan ilet."
                     }.getOrElse { "Olmadı: ${it.message}" }
             }
         }
     val valid = CODE.matches(code) && consented
 
-    Column(
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
-    ) {
-        Row(Modifier.fillMaxWidth()) { SecondaryButton("Kapat", onClose) }
-        Mascot(Pose.THINKING, 150.dp)
-        Text("Pilot verisini dışa aktar", style = MaterialTheme.typography.headlineSmall)
-        Card {
-            Text(
-                "Dosyada adın, hesabın, telefonun ya da tarihler olmaz. Günler 0'dan sayılır, uygulamalar yalnızca " +
-                    "türüyle yazılır (sosyal, mesaj…). İçinde: gece gece yatış saatinden sonraki kullanım, mesajlarım ve " +
-                    "sonrasında ne olduğu, akşam oturumları ve tahminlerim, sabah günlüklerin, saatinin uyku kayıtları, " +
-                    "eksik veri günlüğü.",
-                style = MaterialTheme.typography.bodySmall,
-                color = Palette.Soft,
-                modifier = Modifier.padding(vertical = 14.dp),
+    SheetPage("Pilot verisi", onCancel = onClose, action = "Kaydet", actionEnabled = valid, onAction = { save.launch("screen2sleep_$code.json") }) {
+        Group {
+            Rows(
+                {
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Katılımcı kodu", style = MaterialTheme.typography.bodyLarge, color = T.label, modifier = Modifier.weight(1f))
+                        TextField(
+                            value = code,
+                            onValueChange = { code = it.uppercase().take(4) },
+                            placeholder = { Text("P03", color = T.tertiary) },
+                            singleLine = true,
+                            isError = code.isNotEmpty() && !CODE.matches(code),
+                            modifier = Modifier.width(110.dp),
+                            colors =
+                                TextFieldDefaults.colors(
+                                    focusedContainerColor = Color.Transparent,
+                                    unfocusedContainerColor = Color.Transparent,
+                                    errorContainerColor = Color.Transparent,
+                                    focusedIndicatorColor = Color.Transparent,
+                                    unfocusedIndicatorColor = Color.Transparent,
+                                    errorIndicatorColor = Color.Transparent,
+                                    focusedTextColor = T.label,
+                                    unfocusedTextColor = T.label,
+                                    errorTextColor = T.danger,
+                                    cursorColor = T.accent,
+                                ),
+                        )
+                    }
+                },
+                { ToggleRow("Yazılı onam formunu imzaladım", consented, { consented = it }) },
             )
         }
-        OutlinedTextField(
-            value = code,
-            onValueChange = { code = it.uppercase().take(4) },
-            label = { Text("Katılımcı kodu (ör. P03)") },
-            singleLine = true,
-            isError = code.isNotEmpty() && !CODE.matches(code),
-            modifier = Modifier.fillMaxWidth(),
+        SectionFooter(
+            "Dosyada ad, hesap, cihaz bilgisi ya da tarih yoktur; günler 0'dan sayılır, uygulamalar yalnızca türüyle " +
+                "yazılır. İçerik: gecelik yatış sonrası kullanım, hatırlatmalar ve sonrası, akşam oturumları ve " +
+                "tahminler, günlükler, saat uykusu, eksik veri özeti.",
         )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Checkbox) { consented = !consented },
-        ) {
-            Checkbox(consented, { consented = it }, colors = CheckboxDefaults.colors(checkedColor = Palette.Ink))
-            Text("Pilot yazılı onam formunu imzaladım.", style = MaterialTheme.typography.bodyMedium)
+        status?.let {
+            VSpace(16.dp)
+            Text(it, style = MaterialTheme.typography.bodyMedium, color = T.label, modifier = Modifier.padding(horizontal = 16.dp))
         }
-        PrimaryButton("Dosyayı kaydet", { save.launch("screen2sleep_$code.json") }, enabled = valid)
-        status?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Palette.Soft) }
     }
 }

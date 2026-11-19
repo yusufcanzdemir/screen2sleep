@@ -1,35 +1,40 @@
 package com.screen2sleep.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import com.screen2sleep.live.Notifications
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.compose.runtime.rememberCoroutineScope
-import com.screen2sleep.BuildConfig
-import com.screen2sleep.health.HealthSleep
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.LaunchedEffect
-import com.screen2sleep.live.LaunchRequests
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
+import com.screen2sleep.BuildConfig
 import com.screen2sleep.Screen2SleepApp
+import com.screen2sleep.health.HealthSleep
 import com.screen2sleep.home.HomeScreen
+import com.screen2sleep.live.LaunchRequests
+import com.screen2sleep.live.Notifications
+import com.screen2sleep.pilot.PilotExportScreen
 import com.screen2sleep.settings.UserSettings
-import com.screen2sleep.ui.theme.Palette
+import com.screen2sleep.ui.theme.T
+import kotlinx.coroutines.launch
 
 private enum class Overlay { NONE, DIARY, DIAGNOSTICS, EXPORT }
 
@@ -37,7 +42,7 @@ private enum class Overlay { NONE, DIARY, DIAGNOSTICS, EXPORT }
 fun AppRoot() {
     val app = LocalContext.current.applicationContext as Screen2SleepApp
     val settings by app.settings.settings.collectAsState(initial = null)
-    Box(Modifier.fillMaxSize().background(Palette.Bg)) {
+    Box(Modifier.fillMaxSize().background(T.bg)) {
         val s = settings ?: return@Box
         if (!s.onboarded) OnboardingFlow() else Main(s)
     }
@@ -55,48 +60,77 @@ private fun Main(settings: UserSettings) {
             LaunchRequests.openDiary.value = false
         }
     }
-    when (overlay) {
-        Overlay.DIARY -> DiaryScreen(settings, onClose = { overlay = Overlay.NONE })
-        Overlay.EXPORT -> com.screen2sleep.pilot.PilotExportScreen(onClose = { overlay = Overlay.NONE })
-        Overlay.DIAGNOSTICS -> {
-            BackHandler { overlay = Overlay.NONE }
-            Column(Modifier.fillMaxSize().statusBarsPadding()) {
-                val context = LocalContext.current
-                val app = context.applicationContext as Screen2SleepApp
-                val scope = rememberCoroutineScope()
-                val writeSleep =
-                    rememberLauncherForActivityResult(HealthSleep.permissionContract()) { granted ->
-                        if (granted.containsAll(app.health.writePermissions)) {
-                            scope.launch {
-                                runCatching { app.health.writeSampleNight(app.sleep.today() - 1) }
-                                app.settings.update { it.copy(healthConnect = granted.containsAll(app.health.readPermissions)) }
+    val close = { overlay = Overlay.NONE }
+
+    AnimatedContent(
+        overlay,
+        transitionSpec = {
+            if (targetState != Overlay.NONE) {
+                slideInVertically { it / 3 } + fadeIn() togetherWith fadeOut()
+            } else {
+                fadeIn() togetherWith slideOutVertically { it / 3 } + fadeOut()
+            }
+        },
+        label = "overlay",
+    ) { o ->
+        when (o) {
+            Overlay.DIARY -> DiaryScreen(settings, onClose = close)
+            Overlay.EXPORT -> PilotExportScreen(onClose = close)
+            Overlay.DIAGNOSTICS -> Diagnostics(close)
+            Overlay.NONE ->
+                Column(Modifier.fillMaxSize().background(T.bg)) {
+                    Box(Modifier.weight(1f)) {
+                        AnimatedContent(tab, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "tab") { t ->
+                            when (t) {
+                                Tab.HOME -> HomeTab(settings, onDiary = { overlay = Overlay.DIARY }, onStats = { tab = Tab.STATS })
+                                Tab.STATS -> StatsTab(settings)
+                                Tab.SETTINGS ->
+                                    SettingsTab(
+                                        settings,
+                                        onDiary = { overlay = Overlay.DIARY },
+                                        onDiagnostics = { overlay = Overlay.DIAGNOSTICS },
+                                        onExport = { overlay = Overlay.EXPORT },
+                                    )
                             }
                         }
                     }
-                Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SecondaryButton("Kapat", { overlay = Overlay.NONE })
-                    SecondaryButton("Örnek uyarı", { Notifications.postSample(context) })
+                    TabBar(tab) { tab = it }
+                }
+        }
+    }
+}
+
+@Composable
+private fun Diagnostics(onClose: () -> Unit) {
+    BackHandler(onBack = onClose)
+    val context = LocalContext.current
+    val app = context.applicationContext as Screen2SleepApp
+    val scope = rememberCoroutineScope()
+    val writeSleep =
+        rememberLauncherForActivityResult(HealthSleep.permissionContract()) { granted ->
+            if (granted.containsAll(app.health.writePermissions)) {
+                scope.launch {
+                    runCatching { app.health.writeSampleNight(app.sleep.today() - 1) }
+                    app.settings.update { it.copy(healthConnect = granted.containsAll(app.health.readPermissions)) }
+                }
+            }
+        }
+    // HomeScreen is a LazyColumn, so this page does not scroll itself.
+    Column(Modifier.fillMaxSize().background(T.bg).statusBarsPadding()) {
+        PlainButton("Kapat", onClose, modifier = Modifier.padding(start = 4.dp))
+        Group(Modifier.padding(horizontal = 16.dp)) {
+            Rows(
+                { ListRow("Örnek hatırlatma gönder", titleColor = T.accent, onClick = { Notifications.postSample(context) }) },
+                {
                     if (BuildConfig.DEBUG) {
-                        SecondaryButton("Örnek saat uykusu", {
+                        ListRow("Örnek saat uykusu yaz", titleColor = T.accent, onClick = {
                             writeSleep.launch(app.health.readPermissions + app.health.writePermissions)
                         })
                     }
-                }
-                HomeScreen()
-            }
+                },
+            )
         }
-        Overlay.NONE ->
-            when (tab) {
-                Tab.HOME -> HomeTab(settings, { tab = it }, onDiary = { overlay = Overlay.DIARY })
-                Tab.WEEK -> WeeklyTab(settings, { tab = it })
-                Tab.SETTINGS ->
-                    SettingsTab(
-                        settings,
-                        { tab = it },
-                        onDiary = { overlay = Overlay.DIARY },
-                        onDiagnostics = { overlay = Overlay.DIAGNOSTICS },
-                        onExport = { overlay = Overlay.EXPORT },
-                    )
-            }
+        VSpace(12.dp)
+        Box(Modifier.weight(1f)) { HomeScreen() }
     }
 }

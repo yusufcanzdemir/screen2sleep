@@ -4,16 +4,22 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -22,17 +28,19 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.screen2sleep.Screen2SleepApp
-import com.screen2sleep.ui.Mascot
-import com.screen2sleep.ui.Pose
+import com.screen2sleep.ui.AppMark
+import com.screen2sleep.ui.Icons
 import com.screen2sleep.ui.PrimaryButton
 import com.screen2sleep.ui.ToggleRow
-import com.screen2sleep.ui.theme.Palette
 import com.screen2sleep.ui.theme.Screen2SleepTheme
+import com.screen2sleep.ui.theme.T
 import kotlinx.coroutines.launch
 
 /**
@@ -60,33 +68,47 @@ fun HealthConnectRow(settingOn: Boolean) {
         }
     val subtitle =
         when (status) {
-            HealthSleep.Status.NOT_INSTALLED -> "Health Connect gerekli; dokununca kurulum açılır."
-            HealthSleep.Status.UPDATE_REQUIRED -> "Health Connect güncellenmeli; dokununca açılır."
-            HealthSleep.Status.AVAILABLE ->
-                if (settingOn && granted) "Galaxy Watch ve diğer saatlerin uykusunu okuyorum." else "İsteğe bağlı; saatin varsa sabah günlüğünü o doldurur."
+            HealthSleep.Status.NOT_INSTALLED -> "Health Connect gerekli"
+            HealthSleep.Status.UPDATE_REQUIRED -> "Health Connect güncellenmeli"
+            HealthSleep.Status.AVAILABLE -> if (settingOn && granted) "Galaxy Watch, Fitbit, Pixel Watch" else "İsteğe bağlı"
         }
-    ToggleRow("Uyku kaydı (saat / Health Connect)", subtitle, settingOn && granted, { on ->
-        when {
-            !on -> scope.launch { app.settings.update { it.copy(healthConnect = false) } }
-            status != HealthSleep.Status.AVAILABLE -> runCatching { context.startActivity(app.health.installIntent()) }
-            else -> ask.launch(app.health.readPermissions)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) {
+            ToggleRow(
+                "Saatten uyku",
+                settingOn && granted,
+                { on ->
+                    when {
+                        !on -> scope.launch { app.settings.update { it.copy(healthConnect = false) } }
+                        status != HealthSleep.Status.AVAILABLE -> runCatching { context.startActivity(app.health.installIntent()) }
+                        else -> ask.launch(app.health.readPermissions)
+                    }
+                },
+                subtitle = subtitle,
+                icon = Icons.Watch,
+                iconTint = Color(0xFF30B0C7),
+            )
         }
-    })
-    Text(
-        if (showHelp) "Gizle" else "Galaxy Watch nasıl bağlanır?",
-        style = MaterialTheme.typography.bodySmall,
-        color = Palette.Soft,
-        modifier = Modifier.clickable { showHelp = !showHelp }.padding(vertical = 10.dp),
-    )
+        IconButton({ showHelp = true }, Modifier.padding(end = 4.dp)) {
+            Icon(Icons.Info, "Galaxy Watch nasıl bağlanır?", tint = T.accent)
+        }
+    }
     if (showHelp) {
-        Text(
-            "1. Saatin Samsung Health'e uykunu kaydediyor olsun.\n" +
-                "2. Samsung Health → Ayarlar → Health Connect'e gir ve Samsung Health'in Uyku verisini yazmasına izin ver.\n" +
-                "3. Burada \"Uyku kaydı\"nı aç ve Health Connect'te Screen2Sleep'e yalnızca Uyku okuma izni ver.\n" +
-                "Fitbit, Pixel Watch ve diğer saatler de Health Connect'e yazıyorsa aynı şekilde çalışır.",
-            style = MaterialTheme.typography.bodySmall,
-            color = Palette.Soft,
-            modifier = Modifier.padding(bottom = 12.dp),
+        AlertDialog(
+            onDismissRequest = { showHelp = false },
+            containerColor = T.cardRaised,
+            title = { Text("Galaxy Watch'u bağla", color = T.label) },
+            text = {
+                Text(
+                    "1. Saat uykunu Samsung Health'e kaydetsin.\n" +
+                        "2. Samsung Health › Ayarlar › Health Connect'te Uyku verisini yazmaya izin ver.\n" +
+                        "3. Burada \"Saatten uyku\"yu aç ve yalnızca Uyku okuma iznini ver.\n\n" +
+                        "Health Connect'e yazan diğer saatler de aynı şekilde çalışır.",
+                    color = T.secondary,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            },
+            confirmButton = { TextButton({ showHelp = false }) { Text("Tamam", color = T.accent) } },
         )
     }
 }
@@ -99,21 +121,22 @@ class PermissionsRationaleActivity : ComponentActivity() {
             Screen2SleepTheme {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+                    modifier = Modifier.fillMaxSize().background(T.bg).statusBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
                 ) {
-                    Mascot(Pose.SLEEPY, 160.dp)
-                    Text("Uyku verini neden istiyorum?", style = MaterialTheme.typography.headlineSmall)
+                    AppMark(64.dp)
+                    Text("Uyku verisi neden gerekli?", style = MaterialTheme.typography.headlineSmall, color = T.label)
                     Text(
-                        "Saatinin kaydettiği yatış, kalkış ve uyku süresini yalnızca iki şey için okurum: sabah günlüğünü " +
-                            "senin yerine doldurmak ve geç yattığın gecelerde ne kadar az uyuduğunu öğrenmek. Uyku " +
-                            "evreleri, nabız ya da başka bir sağlık verisi okumam.",
+                        "Saatinin kaydettiği yatış, kalkış ve uyku süresi iki şey için okunur: sabah günlüğünü önceden doldurmak " +
+                            "ve geç yattığın gecelerde ne kadar az uyuduğunu hesaplamak. Uyku evreleri, nabız ya da başka bir " +
+                            "sağlık verisi okunmaz.",
                         style = MaterialTheme.typography.bodyMedium,
+                        color = T.label,
                     )
                     Text(
-                        "Her şey bu telefonda işlenir, hiçbir sunucuya gönderilmez. İzni Health Connect'ten istediğin an " +
-                            "geri alabilir, Ayarlar'dan tüm verini silebilirsin. Uyku verisi KVKK'ya göre sağlık verisidir.",
+                        "Veriler yalnızca bu telefonda işlenir ve hiçbir sunucuya gönderilmez. İzni Health Connect'ten geri " +
+                            "alabilir, Ayarlar'dan tüm verini silebilirsin. Uyku verisi KVKK kapsamında sağlık verisidir.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Palette.Soft,
+                        color = T.secondary,
                     )
                     PrimaryButton("Tamam", { finish() })
                 }

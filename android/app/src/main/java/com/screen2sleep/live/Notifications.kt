@@ -75,17 +75,11 @@ object Notifications {
     ): Pair<String, String> {
         val (low, high) = p.remainingMin(nowMs)
         val bed = Instant.ofEpochMilli(p.bedtimeMs).atZone(ZoneId.systemDefault()).toLocalTime()
-        val title = "Bu oturum genelde ${range(low, high)} daha sürüyor"
+        val toBed = maxOf(0, ((p.bedtimeMs - nowMs) / 60_000L).toInt())
+        val title = "${p.label} · yatışa $toBed dk"
         val cost = p.cost
-        val costText =
-            if (cost.highMin >= 1) {
-                "; senin gecelerinde bu yaklaşık ${range(cost.lowMin, cost.highMin)} daha az uyku demek"
-            } else {
-                ""
-            }
-        val body =
-            "${p.label} ${p.elapsedMin.roundToInt()} dakikadır açık ve yatış saatin ${clock(bed.hour * 60 + bed.minute)}. " +
-                "Böyle devam edersen biraz geçebilirsin$costText. Kısa bir mola ister misin?"
+        val costText = if (cost.highMin >= 1) " Yaklaşık ${range(cost.lowMin, cost.highMin)} daha az uyku." else ""
+        val body = "Bu oturum genelde ${range(low, high)} daha sürüyor; ${clock(bed.hour * 60 + bed.minute)} geçilebilir.$costText"
         return title to body
     }
 
@@ -120,9 +114,8 @@ object Notifications {
         post(
             context,
             0,
-            "Bu oturum genelde 10–25 dk daha sürüyor",
-            "Instagram 15 dakikadır açık ve yatış saatin 00:00. Böyle devam edersen biraz geçebilirsin; senin " +
-                "gecelerinde bu yaklaşık 1–9 dk daha az uyku demek. Kısa bir mola ister misin?",
+            "Instagram · yatışa 8 dk",
+            "Bu oturum genelde 10–25 dk daha sürüyor; 00:00 geçilebilir. Yaklaşık 1–9 dk daha az uyku.",
         )
     }
 
@@ -140,7 +133,7 @@ object Notifications {
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-                .setSubText("Yunus")
+                .setSubText("Bu gece")
                 .setContentIntent(openApp(context))
                 .setAutoCancel(true)
                 .addAction(action(context, nudgeId, NudgeAction.OK, "Tamam"))
@@ -167,7 +160,7 @@ object Notifications {
             .Builder(context, CHANNEL_EVENING)
             .setSmallIcon(R.drawable.ic_stat_yunus)
             .setContentTitle("Akşam modu açık")
-            .setContentText("Yatış saatine (${clock(bedtimeMin)}) kadar yanındayım.")
+            .setContentText("Yatış ${clock(bedtimeMin)}")
             .setOngoing(true)
             .setContentIntent(openApp(context))
             .addAction(NotificationCompat.Action(0, "Durdur", stop))
@@ -190,8 +183,8 @@ object Notifications {
                 .Builder(context, CHANNEL_MORNING)
                 .setSmallIcon(R.drawable.ic_stat_yunus)
                 .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.yunus_sleepy))
-                .setContentTitle("Günaydın!")
-                .setContentText("Dün geceyi 30 saniyede anlatır mısın?")
+                .setContentTitle("Dün gece nasıldı?")
+                .setContentText("Sabah günlüğü · 30 sn")
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build()
@@ -213,7 +206,7 @@ object Notifications {
                 .Builder(context, CHANNEL_EVENING)
                 .setSmallIcon(R.drawable.ic_stat_yunus)
                 .setContentTitle("Akşam modu başlasın mı?")
-                .setContentText("Yatış saatine bir saat var. Dokun, yanında olayım.")
+                .setContentText("Başlatmak için dokun.")
                 .setContentIntent(start)
                 .setAutoCancel(true)
                 .addAction(NotificationCompat.Action(0, "Başlat", start))

@@ -1,66 +1,404 @@
 package com.screen2sleep.ui
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDefaults
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.screen2sleep.R
-import com.screen2sleep.ui.theme.Palette
+import com.screen2sleep.ui.theme.T
+import java.util.Locale
+import kotlin.math.roundToInt
+
+// ---------------------------------------------------------------- brand
 
 enum class Pose(
     @DrawableRes val res: Int,
     val description: String,
 ) {
-    WAVE(R.drawable.yunus_wave, "Yunus el sallıyor"),
-    THINKING(R.drawable.yunus_thinking, "Yunus düşünüyor"),
-    CLOCK(R.drawable.yunus_clock, "Yunus saati gösteriyor"),
-    SLEEPY(R.drawable.yunus_sleepy, "Yunus uykulu"),
-    FLOAT(R.drawable.yunus_float, "Yunus yüzüyor"),
-    HAPPY(R.drawable.yunus_happy, "Yunus gülümsüyor"),
+    WAVE(R.drawable.yunus_wave, "Yunus"),
+    THINKING(R.drawable.yunus_thinking, "Yunus"),
+    CLOCK(R.drawable.yunus_clock, "Yunus"),
+    SLEEPY(R.drawable.yunus_sleepy, "Yunus"),
+    FLOAT(R.drawable.yunus_float, "Yunus"),
+    HAPPY(R.drawable.yunus_happy, "Yunus"),
 }
 
+/** Yunus appears only as a brand mark: welcome, empty states, the rationale screen. */
 @Composable
 fun Mascot(
     pose: Pose,
     size: Dp,
     modifier: Modifier = Modifier,
+) = Image(painterResource(pose.res), contentDescription = pose.description, modifier = modifier.size(size))
+
+@Composable
+fun AppMark(size: Dp) =
+    Image(
+        painterResource(R.mipmap.ic_launcher_foreground),
+        contentDescription = "Screen2Sleep",
+        modifier = Modifier.size(size).clip(RoundedCornerShape(size * 0.23f)),
+    )
+
+// ---------------------------------------------------------------- page structure
+
+/** A scrolling page with a large title, like an iOS root screen. */
+@Composable
+fun LargeTitlePage(
+    title: String,
+    eyebrow: String? = null,
+    modifier: Modifier = Modifier,
+    trailing: @Composable (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
-    Image(painterResource(pose.res), contentDescription = pose.description, modifier = modifier.size(size))
+    Column(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
+    ) {
+        Spacer(Modifier.height(20.dp))
+        if (eyebrow != null) {
+            Text(eyebrow.uppercase(Locale("tr")), style = MaterialTheme.typography.labelMedium, color = T.secondary)
+            Spacer(Modifier.height(2.dp))
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.headlineLarge, color = T.label, modifier = Modifier.weight(1f))
+            trailing?.invoke()
+        }
+        Spacer(Modifier.height(16.dp))
+        content()
+        Spacer(Modifier.height(32.dp))
+    }
+}
+
+/** A modal page with an iOS-style navigation bar: cancel on the left, the title, an action on the right. */
+@Composable
+fun SheetPage(
+    title: String,
+    onCancel: () -> Unit,
+    action: String? = null,
+    actionEnabled: Boolean = true,
+    onAction: () -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(Modifier.fillMaxSize().background(T.bg).statusBarsPadding().navigationBarsPadding()) {
+        Box(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 8.dp)) {
+            TextButton(onClick = onCancel, modifier = Modifier.align(Alignment.CenterStart)) {
+                Text("Vazgeç", color = T.accent, style = MaterialTheme.typography.bodyLarge)
+            }
+            Text(title, style = MaterialTheme.typography.titleMedium, color = T.label, modifier = Modifier.align(Alignment.Center))
+            if (action != null) {
+                TextButton(onClick = onAction, enabled = actionEnabled, modifier = Modifier.align(Alignment.CenterEnd)) {
+                    Text(
+                        action,
+                        color = if (actionEnabled) T.accent else T.tertiary,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            Spacer(Modifier.height(8.dp))
+            content()
+            Spacer(Modifier.height(32.dp))
+        }
+    }
+}
+
+@Composable
+fun SectionHeader(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text.uppercase(Locale("tr")),
+        style = MaterialTheme.typography.labelMedium,
+        color = T.secondary,
+        modifier = modifier.padding(start = 16.dp, top = 22.dp, bottom = 7.dp),
+    )
+}
+
+@Composable
+fun SectionFooter(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = T.secondary,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 7.dp),
+    )
+}
+
+/** Inset grouped card. Put rows inside; separators come from [Rows]. */
+@Composable
+fun Group(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(T.card),
+        content = content,
+    )
+}
+
+/** Rows of a [Group], separated by hairlines indented like iOS. */
+@Composable
+fun Rows(vararg rows: @Composable () -> Unit) {
+    rows.forEachIndexed { i, row ->
+        if (i > 0) HorizontalDivider(Modifier.padding(start = 16.dp), thickness = 0.5.dp, color = T.separator)
+        row()
+    }
+}
+
+@Composable
+fun ListRow(
+    title: String,
+    value: String? = null,
+    subtitle: String? = null,
+    icon: ImageVector? = null,
+    iconTint: Color = T.accent,
+    titleColor: Color = T.label,
+    chevron: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    trailing: @Composable (RowScope.() -> Unit)? = null,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+    ) {
+        if (icon != null) {
+            Box(Modifier.size(30.dp).clip(RoundedCornerShape(7.dp)).background(iconTint), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = Color.White, modifier = Modifier.size(18.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = titleColor)
+            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = T.secondary)
+        }
+        if (value != null) {
+            Text(value, style = MaterialTheme.typography.bodyLarge, color = T.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        trailing?.invoke(this)
+        if (chevron) {
+            Spacer(Modifier.width(6.dp))
+            Icon(Icons.Chevron, null, tint = T.tertiary, modifier = Modifier.size(16.dp))
+        }
+    }
+}
+
+@Composable
+fun ToggleRow(
+    title: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    subtitle: String? = null,
+    icon: ImageVector? = null,
+    iconTint: Color = T.accent,
+    enabled: Boolean = true,
+) {
+    ListRow(title, subtitle = subtitle, icon = icon, iconTint = iconTint, onClick = if (enabled) ({ onChange(!checked) }) else null) {
+        Spacer(Modifier.width(12.dp))
+        Switch(
+            checked = checked,
+            onCheckedChange = onChange,
+            enabled = enabled,
+            colors =
+                SwitchDefaults.colors(
+                    checkedTrackColor = T.good,
+                    checkedThumbColor = Color.White,
+                    checkedBorderColor = Color.Transparent,
+                    uncheckedTrackColor = T.fill,
+                    uncheckedThumbColor = Color.White,
+                    uncheckedBorderColor = Color.Transparent,
+                ),
+        )
+    }
+}
+
+/** "Yatış  [ 00:00 ]": tapping the pill opens a clock picker. [minutes] after 00:00 of the evening's date. */
+@Composable
+fun TimeRow(
+    title: String,
+    minutes: Int,
+    onChange: (Int) -> Unit,
+    subtitle: String? = null,
+    icon: ImageVector? = null,
+    iconTint: Color = T.accent,
+) {
+    var open by remember { mutableStateOf(false) }
+    ListRow(title, subtitle = subtitle, icon = icon, iconTint = iconTint, onClick = { open = true }) {
+        Box(
+            Modifier.clip(RoundedCornerShape(8.dp)).background(T.fill).padding(horizontal = 12.dp, vertical = 6.dp),
+        ) { Text(clock(minutes), style = MaterialTheme.typography.bodyLarge, color = T.label) }
+    }
+    if (open) {
+        ClockDialog(title, minutes, onDismiss = { open = false }) { m ->
+            open = false
+            onChange(m)
+        }
+    }
+}
+
+/** Keeps the day offset of [initial] (e.g. 00:30 the next morning stays 1470), only the clock changes. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ClockDialog(
+    title: String,
+    initial: Int,
+    onDismiss: () -> Unit,
+    onPick: (Int) -> Unit,
+) {
+    val m = ((initial % 1440) + 1440) % 1440
+    val state = rememberTimePickerState(m / 60, m % 60, is24Hour = true)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = T.cardRaised,
+        title = { Text(title, style = MaterialTheme.typography.titleMedium, color = T.label) },
+        text = {
+            TimePicker(
+                state,
+                colors =
+                    TimePickerDefaults.colors(
+                        clockDialColor = T.fill,
+                        selectorColor = T.accent,
+                        timeSelectorSelectedContainerColor = T.accent.copy(alpha = 0.25f),
+                        timeSelectorUnselectedContainerColor = T.fill,
+                        timeSelectorSelectedContentColor = T.label,
+                        timeSelectorUnselectedContentColor = T.label,
+                    ),
+            )
+        },
+        confirmButton = {
+            TextButton({ onPick(initial - m + state.hour * 60 + state.minute) }) { Text("Tamam", color = T.accent) }
+        },
+        dismissButton = { TextButton(onDismiss) { Text("Vazgeç", color = T.accent) } },
+    )
+}
+
+@Composable
+fun StepperRow(
+    title: String,
+    value: Int,
+    onChange: (Int) -> Unit,
+    range: IntRange = 0..20,
+) {
+    ListRow(title) {
+        Row(Modifier.clip(RoundedCornerShape(8.dp)).background(T.fill), verticalAlignment = Alignment.CenterVertically) {
+            StepCell("−", "$title azalt", value > range.first) { onChange(value - 1) }
+            Text("$value", style = MaterialTheme.typography.bodyLarge, color = T.label, textAlign = TextAlign.Center, modifier = Modifier.width(28.dp))
+            StepCell("+", "$title artır", value < range.last) { onChange(value + 1) }
+        }
+    }
+}
+
+@Composable
+private fun StepCell(
+    symbol: String,
+    description: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Box(
+        Modifier.size(width = 44.dp, height = 34.dp).clickable(enabled = enabled, onClickLabel = description, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Text(symbol, style = MaterialTheme.typography.titleLarge, color = if (enabled) T.label else T.tertiary) }
+}
+
+/** iOS segmented control. */
+@Composable
+fun Segmented(
+    options: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(T.fill).padding(2.dp)) {
+        options.forEachIndexed { i, label ->
+            val on = i == selected
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .height(32.dp)
+                        .clip(RoundedCornerShape(7.dp))
+                        .background(if (on) (if (T.isDark) Color(0xFF636366) else Color.White) else Color.Transparent)
+                        .clickable(role = Role.Tab) { onSelect(i) },
+            ) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
+                    color = T.label,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -70,219 +408,169 @@ fun PrimaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        shape = RoundedCornerShape(16.dp),
-        colors =
-            ButtonDefaults.buttonColors(
-                containerColor = Palette.Ink,
-                contentColor = Color.White,
-                disabledContainerColor = Color(0xFFE6E1DA),
-                disabledContentColor = Palette.Muted,
-            ),
-        modifier = modifier.fillMaxWidth().height(56.dp),
-    ) { Text(text, style = MaterialTheme.typography.labelLarge) }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(52.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(if (enabled) T.accent else T.fill)
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+    ) { Text(text, style = MaterialTheme.typography.labelLarge, color = if (enabled) T.onAccent else T.tertiary) }
 }
 
 @Composable
-fun SecondaryButton(
+fun PlainButton(
     text: String,
     onClick: () -> Unit,
+    color: Color = T.accent,
     modifier: Modifier = Modifier,
-    color: Color = Palette.Ink,
 ) {
-    OutlinedButton(
-        onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, Palette.Line),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = color),
-        modifier = modifier.heightIn(min = 48.dp),
-    ) { Text(text, style = MaterialTheme.typography.titleMedium) }
+    TextButton(onClick, modifier) { Text(text, style = MaterialTheme.typography.bodyLarge, color = color) }
 }
 
+// ---------------------------------------------------------------- numbers
+
+/** A big number with its unit and a caption: "12 dk / ort. gecikme". */
 @Composable
-fun Card(
+fun Metric(
+    value: String,
+    unit: String?,
+    caption: String,
     modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
+    valueColor: Color = T.label,
+    note: String? = null,
+    noteColor: Color = T.secondary,
 ) {
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(Palette.Card)
-                .border(1.dp, Palette.Line, RoundedCornerShape(20.dp))
-                .padding(horizontal = 16.dp),
-        content = content,
-    )
-}
-
-@Composable
-fun RowDivider() = HorizontalDivider(color = Color(0xFFF0ECE6))
-
-@Composable
-fun ToggleRow(
-    title: String,
-    subtitle: String?,
-    checked: Boolean,
-    onChange: (Boolean) -> Unit,
-    enabled: Boolean = true,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 64.dp)
-                .clickable(enabled = enabled, role = Role.Switch) { onChange(!checked) }
-                .padding(vertical = 8.dp),
-    ) {
-        Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Palette.Muted)
+    Column(modifier) {
+        Text(caption, style = MaterialTheme.typography.labelMedium, color = T.secondary, maxLines = 1)
+        Spacer(Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(value, style = MaterialTheme.typography.displaySmall, color = valueColor, maxLines = 1)
+            if (unit != null) {
+                Spacer(Modifier.width(3.dp))
+                Text(unit, style = MaterialTheme.typography.bodyMedium, color = T.secondary, modifier = Modifier.padding(bottom = 2.dp))
+            }
         }
-        Switch(
-            checked = checked,
-            onCheckedChange = onChange,
-            enabled = enabled,
-            colors =
-                SwitchDefaults.colors(
-                    checkedTrackColor = Palette.Ink,
-                    checkedThumbColor = Color.White,
-                    uncheckedTrackColor = Palette.TrackOff,
-                    uncheckedThumbColor = Color.White,
-                    uncheckedBorderColor = Palette.TrackOff,
-                ),
-        )
+        if (note != null) {
+            Spacer(Modifier.height(2.dp))
+            Text(note, style = MaterialTheme.typography.bodySmall, color = noteColor, maxLines = 2)
+        }
     }
 }
 
-/** A "label  [-] 23:45 [+]" row; [step] in minutes. */
+/** A grid of [Metric] tiles, two per row. */
 @Composable
-fun TimeStepper(
-    label: String,
-    minutes: Int,
-    onChange: (Int) -> Unit,
-    step: Int = 15,
-) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        StepButton("−", "$label $step dakika erkene al") { onChange(minutes - step) }
-        Text(
-            clock(minutes),
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(min = 76.dp),
-        )
-        StepButton("+", "$label $step dakika ileri al") { onChange(minutes + step) }
+fun MetricGrid(tiles: List<@Composable (Modifier) -> Unit>) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        tiles.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                pair.forEach { tile ->
+                    Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(T.card).padding(14.dp)) { tile(Modifier) }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
     }
 }
 
+/**
+ * Bars of minutes past bedtime per night. A night without data is drawn as a small hollow mark, never as zero;
+ * a night within [goodMax] uses the calm colour.
+ */
 @Composable
-fun CountStepper(
-    label: String,
-    value: Int,
-    onChange: (Int) -> Unit,
+fun NightBars(
+    values: List<Double?>,
+    labels: List<String>,
+    modifier: Modifier = Modifier,
+    goodMax: Double = 5.0,
+    height: Dp = 140.dp,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        StepButton("−", "$label azalt") { onChange(maxOf(0, value - 1)) }
-        Text("$value", style = MaterialTheme.typography.titleLarge, modifier = Modifier.width(40.dp), textAlign = TextAlign.Center)
-        StepButton("+", "$label artır") { onChange(minOf(20, value + 1)) }
+    val max = maxOf(30.0, values.filterNotNull().maxOrNull() ?: 0.0)
+    val grow by animateFloatAsState(1f, label = "bars")
+    val bar = T.warm
+    val calm = T.good
+    val faint = T.tertiary
+    val grid = T.separator
+    val desc = values.zip(labels).joinToString { (v, l) -> "$l: " + (v?.let { "${it.roundToInt()} dk" } ?: "veri yok") }
+    Column(modifier.semantics { contentDescription = desc }) {
+        Canvas(Modifier.fillMaxWidth().height(height)) {
+            val n = values.size.coerceAtLeast(1)
+            val slot = size.width / n
+            val w = (slot * if (n > 14) 0.62f else 0.5f).coerceAtMost(28.dp.toPx())
+            listOf(0.0, 0.5, 1.0).forEach { f ->
+                val y = size.height * (1 - f.toFloat())
+                drawLine(grid, Offset(0f, y), Offset(size.width, y), strokeWidth = 0.5.dp.toPx())
+            }
+            values.forEachIndexed { i, v ->
+                val x = slot * i + (slot - w) / 2
+                if (v == null) {
+                    drawCircle(faint, radius = 2.5.dp.toPx(), center = Offset(x + w / 2, size.height - 4.dp.toPx()))
+                } else {
+                    val h = maxOf(3.dp.toPx(), (v / max).toFloat() * size.height * grow)
+                    drawRoundRect(
+                        if (v <= goodMax) calm else bar,
+                        topLeft = Offset(x, size.height - h),
+                        size = Size(w, h),
+                        cornerRadius = CornerRadius(4.dp.toPx()),
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth()) {
+            labels.forEach { l ->
+                Text(l, style = MaterialTheme.typography.labelSmall, color = T.secondary, textAlign = TextAlign.Center, modifier = Modifier.weight(1f), maxLines = 1)
+            }
+        }
     }
 }
 
+/** A thin horizontal share bar, for "which apps". */
 @Composable
-private fun StepButton(
-    symbol: String,
-    description: String,
-    onClick: () -> Unit,
-) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier =
-            Modifier
-                .size(44.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(Palette.Chip)
-                .clickable(onClickLabel = description, role = Role.Button, onClick = onClick),
-    ) { Text(symbol, style = MaterialTheme.typography.titleLarge) }
-}
-
-@Composable
-fun Choice(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
+fun ShareBar(
+    fraction: Float,
+    color: Color = T.warm,
     modifier: Modifier = Modifier,
 ) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier =
-            modifier
-                .heightIn(min = 44.dp)
-                .clip(RoundedCornerShape(999.dp))
-                .background(if (selected) Palette.Ink else Palette.Card)
-                .border(1.dp, if (selected) Palette.Ink else Color(0xFFDDD7CF), RoundedCornerShape(999.dp))
-                .clickable(role = Role.RadioButton, onClick = onClick)
-                .padding(horizontal = 14.dp),
-    ) {
-        Text(label, color = if (selected) Color.White else Palette.Ink, style = MaterialTheme.typography.bodyMedium)
+    Box(modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(T.fill)) {
+        Box(Modifier.fillMaxWidth(fraction.coerceIn(0.02f, 1f)).height(6.dp).clip(CircleShape).background(color))
     }
 }
 
-@Composable
-fun ScreenTitle(
-    title: String,
-    trailing: String? = null,
-    color: Color = Palette.Ink,
-) {
-    Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.fillMaxWidth()) {
-        Text(title, style = MaterialTheme.typography.headlineMedium, color = color, modifier = Modifier.weight(1f))
-        if (trailing != null) Text(trailing, style = MaterialTheme.typography.bodyMedium, color = color.copy(alpha = 0.75f))
-    }
-}
+// ---------------------------------------------------------------- tab bar
 
 enum class Tab(
     val label: String,
-) { HOME("Bu akşam"), WEEK("Hafta"), SETTINGS("Ayarlar") }
+    val icon: ImageVector,
+) { HOME("Bu gece", Icons.MoonFilled), STATS("İstatistik", Icons.Chart), SETTINGS("Ayarlar", Icons.Settings) }
 
 @Composable
-fun BottomNav(
+fun TabBar(
     current: Tab,
     onSelect: (Tab) -> Unit,
-    color: Color = Palette.Ink,
-    divider: Boolean = true,
 ) {
-    Column {
-        if (divider) HorizontalDivider(color = Palette.Line)
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
+    Column(Modifier.fillMaxWidth().background(if (T.isDark) Color(0xF2121212) else Color(0xF2F9F9F9))) {
+        HorizontalDivider(thickness = 0.5.dp, color = T.separator)
+        Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(top = 6.dp, bottom = 4.dp)) {
             Tab.entries.forEach { tab ->
-                val active = tab == current
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .heightIn(min = 52.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable(role = Role.Tab) { onSelect(tab) },
+                val on = tab == current
+                val tint = if (on) T.accent else T.secondary
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.weight(1f).clickable(role = Role.Tab) { onSelect(tab) }.padding(vertical = 2.dp),
                 ) {
-                    Text(
-                        tab.label,
-                        color = if (active) color else color.copy(alpha = 0.7f),
-                        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    Icon(tab.icon, tab.label, tint = tint, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.height(2.dp))
+                    Text(tab.label, style = MaterialTheme.typography.labelSmall, color = tint)
                 }
             }
         }
     }
 }
 
-@Composable
-fun VSpace(h: Dp) = Spacer(Modifier.height(h))
+// ---------------------------------------------------------------- formatting
 
 /** "23:45" for minutes after 00:00 of the evening's date (values past 1440 wrap to the next morning). */
 fun clock(minutes: Int): String {
@@ -290,8 +578,15 @@ fun clock(minutes: Int): String {
     return "%02d:%02d".format(m / 60, m % 60)
 }
 
+fun clock(minutes: Double): String = clock(minutes.roundToInt())
+
+/** "7 sa 05 dk" / "45 dk". */
+fun duration(min: Double): String {
+    val m = min.roundToInt()
+    return if (m >= 60) "${m / 60} sa %02d dk".format(m % 60) else "$m dk"
+}
+
 fun Double.minutesText(): String = "${Math.round(this)} dk"
 
-val ScreenPadding = Modifier.padding(horizontal = 24.dp)
-
-val ColumnGap = Arrangement.spacedBy(16.dp)
+@Composable
+fun VSpace(h: Dp) = Spacer(Modifier.height(h))

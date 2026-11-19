@@ -1,20 +1,6 @@
 package com.screen2sleep.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,23 +9,21 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.screen2sleep.Screen2SleepApp
 import com.screen2sleep.data.DiaryEntry
 import com.screen2sleep.settings.UserSettings
-import com.screen2sleep.ui.theme.Palette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Time to fall asleep, as the diary asks it; stored as the middle of the chosen range. */
-private val LATENCY = listOf("15 dk'dan az" to 8, "15–30 dk" to 22, "30–60 dk" to 45, "1 saatten fazla" to 75)
+/** Time to fall asleep as the diary asks it; stored as the middle of the chosen range (minutes). */
+private val LATENCY = listOf("< 15" to 8, "15–30" to 22, "30–60" to 45, "60+" to 75)
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Wake time picked on the clock: always the morning after the evening (+1440). */
+private fun normalizeWake(m: Int) = ((m % 1440) + 1440) % 1440 + 1440
+
 @Composable
 fun DiaryScreen(
     settings: UserSettings,
@@ -54,9 +38,8 @@ fun DiaryScreen(
     var wake by remember { mutableIntStateOf(settings.wakeMin + 1440) }
     var latency by remember { mutableIntStateOf(0) }
     var awakenings by remember { mutableIntStateOf(0) }
-    var quality by remember { mutableIntStateOf(3) }
-    var guessed by remember { mutableStateOf(false) }
-    var fromWatch by remember { mutableStateOf(false) }
+    var quality by remember { mutableIntStateOf(2) }
+    var source by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         val d = withContext(Dispatchers.IO) { app.sleep.diaryDraft(settings) }
@@ -64,71 +47,60 @@ fun DiaryScreen(
         inBed = d.inBedMin
         trySleep = d.trySleepMin
         wake = d.wakeMin
-        guessed = d.wakeFromPhone || d.bedFromPhone
-        fromWatch = d.fromWatch
+        source =
+            when {
+                d.existing != null -> null
+                d.fromWatch -> "Saatler saatinden alındı."
+                d.wakeFromPhone || d.bedFromPhone -> "Saatler telefon kullanımından tahmin edildi."
+                else -> null
+            }
         d.existing?.let { e ->
             latency = LATENCY.indexOfFirst { it.second == e.latencyMin }.coerceAtLeast(0)
             awakenings = e.awakenings
-            quality = e.quality
+            quality = e.quality - 1
         }
     }
+    val valid = night != null && trySleep >= inBed && wake > trySleep
+    val asleep = wake - trySleep - LATENCY[latency].second
 
-    Column(
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-    ) {
-        Row(Modifier.fillMaxWidth()) {
-            SecondaryButton("Kapat", onClose)
-        }
-        Mascot(Pose.SLEEPY, 170.dp)
-        Text("Günaydın! Nasıl uyudun?", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-        Text(
-            when {
-                fromWatch -> "Yatış ve kalkışı saatinden aldım, yanlışsa düzelt."
-                guessed -> "Saatleri telefonundan tahmin ettim, yanlışsa düzelt."
-                else -> "Saatleri düzeltip kaydetmen yeterli."
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            color = Palette.Muted,
-        )
-        Card {
-            TimeStepper("Yatağa girdin", inBed, { inBed = it }, step = 5)
-            RowDivider()
-            TimeStepper("Uyumaya çalıştın", trySleep, { trySleep = it }, step = 5)
-            RowDivider()
-            CountStepper("Gece uyandın", awakenings, { awakenings = it })
-            RowDivider()
-            TimeStepper("Kalktın", wake, { wake = it }, step = 5)
-        }
-        Text("Uykuya dalman ne kadar sürdü?", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.fillMaxWidth())
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            LATENCY.forEachIndexed { i, (label, _) -> Choice(label, latency == i, { latency = i }) }
-        }
-        Text("Uykun nasıldı? (1 çok kötü, 5 çok iyi)", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.fillMaxWidth())
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            (1..5).forEach { q -> Choice("$q", quality == q, { quality = q }, Modifier.weight(1f)) }
-        }
-        val valid = trySleep >= inBed && wake > trySleep
-        if (!valid) {
-            Text("Saatler sırayla olmalı: yatağa giriş, uyumaya çalışma, kalkış.", color = Palette.Danger, style = MaterialTheme.typography.bodySmall)
-        }
-        PrimaryButton("Kaydet", {
-            val n = night ?: return@PrimaryButton
+    SheetPage(
+        "Dün gece",
+        onCancel = onClose,
+        action = "Kaydet",
+        actionEnabled = valid,
+        onAction = {
+            val n = night ?: return@SheetPage
             scope.launch {
                 withContext(Dispatchers.IO) {
                     app.sleep.saveDiary(
-                        DiaryEntry(n, inBed, trySleep, LATENCY[latency].second, awakenings, wake, quality, System.currentTimeMillis()),
+                        DiaryEntry(n, inBed, trySleep, LATENCY[latency].second, awakenings, wake, quality + 1, System.currentTimeMillis()),
                     )
                 }
                 onClose()
             }
-        }, enabled = valid && night != null)
+        },
+    ) {
+        Group {
+            Rows(
+                { TimeRow("Yatağa girdin", inBed, { inBed = normalizeBedtime(it) }, icon = Icons.MoonFilled) },
+                { TimeRow("Uyumaya çalıştın", trySleep, { trySleep = normalizeBedtime(it) }, icon = Icons.Moon, iconTint = Color(0xFF5E5CE6)) },
+                { TimeRow("Kalktın", wake, { wake = normalizeWake(it) }, icon = Icons.Clock, iconTint = Color(0xFFFF9F0A)) },
+                { StepperRow("Gece uyanma", awakenings, { awakenings = it }) },
+            )
+        }
+        SectionFooter(
+            when {
+                !valid && night != null -> "Saatler sırayla olmalı: yatağa giriş, uyumaya çalışma, kalkış."
+                source != null -> source!! + " Uyku ≈ ${duration(asleep.toDouble())}."
+                else -> "Uyku ≈ ${duration(asleep.toDouble())}."
+            },
+        )
+
+        SectionHeader("Uykuya dalma (dk)")
+        Segmented(LATENCY.map { it.first }, latency, { latency = it })
+
+        SectionHeader("Uyku kalitesi")
+        Segmented(listOf("1", "2", "3", "4", "5"), quality, { quality = it })
+        SectionFooter("1 çok kötü, 5 çok iyi.")
     }
 }
