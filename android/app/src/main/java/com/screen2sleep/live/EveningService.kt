@@ -146,6 +146,7 @@ object EveningScheduler {
         WorkManager.getInstance(context).enqueueUniqueWork(WORK, ExistingWorkPolicy.REPLACE, request)
         // The morning reminder follows the same settings, so every place that reschedules the evening does both.
         MorningScheduler.schedule(context, s)
+        WeeklyScheduler.schedule(context, s)
     }
 
     fun cancel(context: Context) = WorkManager.getInstance(context).cancelUniqueWork(WORK)

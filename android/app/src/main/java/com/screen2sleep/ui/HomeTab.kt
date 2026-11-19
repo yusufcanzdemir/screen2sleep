@@ -20,39 +20,53 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.screen2sleep.R
 import com.screen2sleep.Screen2SleepApp
+import com.screen2sleep.core.modelb.SleepCost
 import com.screen2sleep.core.night.SeaDepth
+import com.screen2sleep.data.NudgeLog
 import com.screen2sleep.live.EveningService
 import com.screen2sleep.live.LivePrediction
 import com.screen2sleep.live.Notifications
+import com.screen2sleep.live.QuietMode
 import com.screen2sleep.settings.UserSettings
 import com.screen2sleep.sleep.Stats
 import com.screen2sleep.ui.theme.T
 import com.screen2sleep.widget.YunusWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
-
-private val TR = Locale("tr")
 
 data class HomeData(
     val depth: SeaDepth,
     val week: Stats,
     val needsDiary: Boolean,
     val live: LivePrediction?,
+    val insight: SleepCost?,
+    val unrated: NudgeLog?,
 )
 
 /** The evening "now" belongs to (before noon it is still last night) and the minutes since its 00:00. */
@@ -68,8 +82,13 @@ fun eveningClock(): EveningClock {
     return if (n.hour < 12) EveningClock(today - 1, m + 1440) else EveningClock(today, m)
 }
 
-fun dayLabel(night: Long): String =
-    LocalDate.ofEpochDay(night).format(DateTimeFormatter.ofPattern("EEE", TR)).replace(".", "").take(3).replaceFirstChar { it.uppercase(TR) }
+fun dayLabel(night: Long): String {
+    val loc = Locale.getDefault()
+    return LocalDate.ofEpochDay(night).format(DateTimeFormatter.ofPattern("EEE", loc)).replace(".", "").take(3).replaceFirstChar { it.uppercase(loc) }
+}
+
+/** A reminder is asked about once, the day after; older ones are left unrated. */
+private const val FEEDBACK_WINDOW_MS = 36 * 3_600_000L
 
 @Composable
 fun HomeTab(
@@ -80,7 +99,9 @@ fun HomeTab(
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as Screen2SleepApp
+    val scope = rememberCoroutineScope()
     val eveningOn by EveningService.running.collectAsState()
+    var rated by remember { mutableIntStateOf(0) }
     val now by produceState(eveningClock()) {
         while (true) {
             value = eveningClock()
@@ -89,61 +110,101 @@ fun HomeTab(
     }
     val bed = settings.bedtimeFor(now.night)
     val start = settings.eveningStartFor(now.night)
-    val data by produceState<HomeData?>(null, settings, eveningOn, now.minutes / 5) {
+    val data by produceState<HomeData?>(null, settings, eveningOn, now.minutes / 5, rated) {
         value =
             withContext(Dispatchers.IO) {
                 runCatching { app.sleep.refresh() }
+                val week = app.sleep.stats(settings, 7)
+                val inEvening = now.minutes in start until 29 * 60
                 HomeData(
                     depth = app.sleep.depth(settings),
-                    week = app.sleep.stats(settings, 7),
+                    week = week,
                     needsDiary = app.sleep.needsDiary(),
                     live = if (now.minutes in start until bed) runCatching { app.live.current(settings) }.getOrNull() else null,
+                    insight = app.sleep.insight(week),
+                    unrated = if (inEvening) null else app.database.nudgeDao().latestUnrated(System.currentTimeMillis() - FEEDBACK_WINDOW_MS),
                 ).also { YunusWidget.refresh(context) }
             }
     }
-    val date = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", TR))
+    val date = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()))
 
-    LargeTitlePage("Bu gece", eyebrow = date) {
+    LargeTitlePage(stringResource(R.string.tab_tonight), eyebrow = date) {
         Hero(bed, start, now.minutes, data?.live, eveningOn)
         VSpace(12.dp)
         SeaCard(data?.depth ?: SeaDepth.UNKNOWN, data?.week, compact = true, onClick = onSea)
 
+        data?.unrated?.let { n ->
+            VSpace(12.dp)
+            Feedback(n) { useful ->
+                scope.launch {
+                    withContext(Dispatchers.IO) { app.database.nudgeDao().setUseful(n.id, useful) }
+                    rated++
+                }
+            }
+        }
+
         if (data?.needsDiary == true) {
             VSpace(12.dp)
             Group {
-                ListRow("Dün geceyi kaydet", subtitle = "Sabah günlüğü · 30 sn", icon = Icons.Moon, chevron = true, onClick = onDiary)
+                ListRow(
+                    stringResource(R.string.diary_row),
+                    subtitle = stringResource(R.string.morning_body),
+                    icon = Icons.Moon,
+                    chevron = true,
+                    onClick = onDiary,
+                )
+            }
+        }
+
+        data?.insight?.let { cost ->
+            SectionHeader(stringResource(R.string.insight_header))
+            Group {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Mascot(Pose.HAPPY, size = 44.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        stringResource(
+                            R.string.insight_body,
+                            data?.week?.avgPastMin?.roundToInt() ?: 0,
+                            Notifications.range(context, cost.lowMin, cost.highMin),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = T.label,
+                    )
+                }
             }
         }
 
         val week = data?.week
         val last = week?.nights?.lastOrNull()
-        SectionHeader("Dün gece")
+        val min = stringResource(R.string.unit_min)
+        SectionHeader(stringResource(R.string.last_night))
         Group {
             Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Metric(
                     value = last?.pastMin?.roundToInt()?.toString() ?: "—",
-                    unit = last?.pastMin?.let { "dk" },
-                    caption = "Yatış sonrası",
+                    unit = last?.pastMin?.let { min },
+                    caption = stringResource(R.string.past_bed),
                     valueColor = if ((last?.pastMin ?: 0.0) > Stats.ON_TIME_MIN) T.warm else T.label,
                     modifier = Modifier.weight(1f),
                 )
                 Metric(
                     value = last?.asleepMin?.let { hhmm(it) } ?: "—",
-                    unit = last?.asleepMin?.let { "sa" },
-                    caption = "Uyku",
+                    unit = if (last?.asleepMin != null) stringResource(R.string.unit_h) else null,
+                    caption = stringResource(R.string.sleep),
                     modifier = Modifier.weight(1f),
                 )
-                Metric(value = last?.bedMin?.let { clock(it) } ?: "—", unit = null, caption = "Yatış", modifier = Modifier.weight(1f))
+                Metric(value = last?.bedMin?.let { clock(it) } ?: "—", unit = null, caption = stringResource(R.string.bed), modifier = Modifier.weight(1f))
             }
         }
-        if (last != null && last.asleepMin == null) SectionFooter("Uyku süresi sabah günlüğünden ya da saatinden gelir.")
+        if (last != null && last.asleepMin == null) SectionFooter(stringResource(R.string.sleep_source_footer))
 
-        SectionHeader("Son 7 gece")
+        SectionHeader(stringResource(R.string.last_7))
         Group(Modifier.clickable(role = Role.Button, onClick = onStats)) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
-                    Metric(week?.let { "${it.onTimeNights}/${it.nightsWithData}" } ?: "—", null, "Zamanında", Modifier.weight(1f))
-                    Metric(week?.avgPastMin?.roundToInt()?.toString() ?: "—", week?.avgPastMin?.let { "dk" }, "Ort. gecikme", Modifier.weight(1f))
+                    Metric(week?.let { "${it.onTimeNights}/${it.nightsWithData}" } ?: "—", null, stringResource(R.string.on_time), Modifier.weight(1f))
+                    Metric(week?.avgPastMin?.roundToInt()?.toString() ?: "—", week?.avgPastMin?.let { min }, stringResource(R.string.avg_delay), Modifier.weight(1f))
                     Icon(Icons.Chevron, null, tint = T.tertiary, modifier = Modifier.size(16.dp).padding(top = 2.dp))
                 }
                 VSpace(16.dp)
@@ -159,6 +220,16 @@ fun HomeTab(
 
 fun hhmm(min: Double): String = "${(min / 60).toInt()}:%02d".format((min % 60).roundToInt().coerceAtMost(59))
 
+/** "+10–25 dk" for the hero: the same hedged range as the reminder, without the words. */
+private fun heroRange(
+    low: Double,
+    high: Double,
+): String {
+    val lo = low.roundToInt()
+    val hi = maxOf(high.roundToInt(), 1)
+    return if (lo < 1 || lo >= hi) "+$hi ${minUnit()}" else "+$lo–$hi ${minUnit()}"
+}
+
 @Composable
 private fun Hero(
     bed: Int,
@@ -168,33 +239,78 @@ private fun Hero(
     eveningOn: Boolean,
 ) {
     val context = LocalContext.current
+    var dnd by remember { mutableStateOf(QuietMode.isOn(context)) }
+    LifecycleResumeEffect(Unit) {
+        dnd = QuietMode.isOn(context)
+        onPauseOrDispose { }
+    }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(T.card).padding(20.dp)) {
         val (label, value) =
             when {
                 live != null -> {
                     val (lo, hi) = live.remainingMin(System.currentTimeMillis())
-                    "${live.label} · tahmini kalan" to "+" + Notifications.range(lo, hi).replace("dk'ya kadar", "dk")
+                    stringResource(R.string.live_remaining, live.label) to heroRange(lo, hi)
                 }
-                now < bed -> "Yatışa kalan" to duration((bed - now).toDouble())
-                now < 29 * 60 -> "Yatış saatinden beri" to duration((now - bed).toDouble())
-                else -> "Bu akşam yatış" to clock(bed)
+                now < bed -> stringResource(R.string.to_bed) to duration((bed - now).toDouble())
+                now < 29 * 60 -> stringResource(R.string.since_bed) to duration((now - bed).toDouble())
+                else -> stringResource(R.string.tonight_bed) to clock(bed)
             }
-        Text(label.uppercase(TR), style = MaterialTheme.typography.labelMedium, color = T.secondary)
+        Text(label.uppercase(Locale.getDefault()), style = MaterialTheme.typography.labelMedium, color = T.secondary)
         VSpace(6.dp)
         Text(value, style = MaterialTheme.typography.displayLarge, color = if (live != null) T.warm else T.label)
         if (live != null && live.cost.highMin >= 1) {
             VSpace(4.dp)
-            Text("≈ " + Notifications.range(live.cost.lowMin, live.cost.highMin) + " daha az uyku", style = MaterialTheme.typography.bodyMedium, color = T.secondary)
+            Text(
+                stringResource(R.string.less_sleep, Notifications.range(context, live.cost.lowMin, live.cost.highMin)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = T.secondary,
+            )
+        }
+        live?.let { Notifications.reasons(context, it.reasons) }?.let { why ->
+            VSpace(4.dp)
+            Text(stringResource(R.string.why_line, why), style = MaterialTheme.typography.bodySmall, color = T.tertiary)
         }
         VSpace(16.dp)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Hedef ${clock(bed)}", style = MaterialTheme.typography.bodyMedium, color = T.label, fontWeight = FontWeight.Medium)
-                Text("Akşam modu ${clock(start)}", style = MaterialTheme.typography.bodySmall, color = T.secondary)
+                Text(stringResource(R.string.target, clock(bed)), style = MaterialTheme.typography.bodyMedium, color = T.label, fontWeight = FontWeight.Medium)
+                Text(stringResource(R.string.evening_at, clock(start)), style = MaterialTheme.typography.bodySmall, color = T.secondary)
             }
             when {
-                eveningOn -> Pill("Akşam modu açık", filled = false, dot = true)
-                now in start until bed -> Pill("Başlat", filled = true) { EveningService.start(context) }
+                eveningOn -> Pill(stringResource(R.string.evening_on), filled = false, dot = true)
+                now in start until bed -> Pill(stringResource(R.string.start), filled = true) { EveningService.start(context) }
+            }
+        }
+        if (now in start until 29 * 60) {
+            VSpace(12.dp)
+            Pill(stringResource(if (dnd) R.string.dnd_on else R.string.dnd), filled = false, dot = dnd) {
+                QuietMode.set(context, !dnd)
+                dnd = QuietMode.isOn(context)
+            }
+        }
+    }
+}
+
+/** "Was last night's reminder useful?": one tap, asked once, kept on the phone for the pilot. */
+@Composable
+private fun Feedback(
+    n: NudgeLog,
+    onAnswer: (Boolean) -> Unit,
+) {
+    val app = LocalContext.current.applicationContext as Screen2SleepApp
+    val shown = Instant.ofEpochMilli(n.shownMs).atZone(ZoneId.systemDefault()).toLocalTime()
+    Group {
+        Column(Modifier.padding(16.dp)) {
+            Text(stringResource(R.string.feedback_title), style = MaterialTheme.typography.bodyLarge, color = T.label, fontWeight = FontWeight.Medium)
+            Text(
+                stringResource(R.string.feedback_sub, app.sleep.label(n.app), clock(shown.hour * 60 + shown.minute)),
+                style = MaterialTheme.typography.bodySmall,
+                color = T.secondary,
+            )
+            VSpace(12.dp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Pill(stringResource(R.string.feedback_yes), filled = false) { onAnswer(true) }
+                Pill(stringResource(R.string.feedback_no), filled = false) { onAnswer(false) }
             }
         }
     }

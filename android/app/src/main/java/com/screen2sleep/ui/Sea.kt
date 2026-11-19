@@ -1,5 +1,8 @@
 package com.screen2sleep.ui
 
+import androidx.annotation.StringRes
+import com.screen2sleep.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
@@ -68,20 +71,22 @@ object SeaLook {
             SeaDepth.SURFACE -> 0.30f
         }
 
-    fun title(d: SeaDepth): String =
+    @StringRes
+    fun title(d: SeaDepth): Int =
         when (d) {
-            SeaDepth.DEEP -> "Derin ve sakin"
-            SeaDepth.MID -> "Orta derinlik"
-            SeaDepth.SURFACE -> "Yüzeye yakın"
-            SeaDepth.UNKNOWN -> "Seni tanıyor"
+            SeaDepth.DEEP -> R.string.sea_deep
+            SeaDepth.MID -> R.string.sea_mid
+            SeaDepth.SURFACE -> R.string.sea_surface
+            SeaDepth.UNKNOWN -> R.string.sea_unknown
         }
 
-    fun line(d: SeaDepth): String =
+    @StringRes
+    fun line(d: SeaDepth): Int =
         when (d) {
-            SeaDepth.DEEP -> "Son gecelerde yatış saatine sadık kaldın."
-            SeaDepth.MID -> "Son gecelerde yatış saati bazen kaydı."
-            SeaDepth.SURFACE -> "Son gecelerde yatış saati sık kaydı."
-            SeaDepth.UNKNOWN -> "Birkaç gece sonra derinliğini bulur."
+            SeaDepth.DEEP -> R.string.sea_deep_line
+            SeaDepth.MID -> R.string.sea_mid_line
+            SeaDepth.SURFACE -> R.string.sea_surface_line
+            SeaDepth.UNKNOWN -> R.string.sea_unknown_line
         }
 }
 
@@ -136,26 +141,29 @@ fun SeaCard(
 ) {
     val white = Color.White
     val soft = Color.White.copy(alpha = 0.72f)
+    val openLabel = stringResource(R.string.sea_open)
+    val desc = stringResource(R.string.sea_desc, stringResource(SeaLook.title(depth)))
     SeaBackground(
         depth,
         Modifier
             .fillMaxWidth()
             .height(if (compact) 168.dp else 320.dp)
             .clip(RoundedCornerShape(20.dp))
-            .clickable(role = Role.Button, onClickLabel = "Yunus'un denizini aç", onClick = onClick)
-            .semantics { contentDescription = "Yunus'un denizi: ${SeaLook.title(depth)}" },
+            .clickable(role = Role.Button, onClickLabel = openLabel, onClick = onClick)
+            .semantics { contentDescription = desc },
     ) {
         SwimmingYunus(depth, 118.dp, xFraction = 0.72f)
         Column(Modifier.padding(16.dp).fillMaxSize()) {
             Text("YUNUS", style = MaterialTheme.typography.labelMedium, color = soft)
-            Text(SeaLook.title(depth), style = MaterialTheme.typography.titleLarge, color = white)
+            Text(stringResource(SeaLook.title(depth)), style = MaterialTheme.typography.titleLarge, color = white)
             Spacer(Modifier.weight(1f))
             Row {
-                SmallStat(week?.let { "${it.onTimeNights}/${it.nightsWithData}" } ?: "—", "zamanında")
+                val min = stringResource(R.string.unit_min)
+                SmallStat(week?.let { "${it.onTimeNights}/${it.nightsWithData}" } ?: "—", stringResource(R.string.on_time_lc))
                 Spacer(Modifier.size(18.dp))
-                SmallStat(week?.avgPastMin?.roundToInt()?.let { "$it dk" } ?: "—", "ort. gecikme")
+                SmallStat(week?.avgPastMin?.roundToInt()?.let { "$it $min" } ?: "—", stringResource(R.string.avg_delay_lc))
                 Spacer(Modifier.size(18.dp))
-                SmallStat(week?.nights?.lastOrNull()?.pastMin?.roundToInt()?.let { "$it dk" } ?: "—", "dün")
+                SmallStat(week?.nights?.lastOrNull()?.pastMin?.roundToInt()?.let { "$it $min" } ?: "—", stringResource(R.string.yesterday_lc))
             }
         }
     }
@@ -191,26 +199,26 @@ fun SeaScreen(
         SwimmingYunus(depth, 230.dp)
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 24.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                Text("YUNUS'UN DENİZİ", style = MaterialTheme.typography.labelMedium, color = soft, modifier = Modifier.weight(1f))
-                IconButton(onClose) { Icon(Icons.Close, "Kapat", tint = white) }
+                Text(stringResource(R.string.sea_header).uppercase(java.util.Locale.getDefault()), style = MaterialTheme.typography.labelMedium, color = soft, modifier = Modifier.weight(1f))
+                IconButton(onClose) { Icon(Icons.Close, stringResource(R.string.close), tint = white) }
             }
-            Text(SeaLook.title(depth), style = MaterialTheme.typography.headlineLarge, color = white)
-            Text(SeaLook.line(depth), style = MaterialTheme.typography.bodyLarge, color = soft)
+            Text(stringResource(SeaLook.title(depth)), style = MaterialTheme.typography.headlineLarge, color = white)
+            Text(stringResource(SeaLook.line(depth)), style = MaterialTheme.typography.bodyLarge, color = soft)
             Spacer(Modifier.weight(1f))
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = 0.12f)).padding(16.dp),
             ) {
-                BigStat(week?.let { "${it.onTimeNights}/${it.nightsWithData}" } ?: "—", "zamanında", Modifier.weight(1f))
-                BigStat(week?.avgPastMin?.roundToInt()?.toString() ?: "—", "ort. gecikme, dk", Modifier.weight(1f))
+                BigStat(week?.let { "${it.onTimeNights}/${it.nightsWithData}" } ?: "—", stringResource(R.string.on_time_lc), Modifier.weight(1f))
+                BigStat(week?.avgPastMin?.roundToInt()?.toString() ?: "—", stringResource(R.string.avg_delay_min), Modifier.weight(1f))
                 BigStat(
                     week?.sleepCost?.takeIf { it.highMin >= 1 }?.let { "≈${it.highMin.roundToInt()}" } ?: "0",
-                    "uyku kaybı, dk",
+                    stringResource(R.string.sleep_loss_min),
                     Modifier.weight(1f),
                 )
             }
             Spacer(Modifier.height(10.dp))
             Text(
-                "Derinlik son 7 gecenin ortası: yatış saatinden sonraki kullanım azaldıkça Yunus dibe iner. Bir geç gece onu yukarı çıkarmaz.",
+                stringResource(R.string.sea_explain),
                 style = MaterialTheme.typography.bodySmall,
                 color = soft,
             )

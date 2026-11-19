@@ -71,6 +71,8 @@ class PilotExport(
                     put("plan_per_day", s.perDay)
                     put("evening_mode_min", s.eveningModeMin)
                     put("watch_sleep", s.healthConnect)
+                    put("excluded_app_count", s.excludedApps.size)
+                    put("retention_days", s.retentionDays)
                 }
                 putJsonArray("nights") {
                     nights.forEach { n ->
@@ -88,7 +90,7 @@ class PilotExport(
                 put("nudges", nudgesJson(nudges, sessions, ::day, s::bedtimeFor))
                 putJsonArray("evening_sessions") {
                     for (sess in sessions) {
-                        if (sess.durationMin <= 5.0 || live.isIgnored(sess.app)) continue
+                        if (sess.durationMin <= 5.0 || live.isIgnored(sess.app) || sess.app in s.excludedApps) continue
                         val night = MeasuredSleep.nightOf(sess.startMs, zone)
                         val start = minOfDay(sess.startMs).let { if (it < 12 * 60) it + 1440 else it }
                         if (start < s.eveningStartFor(night) - 60 || start > s.bedtimeFor(night) + 120) continue
@@ -164,6 +166,7 @@ class PilotExport(
                     put("cost_low_min", r1(n.costLowMin))
                     put("cost_high_min", r1(n.costHighMin))
                     put("action", n.action ?: "NONE")
+                    n.useful?.let { put("useful", it) }
                     n.actionMs?.let { put("action_after_min", r1((it - n.shownMs) / 60_000.0)) }
                     endedAfter?.let { put("session_ended_after_min", r1(it)) }
                     put("reopened_within_10min", reopened)

@@ -1,5 +1,7 @@
 package com.screen2sleep.pilot
 
+import com.screen2sleep.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -45,29 +47,32 @@ fun PilotExportScreen(onClose: () -> Unit) {
     var code by remember { mutableStateOf("") }
     var consented by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
+    val preparing = stringResource(R.string.export_preparing)
+    val saved = stringResource(R.string.export_saved)
+    val failed = stringResource(R.string.export_failed)
     val save =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult
             scope.launch {
-                status = "Hazırlanıyor…"
+                status = preparing
                 status =
                     runCatching {
                         val json = withContext(Dispatchers.IO) { PilotExport(app).build(code) }
                         withContext(Dispatchers.IO) {
                             context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
                         }
-                        "Kaydedildi. Dosyayı yalnızca pilot ekibine, onam formundaki yoldan ilet."
-                    }.getOrElse { "Olmadı: ${it.message}" }
+                        saved
+                    }.getOrElse { "$failed ${it.message}" }
             }
         }
     val valid = CODE.matches(code) && consented
 
-    SheetPage("Pilot verisi", onCancel = onClose, action = "Kaydet", actionEnabled = valid, onAction = { save.launch("screen2sleep_$code.json") }) {
+    SheetPage(stringResource(R.string.export_title), onCancel = onClose, action = stringResource(R.string.save), actionEnabled = valid, onAction = { save.launch("screen2sleep_$code.json") }) {
         Group {
             Rows(
                 {
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Katılımcı kodu", style = MaterialTheme.typography.bodyLarge, color = T.label, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.export_code), style = MaterialTheme.typography.bodyLarge, color = T.label, modifier = Modifier.weight(1f))
                         TextField(
                             value = code,
                             onValueChange = { code = it.uppercase().take(4) },
@@ -91,13 +96,11 @@ fun PilotExportScreen(onClose: () -> Unit) {
                         )
                     }
                 },
-                { ToggleRow("Yazılı onam formunu imzaladım", consented, { consented = it }) },
+                { ToggleRow(stringResource(R.string.export_consent), consented, { consented = it }) },
             )
         }
         SectionFooter(
-            "Dosyada ad, hesap, cihaz bilgisi ya da tarih yoktur; günler 0'dan sayılır, uygulamalar yalnızca türüyle " +
-                "yazılır. İçerik: gecelik yatış sonrası kullanım, hatırlatmalar ve sonrası, akşam oturumları ve " +
-                "tahminler, günlükler, saat uykusu, eksik veri özeti.",
+            stringResource(R.string.export_footer),
         )
         status?.let {
             VSpace(16.dp)

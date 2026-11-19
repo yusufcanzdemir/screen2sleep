@@ -1,5 +1,7 @@
 package com.screen2sleep.ui
 
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -116,7 +118,7 @@ fun LargeTitlePage(
     ) {
         Spacer(Modifier.height(20.dp))
         if (eyebrow != null) {
-            Text(eyebrow.uppercase(Locale("tr")), style = MaterialTheme.typography.labelMedium, color = T.secondary)
+            Text(eyebrow.uppercase(Locale.getDefault()), style = MaterialTheme.typography.labelMedium, color = T.secondary)
             Spacer(Modifier.height(2.dp))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -142,7 +144,7 @@ fun SheetPage(
     Column(Modifier.fillMaxSize().background(T.bg).statusBarsPadding().navigationBarsPadding()) {
         Box(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 8.dp)) {
             TextButton(onClick = onCancel, modifier = Modifier.align(Alignment.CenterStart)) {
-                Text("Vazgeç", color = T.accent, style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.cancel), color = T.accent, style = MaterialTheme.typography.bodyLarge)
             }
             Text(title, style = MaterialTheme.typography.titleMedium, color = T.label, modifier = Modifier.align(Alignment.Center))
             if (action != null) {
@@ -170,7 +172,7 @@ fun SectionHeader(
     modifier: Modifier = Modifier,
 ) {
     Text(
-        text.uppercase(Locale("tr")),
+        text.uppercase(Locale.getDefault()),
         style = MaterialTheme.typography.labelMedium,
         color = T.secondary,
         modifier = modifier.padding(start = 16.dp, top = 22.dp, bottom = 7.dp),
@@ -304,7 +306,7 @@ fun TimePill(
         Modifier
             .clip(RoundedCornerShape(8.dp))
             .background(T.fill)
-            .clickable(onClickLabel = "$title değiştir", role = Role.Button) { open = true }
+            .clickable(onClickLabel = stringResource(R.string.a11y_change, title), role = Role.Button) { open = true }
             .padding(horizontal = 12.dp, vertical = 6.dp),
     ) { Text(clock(minutes), style = MaterialTheme.typography.bodyLarge, color = T.label) }
     if (open) {
@@ -345,9 +347,9 @@ private fun ClockDialog(
             )
         },
         confirmButton = {
-            TextButton({ onPick(initial - m + state.hour * 60 + state.minute) }) { Text("Tamam", color = T.accent) }
+            TextButton({ onPick(initial - m + state.hour * 60 + state.minute) }) { Text(stringResource(R.string.ok), color = T.accent) }
         },
-        dismissButton = { TextButton(onDismiss) { Text("Vazgeç", color = T.accent) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel), color = T.accent) } },
     )
 }
 
@@ -360,9 +362,9 @@ fun StepperRow(
 ) {
     ListRow(title) {
         Row(Modifier.clip(RoundedCornerShape(8.dp)).background(T.fill), verticalAlignment = Alignment.CenterVertically) {
-            StepCell("−", "$title azalt", value > range.first) { onChange(value - 1) }
+            StepCell("−", stringResource(R.string.a11y_decrease, title), value > range.first) { onChange(value - 1) }
             Text("$value", style = MaterialTheme.typography.bodyLarge, color = T.label, textAlign = TextAlign.Center, modifier = Modifier.width(28.dp))
-            StepCell("+", "$title artır", value < range.last) { onChange(value + 1) }
+            StepCell("+", stringResource(R.string.a11y_increase, title), value < range.last) { onChange(value + 1) }
         }
     }
 }
@@ -505,7 +507,8 @@ fun NightBars(
     val calm = T.good
     val faint = T.tertiary
     val grid = T.separator
-    val desc = values.zip(labels).joinToString { (v, l) -> "$l: " + (v?.let { "${it.roundToInt()} dk" } ?: "veri yok") }
+    val noData = stringResource(R.string.no_data)
+    val desc = values.zip(labels).joinToString { (v, l) -> "$l: " + (v?.let { "${it.roundToInt()} ${minUnit()}" } ?: noData) }
     Column(modifier.semantics { contentDescription = desc }) {
         Canvas(Modifier.fillMaxWidth().height(height)) {
             val n = values.size.coerceAtLeast(1)
@@ -554,9 +557,9 @@ fun ShareBar(
 // ---------------------------------------------------------------- tab bar
 
 enum class Tab(
-    val label: String,
+    @StringRes val label: Int,
     val icon: ImageVector,
-) { HOME("Bu gece", Icons.MoonFilled), STATS("İstatistik", Icons.Chart), SETTINGS("Ayarlar", Icons.Settings) }
+) { HOME(R.string.tab_tonight, Icons.MoonFilled), STATS(R.string.tab_stats, Icons.Chart), SETTINGS(R.string.tab_settings, Icons.Settings) }
 
 @Composable
 fun TabBar(
@@ -573,9 +576,10 @@ fun TabBar(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.weight(1f).clickable(role = Role.Tab) { onSelect(tab) }.padding(vertical = 2.dp),
                 ) {
-                    Icon(tab.icon, tab.label, tint = tint, modifier = Modifier.size(24.dp))
+                    val label = stringResource(tab.label)
+                    Icon(tab.icon, label, tint = tint, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.height(2.dp))
-                    Text(tab.label, style = MaterialTheme.typography.labelSmall, color = tint)
+                    Text(label, style = MaterialTheme.typography.labelSmall, color = tint)
                 }
             }
         }
@@ -592,13 +596,21 @@ fun clock(minutes: Int): String {
 
 fun clock(minutes: Double): String = clock(minutes.roundToInt())
 
-/** "7 sa 05 dk" / "45 dk". */
+/** True when the app runs in English (values-en); Turkish is the default language. */
+fun isEnglish(): Boolean = Locale.getDefault().language == "en"
+
+/** "dk" / "min", for numbers formatted outside Compose. */
+fun minUnit(): String = if (isEnglish()) "min" else "dk"
+
+fun hourUnit(): String = if (isEnglish()) "h" else "sa"
+
+/** "7 sa 05 dk" / "45 dk" (English: "7 h 05 min"). */
 fun duration(min: Double): String {
     val m = min.roundToInt()
-    return if (m >= 60) "${m / 60} sa %02d dk".format(m % 60) else "$m dk"
+    return if (m >= 60) "${m / 60} ${hourUnit()} %02d ${minUnit()}".format(m % 60) else "$m ${minUnit()}"
 }
 
-fun Double.minutesText(): String = "${Math.round(this)} dk"
+fun Double.minutesText(): String = "${Math.round(this)} ${minUnit()}"
 
 @Composable
 fun VSpace(h: Dp) = Spacer(Modifier.height(h))

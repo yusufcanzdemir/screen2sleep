@@ -79,11 +79,11 @@ class YunusWidget : AppWidgetProvider() {
             val views =
                 RemoteViews(context.packageName, R.layout.widget_yunus).apply {
                     setImageViewBitmap(R.id.sea, sea)
-                    setTextViewText(R.id.title, SeaLook.title(depth))
+                    setTextViewText(R.id.title, context.getString(SeaLook.title(depth)))
                     setTextViewText(R.id.onTime, week?.let { "${it.onTimeNights}/${it.nightsWithData}" } ?: "—")
-                    setTextViewText(R.id.avg, week?.avgPastMin?.roundToInt()?.let { "$it dk" } ?: "—")
-                    setTextViewText(R.id.last, week?.nights?.lastOrNull()?.pastMin?.roundToInt()?.let { "$it dk" } ?: "—")
-                    setContentDescription(R.id.root, "Yunus: ${SeaLook.title(depth)}")
+                    setTextViewText(R.id.avg, week?.avgPastMin?.roundToInt()?.let { "$it ${context.getString(R.string.unit_min)}" } ?: "—")
+                    setTextViewText(R.id.last, week?.nights?.lastOrNull()?.pastMin?.roundToInt()?.let { "$it ${context.getString(R.string.unit_min)}" } ?: "—")
+                    setContentDescription(R.id.root, "Yunus: " + context.getString(SeaLook.title(depth)))
                     setOnClickPendingIntent(R.id.root, open)
                 }
             manager.updateAppWidget(ids, views)

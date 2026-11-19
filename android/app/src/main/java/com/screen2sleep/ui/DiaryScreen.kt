@@ -1,5 +1,7 @@
 package com.screen2sleep.ui
 
+import com.screen2sleep.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,7 +41,7 @@ fun DiaryScreen(
     var latency by remember { mutableIntStateOf(0) }
     var awakenings by remember { mutableIntStateOf(0) }
     var quality by remember { mutableIntStateOf(2) }
-    var source by remember { mutableStateOf<String?>(null) }
+    var source by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(Unit) {
         val d = withContext(Dispatchers.IO) { app.sleep.diaryDraft(settings) }
@@ -50,8 +52,8 @@ fun DiaryScreen(
         source =
             when {
                 d.existing != null -> null
-                d.fromWatch -> "Saatler saatinden alındı."
-                d.wakeFromPhone || d.bedFromPhone -> "Saatler telefon kullanımından tahmin edildi."
+                d.fromWatch -> R.string.diary_from_watch
+                d.wakeFromPhone || d.bedFromPhone -> R.string.diary_from_phone
                 else -> null
             }
         d.existing?.let { e ->
@@ -64,9 +66,9 @@ fun DiaryScreen(
     val asleep = wake - trySleep - LATENCY[latency].second
 
     SheetPage(
-        "Dün gece",
+        stringResource(R.string.last_night),
         onCancel = onClose,
-        action = "Kaydet",
+        action = stringResource(R.string.save),
         actionEnabled = valid,
         onAction = {
             val n = night ?: return@SheetPage
@@ -82,25 +84,25 @@ fun DiaryScreen(
     ) {
         Group {
             Rows(
-                { TimeRow("Yatağa girdin", inBed, { inBed = normalizeBedtime(it) }, icon = Icons.MoonFilled) },
-                { TimeRow("Uyumaya çalıştın", trySleep, { trySleep = normalizeBedtime(it) }, icon = Icons.Moon, iconTint = Color(0xFF5E5CE6)) },
-                { TimeRow("Kalktın", wake, { wake = normalizeWake(it) }, icon = Icons.Clock, iconTint = Color(0xFFFF9F0A)) },
-                { StepperRow("Gece uyanma", awakenings, { awakenings = it }) },
+                { TimeRow(stringResource(R.string.diary_in_bed), inBed, { inBed = normalizeBedtime(it) }, icon = Icons.MoonFilled) },
+                { TimeRow(stringResource(R.string.diary_try_sleep), trySleep, { trySleep = normalizeBedtime(it) }, icon = Icons.Moon, iconTint = Color(0xFF5E5CE6)) },
+                { TimeRow(stringResource(R.string.diary_woke), wake, { wake = normalizeWake(it) }, icon = Icons.Clock, iconTint = Color(0xFFFF9F0A)) },
+                { StepperRow(stringResource(R.string.diary_awakenings), awakenings, { awakenings = it }) },
             )
         }
         SectionFooter(
             when {
-                !valid && night != null -> "Saatler sırayla olmalı: yatağa giriş, uyumaya çalışma, kalkış."
-                source != null -> source!! + " Uyku ≈ ${duration(asleep.toDouble())}."
-                else -> "Uyku ≈ ${duration(asleep.toDouble())}."
+                !valid && night != null -> stringResource(R.string.diary_order)
+                source != null -> stringResource(source!!) + " " + stringResource(R.string.diary_sleep_est, duration(asleep.toDouble()))
+                else -> stringResource(R.string.diary_sleep_est, duration(asleep.toDouble()))
             },
         )
 
-        SectionHeader("Uykuya dalma (dk)")
+        SectionHeader(stringResource(R.string.diary_latency))
         Segmented(LATENCY.map { it.first }, latency, { latency = it })
 
-        SectionHeader("Uyku kalitesi")
+        SectionHeader(stringResource(R.string.diary_quality))
         Segmented(listOf("1", "2", "3", "4", "5"), quality, { quality = it })
-        SectionFooter("1 çok kötü, 5 çok iyi.")
+        SectionFooter(stringResource(R.string.diary_quality_footer))
     }
 }

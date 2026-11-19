@@ -135,7 +135,8 @@ class SleepRepository(
                 usageDao
                     .eventsBetween(target - LOOKBACK_MS, end)
                     .mapNotNull { it.toRaw().toAppEvent() }
-            Nights.usePastBedtime(night, SessionBuilder.build(events), target, end)
+            val sessions = SessionBuilder.build(events).filterNot { it.app in s.excludedApps }
+            Nights.usePastBedtime(night, sessions, target, end)
         }
     }
 
@@ -261,6 +262,38 @@ class SleepRepository(
 
     suspend fun saveDiary(entry: DiaryEntry) = diaryDao.save(entry)
 
+    /**
+     * "If the minutes you spent past bedtime last week had been sleep": Model B's cost of the average delay,
+     * with the person's own slope. Null when the delay is small or there is not enough data.
+     */
+    fun insight(week: Stats): SleepCost? {
+        val avg = week.avgPastMin ?: return null
+        if (week.nightsWithData < 3 || avg < INSIGHT_MIN_DELAY) return null
+        return modelB.sleepCost(avg, avg, week.slope).takeIf { it.highMin >= 1.0 }
+    }
+
+    /** Apps seen in the last two weeks, for the "leave out" list; this app, launchers and system UI are skipped. */
+    suspend fun recentApps(ignored: (String) -> Boolean): List<String> =
+        usageDao.recentPackages(now() - 14 * 86_400_000L).filterNot(ignored).filter(::userFacing)
+
+    /** An app with an icon on the home screen, or one no longer installed; skips system parts like the wallpaper picker. */
+    private fun userFacing(pkg: String): Boolean {
+        val pm = context.packageManager
+        val installed = runCatching { pm.getApplicationInfo(pkg, 0) }.isSuccess
+        return !installed || pm.getLaunchIntentForPackage(pkg) != null
+    }
+
+    /** Deletes raw usage events and read logs older than the retention period; diaries and reminders stay. */
+    suspend fun purgeOld(s: UserSettings) {
+        val cutoff = at(today() - s.retentionDays, 0)
+        usageDao.purgeBefore(cutoff)
+    }
+
+    /** Copies what the OS still keeps from before Screen2Sleep started (Android keeps about 7–10 days). */
+    suspend fun importHistory(days: Int = 10) {
+        if (hasUsageAccess(context)) usageSync.backfill(days * 86_400_000L)
+    }
+
     /** One-tap delete: usage events, read log, diaries, nudges, settings, the personal offsets and all jobs. */
     suspend fun deleteAll() {
         context.stopService(android.content.Intent(context, EveningService::class.java))
@@ -298,6 +331,7 @@ class SleepRepository(
         const val WAKE_SEARCH_FROM_MIN = 28 * 60
         const val MORNING_TO_MIN = 36 * 60
         private const val LOOKBACK_MS = 3 * 60 * 60_000L
+        private const val INSIGHT_MIN_DELAY = 10.0
         private val WEEKEND = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
 
         /** Names for common apps when the package is not installed (e.g. after a reinstall). */

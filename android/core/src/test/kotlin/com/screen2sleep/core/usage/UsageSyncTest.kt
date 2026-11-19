@@ -61,6 +61,26 @@ class UsageSyncTest {
     ) = RawUsageEvent(atMin * min, pkg, type)
 
     @Test
+    fun backfillCoversOnlyFromTheFirstEventTheOsKept() =
+        runBlocking {
+            val noLookback = UsageSync(source, store, { now }, config.copy(initialLookbackMs = 0))
+            noLookback.sync() // collection begins at 1000
+            source.events += listOf(event(700), event(705, UsageEventTypes.ACTIVITY_PAUSED), event(990))
+            val log = noLookback.backfill(lookbackMs = 500 * min)!!
+            assertEquals(ReadStatus.OK, log.status)
+            assertEquals(700 * min, log.windowStartMs) // not 500: days the OS no longer keeps stay missing
+            assertEquals(1_000 * min, log.windowEndMs)
+            assertEquals(3, store.events.size)
+        }
+
+    @Test
+    fun backfillWithNothingKeptStoresNoWindow() =
+        runBlocking {
+            assertNull(sync.backfill(lookbackMs = 500 * min))
+            assertEquals(0, store.logs.size)
+        }
+
+    @Test
     fun firstReadUsesInitialLookback() =
         runBlocking {
             sync.sync()

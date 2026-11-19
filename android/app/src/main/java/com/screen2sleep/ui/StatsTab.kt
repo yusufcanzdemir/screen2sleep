@@ -1,5 +1,8 @@
 package com.screen2sleep.ui
 
+import androidx.compose.ui.res.pluralStringResource
+import com.screen2sleep.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,8 +43,8 @@ fun StatsTab(settings: UserSettings) {
         value = withContext(Dispatchers.IO) { app.sleep.stats(settings, days) }
     }
 
-    LargeTitlePage("İstatistik") {
-        Segmented(listOf("7 gün", "30 gün"), period, { period = it })
+    LargeTitlePage(stringResource(R.string.tab_stats)) {
+        Segmented(PERIODS.map { pluralStringResource(R.plurals.days, it, it) }, period, { period = it })
         VSpace(16.dp)
         val s = stats
         when {
@@ -57,9 +60,9 @@ private fun Empty() {
     Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Mascot(Pose.FLOAT, 120.dp)
         VSpace(12.dp)
-        Text("Henüz gece yok", style = MaterialTheme.typography.titleMedium, color = T.label)
+        Text(stringResource(R.string.stats_empty_title), style = MaterialTheme.typography.titleMedium, color = T.label)
         Text(
-            "İlk geceden sonra burada görünecek.",
+            stringResource(R.string.stats_empty_body),
             style = MaterialTheme.typography.bodyMedium,
             color = T.secondary,
             textAlign = TextAlign.Center,
@@ -72,16 +75,16 @@ private fun Content(s: Stats) {
     // Headline: average minutes past bedtime, and the change against the period before.
     Group {
         Column(Modifier.padding(16.dp)) {
-            Text("ORTALAMA GECİKME", style = MaterialTheme.typography.labelMedium, color = T.secondary)
+            Text(stringResource(R.string.avg_delay_long).uppercase(java.util.Locale.getDefault()), style = MaterialTheme.typography.labelMedium, color = T.secondary)
             Row(verticalAlignment = Alignment.Bottom) {
                 Text("${s.avgPastMin?.roundToInt() ?: 0}", style = MaterialTheme.typography.displayMedium, color = T.label)
                 Spacer(Modifier.width(4.dp))
-                Text("dk / gece", style = MaterialTheme.typography.bodyMedium, color = T.secondary, modifier = Modifier.padding(bottom = 4.dp))
+                Text(stringResource(R.string.min_per_night), style = MaterialTheme.typography.bodyMedium, color = T.secondary, modifier = Modifier.padding(bottom = 4.dp))
             }
             val delta = s.avgPastMin?.let { a -> s.prevAvgPastMin?.let { a - it } }
             if (delta != null && abs(delta) >= 1) {
                 Text(
-                    (if (delta < 0) "↓ " else "↑ ") + "${abs(delta).roundToInt()} dk, önceki ${s.days} güne göre",
+                    (if (delta < 0) "↓ " else "↑ ") + stringResource(R.string.delta_vs_prev, abs(delta).roundToInt(), s.days),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (delta < 0) T.good else T.warm,
                 )
@@ -99,46 +102,46 @@ private fun Content(s: Stats) {
             )
         }
     }
-    SectionFooter("Hedef yatış saatinden sonra telefonda geçen dakikalar. Boş noktalar: veri yok.")
+    SectionFooter(stringResource(R.string.bars_footer))
 
-    SectionHeader("Özet")
+    SectionHeader(stringResource(R.string.summary))
     MetricGrid(
         listOf(
-            { m -> Metric("${s.onTimeNights}/${s.nightsWithData}", null, "Zamanında yatış", m) },
+            { m -> Metric("${s.onTimeNights}/${s.nightsWithData}", null, stringResource(R.string.on_time_bed), m) },
             { m ->
                 val c = s.sleepCost
                 Metric(
                     value = if (c == null || c.highMin < 1) "0" else "≈ ${c.highMin.roundToInt()}",
-                    unit = "dk",
-                    caption = "Tahmini uyku kaybı",
+                    unit = stringResource(R.string.unit_min),
+                    caption = stringResource(R.string.est_sleep_loss),
                     modifier = m,
                     valueColor = if ((c?.highMin ?: 0.0) >= 1) T.warm else T.label,
-                    note = c?.takeIf { it.highMin >= 1 }?.let { "aralık ${it.lowMin.roundToInt()}–${it.highMin.roundToInt()} dk" },
+                    note = c?.takeIf { it.highMin >= 1 }?.let { stringResource(R.string.range_note, it.lowMin.roundToInt(), it.highMin.roundToInt()) },
                 )
             },
             { m ->
                 Metric(
                     value = s.avgAsleepMin?.let { "${(it / 60).toInt()}:%02d".format((it % 60).roundToInt()) } ?: "—",
-                    unit = s.avgAsleepMin?.let { "sa" },
-                    caption = "Ort. uyku",
+                    unit = if (s.avgAsleepMin != null) stringResource(R.string.unit_h) else null,
+                    caption = stringResource(R.string.avg_sleep),
                     modifier = m,
-                    note = if (s.avgAsleepMin == null) "günlük ya da saat gerekli" else s.avgBedMin?.let { "ort. yatış ${clock(it)}" },
+                    note = if (s.avgAsleepMin == null) stringResource(R.string.needs_diary_or_watch) else s.avgBedMin?.let { stringResource(R.string.avg_bed_note, clock(it)) },
                 )
             },
             { m ->
                 Metric(
                     value = "${s.nudgesShown}",
                     unit = null,
-                    caption = "Hatırlatma",
+                    caption = stringResource(R.string.reminders),
                     modifier = m,
-                    note = if (s.nudgesFollowed > 0) "${s.nudgesFollowed} kez 10 dk içinde bırakıldı" else null,
+                    note = if (s.nudgesFollowed > 0) pluralStringResource(R.plurals.followed, s.nudgesFollowed, s.nudgesFollowed) else null,
                 )
             },
         ),
     )
 
     if (s.perApp.isNotEmpty()) {
-        SectionHeader("Yatışı geçiren uygulamalar")
+        SectionHeader(stringResource(R.string.apps_past_bed))
         Group {
             val max = s.perApp.first().second
             val rows = s.perApp.take(5)
@@ -159,25 +162,25 @@ private fun Content(s: Stats) {
         }
     }
 
-    SectionHeader("Senin uyku hesabın")
+    SectionHeader(stringResource(R.string.your_sleep_math))
     Group {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.Bottom) {
-                Text("30 dk geç yatış", style = MaterialTheme.typography.bodyLarge, color = T.label, modifier = Modifier.weight(1f))
-                Text("≈ ${(-s.slope.mean).roundToInt()} dk", style = MaterialTheme.typography.titleLarge, color = T.warm)
+                Text(stringResource(R.string.later_30), style = MaterialTheme.typography.bodyLarge, color = T.label, modifier = Modifier.weight(1f))
+                Text("≈ ${(-s.slope.mean).roundToInt()} ${stringResource(R.string.unit_min)}", style = MaterialTheme.typography.titleLarge, color = T.warm)
             }
-            Text("daha az uyku", style = MaterialTheme.typography.bodySmall, color = T.secondary, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+            Text(stringResource(R.string.less_sleep_short), style = MaterialTheme.typography.bodySmall, color = T.secondary, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
             VSpace(10.dp)
             Text(
                 if (s.learnedNights >= 5) {
-                    "${s.learnedNights} gecenden öğrenildi."
+                    pluralStringResource(R.plurals.learned, s.learnedNights, s.learnedNights)
                 } else {
-                    "Senin gibi uyananların ortalaması. Günlük ya da saat verisiyle sana göre ayarlanır."
+                    stringResource(R.string.slope_prior)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = T.secondary,
             )
         }
     }
-    SectionFooter("Tahminlerdir; tıbbi değerlendirme değildir.")
+    SectionFooter(stringResource(R.string.not_medical))
 }

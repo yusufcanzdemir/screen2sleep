@@ -1,5 +1,7 @@
 package com.screen2sleep.ui
 
+import com.screen2sleep.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.animation.AnimatedContent
@@ -41,7 +43,7 @@ import com.screen2sleep.widget.YunusWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private enum class Overlay { NONE, DIARY, DIAGNOSTICS, EXPORT, SEA }
+private enum class Overlay { NONE, DIARY, DIAGNOSTICS, EXPORT, SEA, APPS }
 
 @Composable
 fun AppRoot() {
@@ -72,6 +74,14 @@ private fun Main(settings: UserSettings) {
             LaunchRequests.openSea.value = false
         }
     }
+    val openStats by LaunchRequests.openStats.collectAsState()
+    LaunchedEffect(openStats) {
+        if (openStats) {
+            overlay = Overlay.NONE
+            tab = Tab.STATS
+            LaunchRequests.openStats.value = false
+        }
+    }
     val close = { overlay = Overlay.NONE }
 
     AnimatedContent(
@@ -89,6 +99,7 @@ private fun Main(settings: UserSettings) {
             Overlay.DIARY -> DiaryScreen(settings, onClose = close)
             Overlay.EXPORT -> PilotExportScreen(onClose = close)
             Overlay.SEA -> SeaScreen(settings, onClose = close)
+            Overlay.APPS -> AppsScreen(settings, onClose = close)
             Overlay.DIAGNOSTICS -> Diagnostics(close)
             Overlay.NONE ->
                 Column(Modifier.fillMaxSize().background(T.bg)) {
@@ -103,6 +114,7 @@ private fun Main(settings: UserSettings) {
                                         onDiary = { overlay = Overlay.DIARY },
                                         onDiagnostics = { overlay = Overlay.DIAGNOSTICS },
                                         onExport = { overlay = Overlay.EXPORT },
+                                        onApps = { overlay = Overlay.APPS },
                                     )
                             }
                         }
@@ -131,25 +143,27 @@ private fun Diagnostics(onClose: () -> Unit) {
         }
     // HomeScreen is a LazyColumn, so this page does not scroll itself.
     Column(Modifier.fillMaxSize().background(T.bg).statusBarsPadding()) {
-        PlainButton("Kapat", onClose, modifier = Modifier.padding(start = 4.dp))
+        PlainButton(stringResource(R.string.close), onClose, modifier = Modifier.padding(start = 4.dp))
         Group(Modifier.padding(horizontal = 16.dp)) {
             Rows(
-                { ListRow("Örnek hatırlatma gönder", titleColor = T.accent, onClick = { Notifications.postSample(context) }) },
+                { ListRow(stringResource(R.string.diag_sample_nudge), titleColor = T.accent, onClick = { Notifications.postSample(context) }) },
                 {
                     if (BuildConfig.DEBUG) {
-                        ListRow("Örnek saat uykusu yaz", titleColor = T.accent, onClick = {
+                        ListRow(stringResource(R.string.diag_sample_watch), titleColor = T.accent, onClick = {
                             writeSleep.launch(app.health.readPermissions + app.health.writePermissions)
                         })
                     }
                 },
                 {
                     if (BuildConfig.DEBUG) {
-                        ListRow("Örnek verilerle doldur (30 gece)", subtitle = demoStatus, titleColor = T.accent, onClick = {
-                            demoStatus = "Dolduruluyor…"
+                        val filling = stringResource(R.string.diag_demo_running)
+                        val ready = stringResource(R.string.diag_demo_done)
+                        ListRow(stringResource(R.string.diag_demo), subtitle = demoStatus, titleColor = T.accent, onClick = {
+                            demoStatus = filling
                             scope.launch {
                                 withContext(Dispatchers.IO) { DemoData.fill(app) }
                                 YunusWidget.refresh(context)
-                                demoStatus = "Hazır. \"Bu gece\" ve \"İstatistik\"e bak."
+                                demoStatus = ready
                             }
                         })
                     }

@@ -81,6 +81,16 @@ class ModelAParityTest {
     }
 
     @Test
+    fun explanationAddsUpToTheLinearPredictor() {
+        val input = averageInput(category = "games").let { it.copy(values = it.values + ("hist_app_mean_logD" to 6.0)) }
+        val parts = model.explain(input)
+        val intercept = model.params.lambdaCoef.getValue("intercept")
+        assertEquals(kotlin.math.ln(model.scale(input)) - intercept, parts.values.sum(), 1e-9)
+        assertTrue(parts.getValue("hist_app_mean_logD") > 0.0)
+        assertTrue(parts.getValue("category") > 0.0) // games run long in LSApp
+    }
+
+    @Test
     fun rejectsUnknownPersonalType() {
         val changed = paramsText.replaceFirst("\"gamma_frailty\"", "\"lognormal\"")
         assertThrows(IllegalArgumentException::class.java) { ModelAParams.parse(changed) }

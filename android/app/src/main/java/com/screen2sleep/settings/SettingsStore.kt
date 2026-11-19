@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -34,6 +35,11 @@ data class UserSettings(
     val notifications: Boolean = true,
     val eveningModeMin: Int = 60,
     val healthConnect: Boolean = false,
+    /** Packages left out of reminders and of minutes past bedtime (sleep sounds, alarms, navigation…). */
+    val excludedApps: Set<String> = emptySet(),
+    /** Raw usage events older than this are deleted; diaries and reminders stay. */
+    val retentionDays: Int = 90,
+    val weeklySummary: Boolean = true,
 ) {
     fun bedtimeFor(night: Long): Int = if (perDay) bedByDay[dayIndex(night)] else bedtimeMin
 
@@ -72,6 +78,9 @@ class SettingsStore(
         val notifications = booleanPreferencesKey("notifications")
         val evening = intPreferencesKey("evening_mode_min")
         val health = booleanPreferencesKey("health_connect")
+        val excluded = stringSetPreferencesKey("excluded_apps")
+        val retention = intPreferencesKey("retention_days")
+        val weekly = booleanPreferencesKey("weekly_summary")
         val nEvents = doublePreferencesKey("model_a_n_events")
         val exposure = doublePreferencesKey("model_a_exposure")
         val appliedUntil = longPreferencesKey("model_a_applied_until_ms")
@@ -93,6 +102,9 @@ class SettingsStore(
             prefs[Keys.notifications] = s.notifications
             prefs[Keys.evening] = s.eveningModeMin
             prefs[Keys.health] = s.healthConnect
+            prefs[Keys.excluded] = s.excludedApps
+            prefs[Keys.retention] = s.retentionDays
+            prefs[Keys.weekly] = s.weeklySummary
         }
     }
 
@@ -136,6 +148,9 @@ class SettingsStore(
             notifications = this[Keys.notifications] ?: d.notifications,
             eveningModeMin = this[Keys.evening] ?: d.eveningModeMin,
             healthConnect = this[Keys.health] ?: d.healthConnect,
+            excludedApps = this[Keys.excluded] ?: d.excludedApps,
+            retentionDays = this[Keys.retention] ?: d.retentionDays,
+            weeklySummary = this[Keys.weekly] ?: d.weeklySummary,
         )
     }
 }

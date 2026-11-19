@@ -1,5 +1,7 @@
 package com.screen2sleep.health
 
+import com.screen2sleep.R
+import androidx.compose.ui.res.stringResource
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -68,14 +70,14 @@ fun HealthConnectRow(settingOn: Boolean) {
         }
     val subtitle =
         when (status) {
-            HealthSleep.Status.NOT_INSTALLED -> "Health Connect gerekli"
-            HealthSleep.Status.UPDATE_REQUIRED -> "Health Connect güncellenmeli"
-            HealthSleep.Status.AVAILABLE -> if (settingOn && granted) "Galaxy Watch, Fitbit, Pixel Watch" else "İsteğe bağlı"
+            HealthSleep.Status.NOT_INSTALLED -> stringResource(R.string.hc_needed)
+            HealthSleep.Status.UPDATE_REQUIRED -> stringResource(R.string.hc_update)
+            HealthSleep.Status.AVAILABLE -> if (settingOn && granted) "Galaxy Watch, Fitbit, Pixel Watch" else stringResource(R.string.optional)
         }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) {
             ToggleRow(
-                "Saatten uyku",
+                stringResource(R.string.hc_row),
                 settingOn && granted,
                 { on ->
                     when {
@@ -90,25 +92,22 @@ fun HealthConnectRow(settingOn: Boolean) {
             )
         }
         IconButton({ showHelp = true }, Modifier.padding(end = 4.dp)) {
-            Icon(Icons.Info, "Galaxy Watch nasıl bağlanır?", tint = T.accent)
+            Icon(Icons.Info, stringResource(R.string.hc_help_a11y), tint = T.accent)
         }
     }
     if (showHelp) {
         AlertDialog(
             onDismissRequest = { showHelp = false },
             containerColor = T.cardRaised,
-            title = { Text("Galaxy Watch'u bağla", color = T.label) },
+            title = { Text(stringResource(R.string.hc_help_title), color = T.label) },
             text = {
                 Text(
-                    "1. Saat uykunu Samsung Health'e kaydetsin.\n" +
-                        "2. Samsung Health › Ayarlar › Health Connect'te Uyku verisini yazmaya izin ver.\n" +
-                        "3. Burada \"Saatten uyku\"yu aç ve yalnızca Uyku okuma iznini ver.\n\n" +
-                        "Health Connect'e yazan diğer saatler de aynı şekilde çalışır.",
+                    stringResource(R.string.hc_help_body),
                     color = T.secondary,
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },
-            confirmButton = { TextButton({ showHelp = false }) { Text("Tamam", color = T.accent) } },
+            confirmButton = { TextButton({ showHelp = false }) { Text(stringResource(R.string.ok), color = T.accent) } },
         )
     }
 }
@@ -124,21 +123,18 @@ class PermissionsRationaleActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize().background(T.bg).statusBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
                 ) {
                     AppMark(64.dp)
-                    Text("Uyku verisi neden gerekli?", style = MaterialTheme.typography.headlineSmall, color = T.label)
+                    Text(stringResource(R.string.hc_why_title), style = MaterialTheme.typography.headlineSmall, color = T.label)
                     Text(
-                        "Saatinin kaydettiği yatış, kalkış ve uyku süresi iki şey için okunur: sabah günlüğünü önceden doldurmak " +
-                            "ve geç yattığın gecelerde ne kadar az uyuduğunu hesaplamak. Uyku evreleri, nabız ya da başka bir " +
-                            "sağlık verisi okunmaz.",
+                        stringResource(R.string.hc_why_body),
                         style = MaterialTheme.typography.bodyMedium,
                         color = T.label,
                     )
                     Text(
-                        "Veriler yalnızca bu telefonda işlenir ve hiçbir sunucuya gönderilmez. İzni Health Connect'ten geri " +
-                            "alabilir, Ayarlar'dan tüm verini silebilirsin. Uyku verisi KVKK kapsamında sağlık verisidir.",
+                        stringResource(R.string.hc_why_privacy),
                         style = MaterialTheme.typography.bodyMedium,
                         color = T.secondary,
                     )
-                    PrimaryButton("Tamam", { finish() })
+                    PrimaryButton(stringResource(R.string.ok), { finish() })
                 }
             }
         }

@@ -1,5 +1,7 @@
 package com.screen2sleep.ui
 
+import com.screen2sleep.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.text.style.TextAlign
@@ -13,7 +15,10 @@ import androidx.compose.ui.unit.dp
 import com.screen2sleep.settings.UserSettings
 import com.screen2sleep.ui.theme.T
 
-private val DAYS = listOf("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar")
+/** Monday … Sunday in the app language. */
+private fun dayName(i: Int): String =
+    java.time.DayOfWeek.of(i + 1).getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
+        .replaceFirstChar { it.uppercase(java.util.Locale.getDefault()) }
 
 /**
  * The sleep plan: one bedtime and wake time for every night, or one pair per night of the week for people
@@ -24,7 +29,7 @@ fun PlanSection(
     s: UserSettings,
     onChange: (UserSettings) -> Unit,
 ) {
-    Segmented(listOf("Her gün aynı", "Güne göre"), if (s.perDay) 1 else 0, { i ->
+    Segmented(listOf(stringResource(R.string.plan_same), stringResource(R.string.plan_per_day)), if (s.perDay) 1 else 0, { i ->
         val perDay = i == 1
         if (perDay == s.perDay) return@Segmented
         val customised = s.bedByDay.distinct().size > 1 || s.wakeByDay.distinct().size > 1
@@ -40,16 +45,16 @@ fun PlanSection(
     Group {
         if (!s.perDay) {
             Rows(
-                { TimeRow("Yatış", s.bedtimeMin, { onChange(s.copy(bedtimeMin = normalizeBedtime(it))) }, icon = Icons.MoonFilled) },
-                { TimeRow("Kalkış", s.wakeMin, { onChange(s.copy(wakeMin = ((it % 1440) + 1440) % 1440)) }, icon = Icons.Clock, iconTint = Color(0xFFFF9F0A)) },
+                { TimeRow(stringResource(R.string.bed), s.bedtimeMin, { onChange(s.copy(bedtimeMin = normalizeBedtime(it))) }, icon = Icons.MoonFilled) },
+                { TimeRow(stringResource(R.string.wake), s.wakeMin, { onChange(s.copy(wakeMin = ((it % 1440) + 1440) % 1440)) }, icon = Icons.Clock, iconTint = Color(0xFFFF9F0A)) },
             )
         } else {
             Rows(
-                *DAYS.indices.map { i ->
+                *(0 until 7).map { i ->
                     @Composable {
-                        ListRow(DAYS[i]) {
+                        ListRow(dayName(i)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                TimePill("${DAYS[i]} yatış", s.bedByDay[i], { m ->
+                                TimePill(stringResource(R.string.plan_day_bed, dayName(i)), s.bedByDay[i], { m ->
                                     onChange(s.copy(bedByDay = s.bedByDay.toMutableList().also { it[i] = normalizeBedtime(m) }))
                                 })
                                 Text(
@@ -59,7 +64,7 @@ fun PlanSection(
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.width(24.dp),
                                 )
-                                TimePill("${DAYS[i]} gecesinden sonra kalkış", s.wakeByDay[i], { m ->
+                                TimePill(stringResource(R.string.plan_day_wake, dayName(i)), s.wakeByDay[i], { m ->
                                     onChange(s.copy(wakeByDay = s.wakeByDay.toMutableList().also { it[i] = ((m % 1440) + 1440) % 1440 }))
                                 })
                             }
@@ -71,10 +76,9 @@ fun PlanSection(
     }
     SectionFooter(
         if (s.perDay) {
-            "Her satır o gecedir: yatış o akşam, kalkış ertesi sabah."
+            stringResource(R.string.plan_per_day_footer)
         } else {
-            "Uyku fırsatı ${duration((((s.wakeMin + 1440 - s.bedtimeMin) % 1440) + 1440).rem(1440).toDouble())}. " +
-                "Düzensizse \"Güne göre\"yi seç."
+            stringResource(R.string.plan_same_footer, duration((((s.wakeMin + 1440 - s.bedtimeMin) % 1440) + 1440).rem(1440).toDouble()))
         },
     )
 }

@@ -50,4 +50,14 @@ object Icons {
     val Export = line("export", "M12 15V4", "M8 8l4-4 4 4", "M5 13v6h14v-6")
     val Info = line("info", "M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18z", "M12 11v5", "M12 7.5v.5")
     val Pulse = line("pulse", "M3 12h4l2-5 4 10 2-5h6")
+    val EyeOff =
+        line(
+            "eyeOff",
+            "M3 3l18 18",
+            "M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15.4 15.4 0 0 1-2.6 3.2",
+            "M6.6 7.6A15.6 15.6 0 0 0 3 12s4 6 9 6a9 9 0 0 0 4.4-1.1",
+        )
+    val History = line("history", "M4 12a8 8 0 1 0 2.3-5.6", "M4 4v4h4", "M12 8v4l3 2")
+    val Dnd = line("dnd", "M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18z", "M8 12h8")
+    val Calendar = line("calendar", "M4 6h16v14H4z", "M4 10h16", "M8 3v4", "M16 3v4")
 }

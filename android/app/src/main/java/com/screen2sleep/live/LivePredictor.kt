@@ -37,9 +37,46 @@ data class LivePrediction(
     val endQ75Ms: Long,
     val bedtimeMs: Long,
     val cost: SleepCost,
+    /** Why Model A expects this session to go on, strongest first (at most two plus the personal one). */
+    val reasons: List<Reason> = emptyList(),
 ) {
     fun remainingMin(nowMs: Long): Pair<Double, Double> =
         maxOf(0.0, (endQ25Ms - nowMs) / 60_000.0) to maxOf(0.0, (endQ75Ms - nowMs) / 60_000.0)
+}
+
+/** The inputs that pushed this prediction longer, in words the person can check against their own night. */
+enum class Reason {
+    APP_HISTORY, // hist_app_mean_logD: your sessions in this app are usually long
+    PAST_THIS_POINT, // hist_lm_logR: sessions that reach this point usually go on
+    ALREADY_LONG, // log_elapsed_min
+    APP_KIND, // category
+    LATE_HOUR, // hour_sin + hour_cos
+    BUSY_DAY, // log_use_today_min
+    WEEKEND, // is_weekend
+    PERSONAL, // theta < 1: your sessions run longer than the average person's
+    ;
+
+    companion object {
+        private const val MIN_SHARE = 0.03
+
+        fun from(
+            shares: Map<String, Double>,
+            theta: Double,
+        ): List<Reason> {
+            val byReason =
+                mapOf(
+                    APP_HISTORY to (shares["hist_app_mean_logD"] ?: 0.0),
+                    PAST_THIS_POINT to (shares["hist_lm_logR"] ?: 0.0),
+                    ALREADY_LONG to (shares["log_elapsed_min"] ?: 0.0),
+                    APP_KIND to (shares["category"] ?: 0.0),
+                    LATE_HOUR to (shares["hour_sin"] ?: 0.0) + (shares["hour_cos"] ?: 0.0),
+                    BUSY_DAY to (shares["log_use_today_min"] ?: 0.0),
+                    WEEKEND to (shares["is_weekend"] ?: 0.0),
+                )
+            val top = byReason.entries.filter { it.value >= MIN_SHARE }.sortedByDescending { it.value }.take(2).map { it.key }
+            return if (theta < 0.95) top + PERSONAL else top
+        }
+    }
 }
 
 /**
@@ -93,7 +130,7 @@ class LivePredictor(
         nowMs: Long = System.currentTimeMillis(),
     ): LivePrediction? {
         val (events, sessions) = load(nowMs)
-        val running = Foreground.running(events, ignored) ?: return null
+        val running = Foreground.running(events, ignored + s.excludedApps) ?: return null
         val session =
             sessions
                 .filter { it.app == running.app && it.startMs <= running.sinceMs }
@@ -103,7 +140,9 @@ class LivePredictor(
         val history = sessions.filter { it !== session }.map(::record)
         val input = features.build(history, session.app, session.startMs, t)
         val (n, e, _) = settings.modelAState()
-        val r = modelA.predict(input, PersonalState(n, e))
+        val state = PersonalState(n, e)
+        val r = modelA.predict(input, state)
+        val reasons = Reason.from(modelA.explain(input), modelA.theta(state))
         val base = session.startMs + t * 60_000L
         val q25 = base + (r.q25Min * 60_000).toLong()
         val q50 = base + (r.medianMin * 60_000).toLong()
@@ -117,7 +156,7 @@ class LivePredictor(
                 maxOf(0.0, (q75 - bedtime) / 60_000.0),
                 slope,
             )
-        return LivePrediction(session.app, sleep.label(session.app), session.startMs, elapsed, q25, q50, q75, bedtime, cost)
+        return LivePrediction(session.app, sleep.label(session.app), session.startMs, elapsed, q25, q50, q75, bedtime, cost, reasons)
     }
 
     /** Adds every session that is over and reached the update landmark to Model A's personal offset. */

@@ -113,6 +113,32 @@ class UsageSync(
         return log
     }
 
+    /**
+     * One-time import of the days before collection began, only after the person agreed to it. The phone keeps
+     * a limited, unknown history, so the window is counted as covered only from the earliest event it returned:
+     * older days stay missing data instead of looking like nights without use.
+     */
+    suspend fun backfill(lookbackMs: Long): ReadLog? {
+        if (!source.hasAccess()) return null
+        val now = clock()
+        val to = store.firstCoveredStartMs() ?: now
+        val from = now - lookbackMs
+        if (to <= from) return null
+        val read =
+            try {
+                source.read(from, to)
+            } catch (e: Exception) {
+                val log = ReadLog(now, from, to, ReadStatus.FAILED, message = e.toString())
+                store.saveRead(emptyList(), listOf(log))
+                return log
+            }
+        val events = withDupIndex(read.filter { it.eventType in UsageEventTypes.STORED })
+        val first = events.minOfOrNull { it.event.timestampMs } ?: return null
+        val log = ReadLog(now, first, to, ReadStatus.OK, eventCount = events.size, message = "history import")
+        store.saveRead(events, listOf(log))
+        return log
+    }
+
     companion object {
         fun withDupIndex(events: List<RawUsageEvent>): List<StoredUsageEvent> {
             val seen = HashMap<RawUsageEvent, Int>()

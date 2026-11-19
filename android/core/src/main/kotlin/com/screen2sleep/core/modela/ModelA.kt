@@ -89,6 +89,30 @@ class ModelA(
         return exp(linear)
     }
 
+    /**
+     * Why the prediction is what it is: each input's share of ln(λ) beyond the intercept, keyed by
+     * feature_spec name (a one-hot feature under its own name). Positive = the session is expected to last
+     * longer. The shares add up to ln(scale(input)) − intercept.
+     */
+    fun explain(input: ModelAInput): Map<String, Double> {
+        val out = LinkedHashMap<String, Double>()
+        for (spec in params.featureSpec) {
+            out[spec.name] =
+                when (spec) {
+                    is FeatureSpec.Numeric -> {
+                        val x = input.values[spec.name] ?: spec.fill ?: throw IllegalArgumentException("Missing required feature ${spec.name}")
+                        params.lambdaCoef.getValue(spec.name) * (x - spec.mean) / spec.std
+                    }
+                    is FeatureSpec.Binary -> params.lambdaCoef.getValue(spec.name) * (input.values[spec.name] ?: 0.0)
+                    is FeatureSpec.OneHot -> {
+                        val level = input.categories[spec.name]
+                        if (level == null || level == spec.reference) 0.0 else params.lambdaCoef[spec.prefix + level] ?: 0.0
+                    }
+                }
+        }
+        return out
+    }
+
     /** theta < 1: this user's sessions run longer than the population model expects. */
     fun theta(state: PersonalState): Double {
         val a = params.personal.priorShape

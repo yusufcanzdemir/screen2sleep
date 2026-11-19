@@ -55,6 +55,8 @@ object LaunchRequests {
     const val EXTRA_OPEN = "open"
     const val OPEN_DIARY = "diary"
     const val OPEN_SEA = "sea"
+    const val OPEN_STATS = "stats"
     val openDiary = MutableStateFlow(false)
     val openSea = MutableStateFlow(false)
+    val openStats = MutableStateFlow(false)
 }
