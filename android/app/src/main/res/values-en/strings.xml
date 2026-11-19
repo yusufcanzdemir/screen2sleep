@@ -35,7 +35,7 @@
     <string name="dnd_on">Do Not Disturb on</string>
     <string name="diary_row">Log last night</string>
     <string name="insight_header">For you</string>
-    <string name="insight_body">Over the last 7 nights you went past your bedtime by %1$d min on average. Had that time gone to sleep, you might have slept about %2$s more.</string>
+    <string name="insight_body">You passed bedtime by %1$d min on average. As sleep, that is ≈ %2$s more.</string>
     <string name="last_night">Last night</string>
     <string name="past_bed">Past bedtime</string>
     <string name="sleep">Sleep</string>
@@ -85,7 +85,7 @@
     <string name="your_sleep_math">Your sleep math</string>
     <string name="later_30">30 min later to bed</string>
     <string name="less_sleep_short">less sleep</string>
-    <string name="slope_prior">The average for people who wake like you. Adjusts to you with diary or watch data.</string>
+    <string name="slope_prior">Average for people who wake like you.</string>
     <string name="not_medical">These are estimates, not a medical assessment.</string>
     <string name="range_upto">up to %1$d min</string>
     <string name="range_about">about %1$d min</string>
@@ -142,17 +142,17 @@
     <string name="import_history">Import past usage</string>
     <string name="import_history_sub">The last ~10 days Android keeps</string>
     <string name="import_running">Importing…</string>
-    <string name="import_done">Done. Imported what Android still keeps.</string>
+    <string name="import_done">Imported.</string>
     <string name="retention">Keep usage records</string>
     <string name="retention_footer">Older raw usage records are deleted. Diaries and reminders stay.</string>
     <string name="export_pilot">Export pilot data</string>
     <string name="diagnostics">Diagnostics</string>
     <string name="data_footer">Everything is computed on this phone; the app has no internet permission.</string>
     <string name="delete_all">Delete all my data</string>
-    <string name="help_footer">If sleep problems have lasted a long time, talking to a professional can help. YEDAM: 115</string>
+    <string name="help_footer">Support: YEDAM 115 (Turkey)</string>
     <string name="delete_title">Delete all data?</string>
     <string name="delete_body">Your usage records, diaries, learned personal settings and all preferences are permanently deleted from this phone.</string>
-    <string name="excluded_intro">Apps you pick here never trigger reminders and don\'t count toward minutes past bedtime: sleep sounds, alarms, navigation, a video call with family.</string>
+    <string name="excluded_intro">No reminders for these, and they don\'t count in statistics.</string>
     <string name="excluded_empty">No apps used in the last two weeks.</string>
     <string name="excluded_footer">The list shows apps you opened in the last two weeks.</string>
     <string name="diary_from_watch">Times are from your watch.</string>
@@ -171,7 +171,7 @@
     <string name="plan_day_bed">%1$s bedtime</string>
     <string name="plan_day_wake">Wake after %1$s night</string>
     <string name="plan_per_day_footer">Each row is one night: bedtime that evening, wake the next morning.</string>
-    <string name="plan_same_footer">Sleep window %1$s. If it varies, pick \"By day\".</string>
+    <string name="plan_same_footer">Sleep window %1$s</string>
     <string name="export_title">Pilot data</string>
     <string name="export_code">Participant code</string>
     <string name="export_consent">I signed the written consent form</string>
@@ -214,7 +214,7 @@
     <string name="ob_plan">Your sleep plan</string>
     <string name="ob_plan_sub">You can change it later in Settings.</string>
     <string name="diag_sample_nudge">Send a sample reminder</string>
-    <string name="diag_sample_watch">Write a sample watch night</string>
+    <string name="diag_sample_watch">Write 14 watch nights (Health Connect)</string>
     <string name="diag_demo">Fill with sample data (30 nights)</string>
     <string name="diag_demo_running">Filling…</string>
     <string name="diag_demo_done">Ready. Look at \"Tonight\" and \"Statistics\".</string>

@@ -74,11 +74,7 @@ fun PlanSection(
             )
         }
     }
-    SectionFooter(
-        if (s.perDay) {
-            stringResource(R.string.plan_per_day_footer)
-        } else {
-            stringResource(R.string.plan_same_footer, duration((((s.wakeMin + 1440 - s.bedtimeMin) % 1440) + 1440).rem(1440).toDouble()))
-        },
-    )
+    if (!s.perDay) {
+        SectionFooter(stringResource(R.string.plan_same_footer, duration((((s.wakeMin + 1440 - s.bedtimeMin) % 1440) + 1440).rem(1440).toDouble())))
+    }
 }

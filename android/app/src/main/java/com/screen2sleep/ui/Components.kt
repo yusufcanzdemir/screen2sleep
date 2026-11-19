@@ -1,5 +1,7 @@
 package com.screen2sleep.ui
 
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import androidx.annotation.DrawableRes
@@ -232,10 +234,8 @@ fun ListRow(
                 .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         if (icon != null) {
-            Box(Modifier.size(30.dp).clip(RoundedCornerShape(7.dp)).background(iconTint), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = Color.White, modifier = Modifier.size(18.dp))
-            }
-            Spacer(Modifier.width(12.dp))
+            Icon(icon, null, tint = T.secondary, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(16.dp))
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = titleColor)
@@ -270,7 +270,7 @@ fun ToggleRow(
             enabled = enabled,
             colors =
                 SwitchDefaults.colors(
-                    checkedTrackColor = T.good,
+                    checkedTrackColor = T.accent,
                     checkedThumbColor = Color.White,
                     checkedBorderColor = Color.Transparent,
                     uncheckedTrackColor = T.fill,
@@ -509,13 +509,18 @@ fun NightBars(
     val grid = T.separator
     val noData = stringResource(R.string.no_data)
     val desc = values.zip(labels).joinToString { (v, l) -> "$l: " + (v?.let { "${it.roundToInt()} ${minUnit()}" } ?: noData) }
+    val measurer = rememberTextMeasurer()
+    val valueStyle = MaterialTheme.typography.labelSmall.copy(color = T.secondary)
+    val showValues = values.size <= 14
     Column(modifier.semantics { contentDescription = desc }) {
         Canvas(Modifier.fillMaxWidth().height(height)) {
             val n = values.size.coerceAtLeast(1)
+            val top = if (showValues) 16.dp.toPx() else 0f
+            val plot = size.height - top
             val slot = size.width / n
             val w = (slot * if (n > 14) 0.62f else 0.5f).coerceAtMost(28.dp.toPx())
             listOf(0.0, 0.5, 1.0).forEach { f ->
-                val y = size.height * (1 - f.toFloat())
+                val y = top + plot * (1 - f.toFloat())
                 drawLine(grid, Offset(0f, y), Offset(size.width, y), strokeWidth = 0.5.dp.toPx())
             }
             values.forEachIndexed { i, v ->
@@ -523,13 +528,17 @@ fun NightBars(
                 if (v == null) {
                     drawCircle(faint, radius = 2.5.dp.toPx(), center = Offset(x + w / 2, size.height - 4.dp.toPx()))
                 } else {
-                    val h = maxOf(3.dp.toPx(), (v / max).toFloat() * size.height * grow)
+                    val h = maxOf(3.dp.toPx(), (v / max).toFloat() * plot * grow)
                     drawRoundRect(
                         if (v <= goodMax) calm else bar,
                         topLeft = Offset(x, size.height - h),
                         size = Size(w, h),
                         cornerRadius = CornerRadius(4.dp.toPx()),
                     )
+                    if (showValues) {
+                        val t = measurer.measure(v.roundToInt().toString(), valueStyle)
+                        drawText(t, topLeft = Offset(x + w / 2 - t.size.width / 2, size.height - h - t.size.height - 2.dp.toPx()))
+                    }
                 }
             }
         }

@@ -102,7 +102,6 @@ private fun Content(s: Stats) {
             )
         }
     }
-    SectionFooter(stringResource(R.string.bars_footer))
 
     SectionHeader(stringResource(R.string.summary))
     MetricGrid(
@@ -182,5 +181,4 @@ private fun Content(s: Stats) {
             )
         }
     }
-    SectionFooter(stringResource(R.string.not_medical))
 }

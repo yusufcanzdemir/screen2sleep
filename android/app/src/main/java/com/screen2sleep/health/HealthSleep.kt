@@ -72,42 +72,41 @@ class HealthSleep(
         return MeasuredSleep.mainNights(out, zone())
     }
 
-    /** Debug only: one night 00:40-08:05 with 25 minutes awake, so the path can be tested without a watch. */
-    suspend fun writeSampleNight(night: Long) {
-        val midnight =
-            java.time.LocalDate
-                .ofEpochDay(night)
-                .atStartOfDay(zone())
-        val start = midnight.plusMinutes(1440 + 40L)
-        val end = midnight.plusMinutes(1440 + 485L)
-        val awakeFrom = midnight.plusMinutes(1440 + 200L)
-        val offset = start.offset
-        client.insertRecords(
-            listOf(
+    /**
+     * Debug only: [count] watch-like nights ending with [lastNight], written to Health Connect as a watch would.
+     * Bedtimes vary between about 23:30 and 02:00 and later nights are shorter, so Model B has something to learn.
+     * Each night has a fixed client id, so writing again replaces it instead of adding a copy.
+     */
+    suspend fun writeSampleNights(
+        lastNight: Long,
+        count: Int = 14,
+    ) {
+        val records =
+            (lastNight - count + 1..lastNight).map { night ->
+                val r = java.util.Random(night * 7919)
+                val bed = 1410 + r.nextInt(150) // 23:30-02:00
+                val wake = 1440 + 450 + r.nextInt(60) - (bed - 1440) / 4 // later bed, a little later wake, less sleep
+                val midnight = java.time.LocalDate.ofEpochDay(night).atStartOfDay(zone())
+                val start = midnight.plusMinutes(bed.toLong())
+                val end = midnight.plusMinutes(wake.toLong())
+                val awakeFrom = start.plusMinutes(120L + r.nextInt(120))
+                val awake = 5L + r.nextInt(25)
                 SleepSessionRecord(
                     startTime = start.toInstant(),
-                    startZoneOffset = offset,
+                    startZoneOffset = start.offset,
                     endTime = end.toInstant(),
-                    endZoneOffset = offset,
-                    metadata = Metadata.manualEntry(),
+                    endZoneOffset = end.offset,
+                    metadata = Metadata.manualEntry(clientRecordId = "s2s-test-$night"),
                     title = "Screen2Sleep test",
                     stages =
                         listOf(
                             SleepSessionRecord.Stage(start.toInstant(), awakeFrom.toInstant(), SleepSessionRecord.STAGE_TYPE_SLEEPING),
-                            SleepSessionRecord.Stage(
-                                awakeFrom.toInstant(),
-                                awakeFrom.plusMinutes(25).toInstant(),
-                                SleepSessionRecord.STAGE_TYPE_AWAKE,
-                            ),
-                            SleepSessionRecord.Stage(
-                                awakeFrom.plusMinutes(25).toInstant(),
-                                end.toInstant(),
-                                SleepSessionRecord.STAGE_TYPE_SLEEPING,
-                            ),
+                            SleepSessionRecord.Stage(awakeFrom.toInstant(), awakeFrom.plusMinutes(awake).toInstant(), SleepSessionRecord.STAGE_TYPE_AWAKE),
+                            SleepSessionRecord.Stage(awakeFrom.plusMinutes(awake).toInstant(), end.toInstant(), SleepSessionRecord.STAGE_TYPE_SLEEPING),
                         ),
-                ),
-            ),
-        )
+                )
+            }
+        client.insertRecords(records)
     }
 
     /** Health Connect is part of Android 14+; on older phones it is an app from the Play Store. */

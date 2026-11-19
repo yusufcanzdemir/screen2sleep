@@ -197,7 +197,6 @@ fun HomeTab(
                 Metric(value = last?.bedMin?.let { clock(it) } ?: "—", unit = null, caption = stringResource(R.string.bed), modifier = Modifier.weight(1f))
             }
         }
-        if (last != null && last.asleepMin == null) SectionFooter(stringResource(R.string.sleep_source_footer))
 
         SectionHeader(stringResource(R.string.last_7))
         Group(Modifier.clickable(role = Role.Button, onClick = onStats)) {

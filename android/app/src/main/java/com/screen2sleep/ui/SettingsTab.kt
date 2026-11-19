@@ -92,7 +92,6 @@ fun SettingsTab(
                 onClick = { pickEvening = true },
             )
         }
-        SectionFooter(stringResource(R.string.evening_footer))
 
         SectionHeader(stringResource(R.string.reminders_header))
         Group {
@@ -135,7 +134,6 @@ fun SettingsTab(
                 },
             )
         }
-        SectionFooter(stringResource(R.string.reminders_footer))
 
         SectionHeader(stringResource(R.string.permissions_header))
         Group {
@@ -163,7 +161,6 @@ fun SettingsTab(
                 { HealthConnectRow(settings.healthConnect) },
             )
         }
-        SectionFooter(stringResource(R.string.dnd_access_footer))
 
         SectionHeader(stringResource(R.string.data_header))
         Group {
@@ -198,7 +195,6 @@ fun SettingsTab(
                 { ListRow(stringResource(R.string.diagnostics), icon = Icons.Pulse, iconTint = Color(0xFF8E8E93), chevron = true, onClick = onDiagnostics) },
             )
         }
-        SectionFooter(stringResource(R.string.data_footer))
 
         VSpace(20.dp)
         Group { ListRow(stringResource(R.string.delete_all), titleColor = T.danger, onClick = { confirmDelete = true }) }

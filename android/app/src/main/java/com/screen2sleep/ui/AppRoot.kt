@@ -136,7 +136,7 @@ private fun Diagnostics(onClose: () -> Unit) {
         rememberLauncherForActivityResult(HealthSleep.permissionContract()) { granted ->
             if (granted.containsAll(app.health.writePermissions)) {
                 scope.launch {
-                    runCatching { app.health.writeSampleNight(app.sleep.today() - 1) }
+                    runCatching { app.health.writeSampleNights(app.sleep.today() - 1) }
                     app.settings.update { it.copy(healthConnect = granted.containsAll(app.health.readPermissions)) }
                 }
             }

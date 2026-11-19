@@ -229,7 +229,7 @@ private fun ConsentStep(onNext: () -> Unit) {
                 enabled = usage,
             )
         }
-        SectionFooter(stringResource(R.string.ob_history_footer))
+
         PlainButton(stringResource(R.string.kvkk_link), { showKvkk = true }, modifier = Modifier.padding(start = 4.dp))
     }
     if (showKvkk) {

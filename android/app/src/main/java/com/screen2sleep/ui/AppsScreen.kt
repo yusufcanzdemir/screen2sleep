@@ -69,6 +69,5 @@ fun AppsScreen(
                     )
                 }
         }
-        SectionFooter(stringResource(R.string.excluded_footer))
     }
 }

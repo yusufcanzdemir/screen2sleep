@@ -37,7 +37,7 @@
     <string name="dnd_on">Rahatsız Etmeyin açık</string>
     <string name="diary_row">Dün geceyi kaydet</string>
     <string name="insight_header">Senin için</string>
-    <string name="insight_body">Son 7 gecede yatış saatini ortalama %1$d dk geçtin. Bu süre uykuya gitseydi yaklaşık %2$s daha fazla uyuyabilirdin.</string>
+    <string name="insight_body">Yatışı ortalama %1$d dk geçtin. O süre uykuya gitseydi ≈ %2$s daha fazla uyku.</string>
     <string name="last_night">Dün gece</string>
     <string name="past_bed">Yatış sonrası</string>
     <string name="sleep">Uyku</string>
@@ -87,7 +87,7 @@
     <string name="your_sleep_math">Senin uyku hesabın</string>
     <string name="later_30">30 dk geç yatış</string>
     <string name="less_sleep_short">daha az uyku</string>
-    <string name="slope_prior">Senin gibi uyananların ortalaması. Günlük ya da saat verisiyle sana göre ayarlanır.</string>
+    <string name="slope_prior">Senin gibi uyananların ortalaması.</string>
     <string name="not_medical">Tahminlerdir; tıbbi değerlendirme değildir.</string>
     <string name="range_upto">%1$d dk\'ya kadar</string>
     <string name="range_about">yaklaşık %1$d dk</string>
@@ -144,17 +144,17 @@
     <string name="import_history">Geçmiş kullanımı içe aktar</string>
     <string name="import_history_sub">Android\'in tuttuğu son ~10 gün</string>
     <string name="import_running">İçe aktarılıyor…</string>
-    <string name="import_done">Bitti. Android\'in tuttuğu kadarı alındı.</string>
+    <string name="import_done">İçe aktarıldı.</string>
     <string name="retention">Kullanım kayıtlarını sakla</string>
     <string name="retention_footer">Daha eski ham kullanım kayıtları silinir. Günlükler ve hatırlatmalar kalır.</string>
     <string name="export_pilot">Pilot verisini dışa aktar</string>
     <string name="diagnostics">Tanılama</string>
     <string name="data_footer">Tüm hesaplamalar bu telefonda yapılır; uygulamanın internet izni yoktur.</string>
     <string name="delete_all">Tüm verilerimi sil</string>
-    <string name="help_footer">Uyku sorunların uzun süredir sürüyorsa bir uzmana danışmak iyi gelebilir. YEDAM: 115</string>
+    <string name="help_footer">Destek: YEDAM 115</string>
     <string name="delete_title">Tüm veriler silinsin mi?</string>
     <string name="delete_body">Kullanım kayıtların, günlüklerin, öğrenilen kişisel ayarlar ve tüm tercihlerin bu telefondan kalıcı olarak silinir.</string>
-    <string name="excluded_intro">Burada seçtiğin uygulamalar için hatırlatma gelmez ve yatış sonrası dakikalara sayılmaz: uyku sesleri, alarm, navigasyon, aileyle görüntülü arama gibi.</string>
+    <string name="excluded_intro">Bunlar için hatırlatma gelmez, istatistiğe girmez.</string>
     <string name="excluded_empty">Son iki haftada kullanılan uygulama yok.</string>
     <string name="excluded_footer">Liste son iki haftada açtığın uygulamalardan oluşur.</string>
     <string name="diary_from_watch">Saatler saatinden alındı.</string>
@@ -173,7 +173,7 @@
     <string name="plan_day_bed">%1$s yatış</string>
     <string name="plan_day_wake">%1$s gecesinden sonra kalkış</string>
     <string name="plan_per_day_footer">Her satır o gecedir: yatış o akşam, kalkış ertesi sabah.</string>
-    <string name="plan_same_footer">Uyku fırsatı %1$s. Düzensizse \"Güne göre\"yi seç.</string>
+    <string name="plan_same_footer">Uyku fırsatı %1$s</string>
     <string name="export_title">Pilot verisi</string>
     <string name="export_code">Katılımcı kodu</string>
     <string name="export_consent">Yazılı onam formunu imzaladım</string>
@@ -216,7 +216,7 @@
     <string name="ob_plan">Uyku planın</string>
     <string name="ob_plan_sub">Sonra Ayarlar\'dan değiştirebilirsin.</string>
     <string name="diag_sample_nudge">Örnek hatırlatma gönder</string>
-    <string name="diag_sample_watch">Örnek saat uykusu yaz</string>
+    <string name="diag_sample_watch">Saate 14 gece uyku yaz (Health Connect)</string>
     <string name="diag_demo">Örnek verilerle doldur (30 gece)</string>
     <string name="diag_demo_running">Dolduruluyor…</string>
     <string name="diag_demo_done">Hazır. \"Bu gece\" ve \"İstatistik\"e bak.</string>

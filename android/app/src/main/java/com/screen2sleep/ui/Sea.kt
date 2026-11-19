@@ -216,12 +216,6 @@ fun SeaScreen(
                     Modifier.weight(1f),
                 )
             }
-            Spacer(Modifier.height(10.dp))
-            Text(
-                stringResource(R.string.sea_explain),
-                style = MaterialTheme.typography.bodySmall,
-                color = soft,
-            )
             Spacer(Modifier.height(16.dp))
         }
     }

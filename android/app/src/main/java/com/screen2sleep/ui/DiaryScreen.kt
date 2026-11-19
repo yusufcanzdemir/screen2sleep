@@ -93,7 +93,6 @@ fun DiaryScreen(
         SectionFooter(
             when {
                 !valid && night != null -> stringResource(R.string.diary_order)
-                source != null -> stringResource(source!!) + " " + stringResource(R.string.diary_sleep_est, duration(asleep.toDouble()))
                 else -> stringResource(R.string.diary_sleep_est, duration(asleep.toDouble()))
             },
         )
@@ -103,6 +102,5 @@ fun DiaryScreen(
 
         SectionHeader(stringResource(R.string.diary_quality))
         Segmented(listOf("1", "2", "3", "4", "5"), quality, { quality = it })
-        SectionFooter(stringResource(R.string.diary_quality_footer))
     }
 }
