@@ -1,7 +1,5 @@
 package com.screen2sleep.ui
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,8 +24,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -37,9 +32,11 @@ import com.screen2sleep.Screen2SleepApp
 import com.screen2sleep.core.night.SeaDepth
 import com.screen2sleep.live.EveningService
 import com.screen2sleep.live.LivePrediction
+import com.screen2sleep.live.Notifications
 import com.screen2sleep.settings.UserSettings
 import com.screen2sleep.sleep.Stats
 import com.screen2sleep.ui.theme.T
+import com.screen2sleep.widget.YunusWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -51,34 +48,24 @@ import kotlin.math.roundToInt
 
 private val TR = Locale("tr")
 
-private data class HomeData(
+data class HomeData(
     val depth: SeaDepth,
     val week: Stats,
     val needsDiary: Boolean,
     val live: LivePrediction?,
 )
 
-/** The sea stays as the hero card's colour: deep and calm when bedtimes held, lighter when they slipped. */
-private fun seaColors(d: SeaDepth): List<Color> =
-    when (d) {
-        SeaDepth.DEEP -> listOf(Color(0xFF1B2A6B), Color(0xFF0B1436))
-        SeaDepth.MID, SeaDepth.UNKNOWN -> listOf(Color(0xFF2B4C9B), Color(0xFF14264F))
-        SeaDepth.SURFACE -> listOf(Color(0xFF3F7CC0), Color(0xFF1C3D72))
-    }
+/** The evening "now" belongs to (before noon it is still last night) and the minutes since its 00:00. */
+data class EveningClock(
+    val night: Long,
+    val minutes: Int,
+)
 
-private fun seaWord(d: SeaDepth): String? =
-    when (d) {
-        SeaDepth.DEEP -> "Sakin hafta"
-        SeaDepth.MID -> "Dalgalı hafta"
-        SeaDepth.SURFACE -> "Hareketli hafta"
-        SeaDepth.UNKNOWN -> null
-    }
-
-/** Minutes after 00:00 of this evening; past midnight (before noon) counts on from 1440. */
-private fun eveningNow(): Int {
+fun eveningClock(): EveningClock {
     val n = LocalDateTime.now()
+    val today = n.toLocalDate().toEpochDay()
     val m = n.hour * 60 + n.minute
-    return if (n.hour < 12) m + 1440 else m
+    return if (n.hour < 12) EveningClock(today - 1, m + 1440) else EveningClock(today, m)
 }
 
 fun dayLabel(night: Long): String =
@@ -89,32 +76,37 @@ fun HomeTab(
     settings: UserSettings,
     onDiary: () -> Unit,
     onStats: () -> Unit,
+    onSea: () -> Unit,
 ) {
-    val app = LocalContext.current.applicationContext as Screen2SleepApp
+    val context = LocalContext.current
+    val app = context.applicationContext as Screen2SleepApp
     val eveningOn by EveningService.running.collectAsState()
-    val now by produceState(eveningNow()) {
+    val now by produceState(eveningClock()) {
         while (true) {
-            value = eveningNow()
+            value = eveningClock()
             delay(30_000)
         }
     }
-    val data by produceState<HomeData?>(null, settings, eveningOn, now / 5) {
+    val bed = settings.bedtimeFor(now.night)
+    val start = settings.eveningStartFor(now.night)
+    val data by produceState<HomeData?>(null, settings, eveningOn, now.minutes / 5) {
         value =
             withContext(Dispatchers.IO) {
                 runCatching { app.sleep.refresh() }
-                val inWindow = now in settings.eveningStartMin until settings.bedtimeMin
                 HomeData(
                     depth = app.sleep.depth(settings),
                     week = app.sleep.stats(settings, 7),
                     needsDiary = app.sleep.needsDiary(),
-                    live = if (inWindow) runCatching { app.live.current(settings) }.getOrNull() else null,
-                )
+                    live = if (now.minutes in start until bed) runCatching { app.live.current(settings) }.getOrNull() else null,
+                ).also { YunusWidget.refresh(context) }
             }
     }
     val date = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", TR))
 
     LargeTitlePage("Bu gece", eyebrow = date) {
-        Hero(settings, now, data, eveningOn)
+        Hero(bed, start, now.minutes, data?.live, eveningOn)
+        VSpace(12.dp)
+        SeaCard(data?.depth ?: SeaDepth.UNKNOWN, data?.week, compact = true, onClick = onSea)
 
         if (data?.needsDiary == true) {
             VSpace(12.dp)
@@ -136,39 +128,22 @@ fun HomeTab(
                     modifier = Modifier.weight(1f),
                 )
                 Metric(
-                    value = last?.asleepMin?.let { "${(it / 60).toInt()}:%02d".format((it % 60).roundToInt()) } ?: "—",
+                    value = last?.asleepMin?.let { hhmm(it) } ?: "—",
                     unit = last?.asleepMin?.let { "sa" },
                     caption = "Uyku",
                     modifier = Modifier.weight(1f),
                 )
-                Metric(
-                    value = last?.bedMin?.let { clock(it) } ?: "—",
-                    unit = null,
-                    caption = "Yatış",
-                    modifier = Modifier.weight(1f),
-                )
+                Metric(value = last?.bedMin?.let { clock(it) } ?: "—", unit = null, caption = "Yatış", modifier = Modifier.weight(1f))
             }
         }
-        if (last != null && last.asleepMin == null) {
-            SectionFooter("Uyku süresi sabah günlüğünden ya da saatinden gelir.")
-        }
+        if (last != null && last.asleepMin == null) SectionFooter("Uyku süresi sabah günlüğünden ya da saatinden gelir.")
 
         SectionHeader("Son 7 gece")
         Group(Modifier.clickable(role = Role.Button, onClick = onStats)) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
-                    Metric(
-                        value = week?.let { "${it.onTimeNights}/${it.nightsWithData}" } ?: "—",
-                        unit = null,
-                        caption = "Zamanında",
-                        modifier = Modifier.weight(1f),
-                    )
-                    Metric(
-                        value = week?.avgPastMin?.roundToInt()?.toString() ?: "—",
-                        unit = week?.avgPastMin?.let { "dk" },
-                        caption = "Ort. gecikme",
-                        modifier = Modifier.weight(1f),
-                    )
+                    Metric(week?.let { "${it.onTimeNights}/${it.nightsWithData}" } ?: "—", null, "Zamanında", Modifier.weight(1f))
+                    Metric(week?.avgPastMin?.roundToInt()?.toString() ?: "—", week?.avgPastMin?.let { "dk" }, "Ort. gecikme", Modifier.weight(1f))
                     Icon(Icons.Chevron, null, tint = T.tertiary, modifier = Modifier.size(16.dp).padding(top = 2.dp))
                 }
                 VSpace(16.dp)
@@ -182,81 +157,46 @@ fun HomeTab(
     }
 }
 
+fun hhmm(min: Double): String = "${(min / 60).toInt()}:%02d".format((min % 60).roundToInt().coerceAtMost(59))
+
 @Composable
 private fun Hero(
-    s: UserSettings,
+    bed: Int,
+    start: Int,
     now: Int,
-    data: HomeData?,
+    live: LivePrediction?,
     eveningOn: Boolean,
 ) {
     val context = LocalContext.current
-    val colors = seaColors(data?.depth ?: SeaDepth.UNKNOWN)
-    val top by animateColorAsState(colors[0], tween(800), label = "seaTop")
-    val bottom by animateColorAsState(colors[1], tween(800), label = "seaBottom")
-    val white = Color.White
-    val soft = Color.White.copy(alpha = 0.68f)
-    val live = data?.live
-
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(Brush.linearGradient(listOf(top, bottom)))
-            .padding(20.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val (label, _) = heroState(s, now, live)
-            Text(label.uppercase(TR), style = MaterialTheme.typography.labelMedium, color = soft, modifier = Modifier.weight(1f))
-            data?.depth?.let(::seaWord)?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = soft) }
-        }
-        VSpace(8.dp)
-        val (_, value) = heroState(s, now, live)
-        Text(value, style = MaterialTheme.typography.displayLarge, color = white)
-        if (live != null) {
-            VSpace(6.dp)
-            val past = maxOf(0.0, (live.endMedianMs - live.bedtimeMs) / 60_000.0)
-            Text(
-                "${live.label} · ${live.elapsedMin.roundToInt()} dk" + if (past >= 1) " · yatışı ~${past.roundToInt()} dk geçebilir" else "",
-                style = MaterialTheme.typography.bodyMedium,
-                color = soft,
-            )
-            if (live.cost.highMin >= 1) {
-                Text(
-                    "≈ " + com.screen2sleep.live.Notifications.range(live.cost.lowMin, live.cost.highMin) + " daha az uyku",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFFFFC870),
-                )
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(T.card).padding(20.dp)) {
+        val (label, value) =
+            when {
+                live != null -> {
+                    val (lo, hi) = live.remainingMin(System.currentTimeMillis())
+                    "${live.label} · tahmini kalan" to "+" + Notifications.range(lo, hi).replace("dk'ya kadar", "dk")
+                }
+                now < bed -> "Yatışa kalan" to duration((bed - now).toDouble())
+                now < 29 * 60 -> "Yatış saatinden beri" to duration((now - bed).toDouble())
+                else -> "Bu akşam yatış" to clock(bed)
             }
+        Text(label.uppercase(TR), style = MaterialTheme.typography.labelMedium, color = T.secondary)
+        VSpace(6.dp)
+        Text(value, style = MaterialTheme.typography.displayLarge, color = if (live != null) T.warm else T.label)
+        if (live != null && live.cost.highMin >= 1) {
+            VSpace(4.dp)
+            Text("≈ " + Notifications.range(live.cost.lowMin, live.cost.highMin) + " daha az uyku", style = MaterialTheme.typography.bodyMedium, color = T.secondary)
         }
-        VSpace(18.dp)
+        VSpace(16.dp)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Hedef ${clock(s.bedtimeMin)}", style = MaterialTheme.typography.bodyMedium, color = white, fontWeight = FontWeight.Medium)
-                Text("Akşam modu ${clock(s.eveningStartMin)}", style = MaterialTheme.typography.bodySmall, color = soft)
+                Text("Hedef ${clock(bed)}", style = MaterialTheme.typography.bodyMedium, color = T.label, fontWeight = FontWeight.Medium)
+                Text("Akşam modu ${clock(start)}", style = MaterialTheme.typography.bodySmall, color = T.secondary)
             }
-            val inWindow = now in s.eveningStartMin until s.bedtimeMin
             when {
                 eveningOn -> Pill("Akşam modu açık", filled = false, dot = true)
-                inWindow -> Pill("Başlat", filled = true) { EveningService.start(context) }
+                now in start until bed -> Pill("Başlat", filled = true) { EveningService.start(context) }
             }
         }
-    }
-}
-
-/** (label, big value) for the hero card. */
-private fun heroState(
-    s: UserSettings,
-    now: Int,
-    live: LivePrediction?,
-): Pair<String, String> {
-    if (live != null) {
-        val (lo, hi) = live.remainingMin(System.currentTimeMillis())
-        return "Bu oturum, tahmini" to "+" + com.screen2sleep.live.Notifications.range(lo, hi).replace("dk'ya kadar", "dk")
-    }
-    return when {
-        now < s.bedtimeMin -> "Yatışa kalan" to duration((s.bedtimeMin - now).toDouble())
-        now < 29 * 60 -> "Yatış saatinden beri" to duration((now - s.bedtimeMin).toDouble())
-        else -> "Günaydın" to clock(now)
     }
 }
 
@@ -273,19 +213,14 @@ private fun Pill(
             Modifier
                 .heightIn(min = 36.dp)
                 .clip(CircleShape)
-                .background(if (filled) Color.White else Color.White.copy(alpha = 0.14f))
+                .background(if (filled) T.accent else T.fill)
                 .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
                 .padding(horizontal = 14.dp, vertical = 8.dp),
     ) {
         if (dot) {
-            Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF63E6BE)))
+            Box(Modifier.size(7.dp).clip(CircleShape).background(T.good))
             Spacer(Modifier.width(7.dp))
         }
-        Text(
-            text,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.SemiBold,
-            color = if (filled) Color(0xFF0B1436) else Color.White,
-        )
+        Text(text, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = if (filled) T.onAccent else T.label)
     }
 }

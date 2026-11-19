@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown until the widget draws its own sea (and in the widget picker). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="20dp" />
+    <gradient
+        android:angle="270"
+        android:centerColor="#0C1A45"
+        android:endColor="#040A1F"
+        android:startColor="#1E3A82" />
+</shape>

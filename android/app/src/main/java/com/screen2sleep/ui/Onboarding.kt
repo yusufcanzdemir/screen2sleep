@@ -234,18 +234,23 @@ private fun ConsentStep(onNext: () -> Unit) {
 private fun PlanStep() {
     val app = LocalContext.current.applicationContext as Screen2SleepApp
     val scope = rememberCoroutineScope()
-    val defaults = remember { UserSettings() }
-    var bed by rememberSaveable { mutableIntStateOf(defaults.bedtimeMin) }
-    var wake by rememberSaveable { mutableIntStateOf(defaults.wakeMin) }
-    var fixed by rememberSaveable { mutableStateOf(defaults.fixedWeekdayWake) }
-    val window = ((wake + 1440 - bed) % 1440 + 1440) % 1440
+    var plan by remember { mutableStateOf(UserSettings()) }
 
     Step(
         2,
         bottom = {
             PrimaryButton("Başla", {
                 scope.launch {
-                    app.settings.update { it.copy(onboarded = true, bedtimeMin = bed, wakeMin = wake, fixedWeekdayWake = fixed) }
+                    app.settings.update {
+                        it.copy(
+                            onboarded = true,
+                            bedtimeMin = plan.bedtimeMin,
+                            wakeMin = plan.wakeMin,
+                            perDay = plan.perDay,
+                            bedByDay = plan.bedByDay,
+                            wakeByDay = plan.wakeByDay,
+                        )
+                    }
                     if (hasUsageAccess(app)) UsageSyncWorker.schedule(app)
                     EveningScheduler.schedule(app, app.settings.current())
                 }
@@ -255,14 +260,7 @@ private fun PlanStep() {
         Text("Uyku planın", style = MaterialTheme.typography.headlineLarge, color = T.label)
         Text("Sonra Ayarlar'dan değiştirebilirsin.", style = MaterialTheme.typography.bodyLarge, color = T.secondary)
         VSpace(20.dp)
-        Group {
-            Rows(
-                { TimeRow("Yatış saati", bed, { bed = normalizeBedtime(it) }, icon = Icons.MoonFilled) },
-                { TimeRow("Kalkış saati", wake, { wake = ((it % 1440) + 1440) % 1440 }, icon = Icons.Clock, iconTint = Color(0xFFFF9F0A)) },
-                { ToggleRow("Hafta içi sabit kalkış", fixed, { fixed = it }) },
-            )
-        }
-        SectionFooter("Uyku fırsatı ${duration(window.toDouble())}. Akşam modu ${clock(bed - defaults.eveningModeMin)}'te başlar.")
+        PlanSection(plan) { plan = it }
     }
 }
 

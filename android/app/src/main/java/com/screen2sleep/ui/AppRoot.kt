@@ -35,8 +35,13 @@ import com.screen2sleep.pilot.PilotExportScreen
 import com.screen2sleep.settings.UserSettings
 import com.screen2sleep.ui.theme.T
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.remember
+import com.screen2sleep.pilot.DemoData
+import com.screen2sleep.widget.YunusWidget
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-private enum class Overlay { NONE, DIARY, DIAGNOSTICS, EXPORT }
+private enum class Overlay { NONE, DIARY, DIAGNOSTICS, EXPORT, SEA }
 
 @Composable
 fun AppRoot() {
@@ -60,6 +65,13 @@ private fun Main(settings: UserSettings) {
             LaunchRequests.openDiary.value = false
         }
     }
+    val openSea by LaunchRequests.openSea.collectAsState()
+    LaunchedEffect(openSea) {
+        if (openSea) {
+            overlay = Overlay.SEA
+            LaunchRequests.openSea.value = false
+        }
+    }
     val close = { overlay = Overlay.NONE }
 
     AnimatedContent(
@@ -76,13 +88,14 @@ private fun Main(settings: UserSettings) {
         when (o) {
             Overlay.DIARY -> DiaryScreen(settings, onClose = close)
             Overlay.EXPORT -> PilotExportScreen(onClose = close)
+            Overlay.SEA -> SeaScreen(settings, onClose = close)
             Overlay.DIAGNOSTICS -> Diagnostics(close)
             Overlay.NONE ->
                 Column(Modifier.fillMaxSize().background(T.bg)) {
                     Box(Modifier.weight(1f)) {
                         AnimatedContent(tab, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "tab") { t ->
                             when (t) {
-                                Tab.HOME -> HomeTab(settings, onDiary = { overlay = Overlay.DIARY }, onStats = { tab = Tab.STATS })
+                                Tab.HOME -> HomeTab(settings, onDiary = { overlay = Overlay.DIARY }, onStats = { tab = Tab.STATS }, onSea = { overlay = Overlay.SEA })
                                 Tab.STATS -> StatsTab(settings)
                                 Tab.SETTINGS ->
                                     SettingsTab(
@@ -106,6 +119,7 @@ private fun Diagnostics(onClose: () -> Unit) {
     val context = LocalContext.current
     val app = context.applicationContext as Screen2SleepApp
     val scope = rememberCoroutineScope()
+    var demoStatus by remember { mutableStateOf<String?>(null) }
     val writeSleep =
         rememberLauncherForActivityResult(HealthSleep.permissionContract()) { granted ->
             if (granted.containsAll(app.health.writePermissions)) {
@@ -125,6 +139,18 @@ private fun Diagnostics(onClose: () -> Unit) {
                     if (BuildConfig.DEBUG) {
                         ListRow("Örnek saat uykusu yaz", titleColor = T.accent, onClick = {
                             writeSleep.launch(app.health.readPermissions + app.health.writePermissions)
+                        })
+                    }
+                },
+                {
+                    if (BuildConfig.DEBUG) {
+                        ListRow("Örnek verilerle doldur (30 gece)", subtitle = demoStatus, titleColor = T.accent, onClick = {
+                            demoStatus = "Dolduruluyor…"
+                            scope.launch {
+                                withContext(Dispatchers.IO) { DemoData.fill(app) }
+                                YunusWidget.refresh(context)
+                                demoStatus = "Hazır. \"Bu gece\" ve \"İstatistik\"e bak."
+                            }
                         })
                     }
                 },

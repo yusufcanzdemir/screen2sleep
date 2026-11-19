@@ -51,7 +51,12 @@ class EveningService : Service() {
             return START_NOT_STICKY
         }
         val app = application as Screen2SleepApp
-        val bedtimeMin = runCatching { kotlinx.coroutines.runBlocking { app.settings.current().bedtimeMin } }.getOrDefault(24 * 60)
+        val bedtimeMin =
+            runCatching {
+                kotlinx.coroutines.runBlocking {
+                    app.settings.current().bedtimeFor(app.sleep.eveningNight(System.currentTimeMillis()))
+                }
+            }.getOrDefault(24 * 60)
         ServiceCompat.startForeground(
             this,
             Notifications.EVENING_ID,
@@ -65,7 +70,8 @@ class EveningService : Service() {
                     while (true) {
                         val s = app.settings.current()
                         val now = System.currentTimeMillis()
-                        val bedtime = app.sleep.at(app.sleep.eveningNight(now), s.bedtimeMin)
+                        val night = app.sleep.eveningNight(now)
+                        val bedtime = app.sleep.at(night, s.bedtimeFor(night))
                         if (now >= bedtime) break
                         runCatching {
                             app.sleep.refresh()
@@ -131,7 +137,7 @@ object EveningScheduler {
         val today = app.sleep.today()
         val next =
             listOf(today, today + 1)
-                .map { app.sleep.at(it, s.eveningStartMin) }
+                .map { app.sleep.at(it, s.eveningStartFor(it)) }
                 .first { it > now + 60_000L }
         val request =
             OneTimeWorkRequestBuilder<EveningStartWorker>()

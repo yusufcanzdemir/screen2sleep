@@ -108,7 +108,8 @@ class LivePredictor(
         val q25 = base + (r.q25Min * 60_000).toLong()
         val q50 = base + (r.medianMin * 60_000).toLong()
         val q75 = base + (r.q75Min * 60_000).toLong()
-        val bedtime = sleep.at(sleep.eveningNight(nowMs), s.bedtimeMin)
+        val tonight = sleep.eveningNight(nowMs)
+        val bedtime = sleep.at(tonight, s.bedtimeFor(tonight))
         val slope = sleep.personalSlope(s).second
         val cost =
             sleep.modelB.sleepCost(
@@ -150,7 +151,7 @@ class LivePredictor(
             NudgePolicy.decide(
                 NudgeContext(
                     nowMs = nowMs,
-                    eveningStartMs = sleep.at(night, s.eveningStartMin),
+                    eveningStartMs = sleep.at(night, s.eveningStartFor(night)),
                     bedtimeMs = p.bedtimeMs,
                     sessionStartMs = p.sessionStartMs,
                     endQ25Ms = p.endQ25Ms,

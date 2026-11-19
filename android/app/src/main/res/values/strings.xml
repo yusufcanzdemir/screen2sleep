@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Screen2Sleep</string>
+    <string name="widget_description">Yunus: son 7 gecede yatış saatine ne kadar sadık kaldığın</string>
 
     <!-- Usage access (wording to be checked by Bensu with the consent texts) -->
     <string name="usage_access_title">Usage access is needed</string>

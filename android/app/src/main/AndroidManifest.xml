@@ -83,6 +83,19 @@
         <receiver
             android:name=".live.NudgeActionReceiver"
             android:exported="false" />
+
+        <!-- Launcher widget "Yunus". -->
+        <receiver
+            android:name=".widget.YunusWidget"
+            android:exported="false"
+            android:label="Yunus">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/yunus_widget_info" />
+        </receiver>
     </application>
 
 </manifest>

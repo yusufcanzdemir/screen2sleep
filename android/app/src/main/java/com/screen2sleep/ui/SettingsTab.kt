@@ -65,15 +65,13 @@ fun SettingsTab(
 
     LargeTitlePage("Ayarlar") {
         SectionHeader("Uyku planı")
+        PlanSection(settings) { changed -> update { changed } }
+
+        SectionHeader("Akşam modu")
         Group {
-            Rows(
-                { TimeRow("Yatış saati", settings.bedtimeMin, { m -> update { it.copy(bedtimeMin = normalizeBedtime(m)) } }, icon = Icons.MoonFilled) },
-                { TimeRow("Kalkış saati", settings.wakeMin, { m -> update { it.copy(wakeMin = ((m % 1440) + 1440) % 1440) } }, icon = Icons.Clock, iconTint = Color(0xFFFF9F0A)) },
-                { ToggleRow("Hafta içi sabit kalkış", settings.fixedWeekdayWake, { on -> update { it.copy(fixedWeekdayWake = on) } }) },
-                { ListRow("Akşam modu", value = "${settings.eveningModeMin} dk önce", chevron = true, onClick = { pickEvening = true }) },
-            )
+            ListRow("Başlangıç", value = "Yatıştan ${settings.eveningModeMin} dk önce", chevron = true, onClick = { pickEvening = true })
         }
-        SectionFooter("Akşam modu ${clock(settings.eveningStartMin)}'te başlar, yatış saatinde biter.")
+        SectionFooter("Yatış saatinde kendiliğinden kapanır.")
 
         SectionHeader("İzinler")
         Group {

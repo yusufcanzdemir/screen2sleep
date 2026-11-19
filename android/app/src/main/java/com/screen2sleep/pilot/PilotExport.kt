@@ -68,6 +68,7 @@ class PilotExport(
                     put("bedtime_min", s.bedtimeMin)
                     put("wake_min", s.wakeMin)
                     put("fixed_weekday_wake", s.fixedWeekdayWake)
+                    put("plan_per_day", s.perDay)
                     put("evening_mode_min", s.eveningModeMin)
                     put("watch_sleep", s.healthConnect)
                 }
@@ -84,13 +85,13 @@ class PilotExport(
                         }
                     }
                 }
-                put("nudges", nudgesJson(nudges, sessions, ::day, s.bedtimeMin))
+                put("nudges", nudgesJson(nudges, sessions, ::day, s::bedtimeFor))
                 putJsonArray("evening_sessions") {
                     for (sess in sessions) {
                         if (sess.durationMin <= 5.0 || live.isIgnored(sess.app)) continue
                         val night = MeasuredSleep.nightOf(sess.startMs, zone)
                         val start = minOfDay(sess.startMs).let { if (it < 12 * 60) it + 1440 else it }
-                        if (start < s.eveningStartMin - 60 || start > s.bedtimeMin + 120) continue
+                        if (start < s.eveningStartFor(night) - 60 || start > s.bedtimeFor(night) + 120) continue
                         val p = live.predictAt(history, sess, 5)
                         addJsonObject {
                             put("day", day(night))
@@ -144,7 +145,7 @@ class PilotExport(
         nudges: List<NudgeLog>,
         sessions: List<AppSession>,
         day: (Long) -> Long,
-        bedtimeMin: Int,
+        bedtimeFor: (Long) -> Int,
     ): JsonArray =
         buildJsonArray {
             nudges.forEach { n ->
@@ -155,7 +156,7 @@ class PilotExport(
                         sessions.any { it.app == n.app && it.startMs > session.endMs && it.startMs - session.endMs <= 10 * 60_000L }
                 addJsonObject {
                     put("day", day(n.night))
-                    put("shown_min_before_bedtime", r1(bedtimeMin - minutesAfterEvening(n.night, n.shownMs)))
+                    put("shown_min_before_bedtime", r1(bedtimeFor(n.night) - minutesAfterEvening(n.night, n.shownMs)))
                     put("category", app.live.category(n.app))
                     put("q25_min", r1(n.q25Min))
                     put("q50_min", r1(n.q50Min))

@@ -131,7 +131,7 @@ private fun Content(s: Stats) {
                     unit = null,
                     caption = "Hatırlatma",
                     modifier = m,
-                    note = if (s.nudgesShown > 0) "${s.nudgesFollowed} kez 10 dk içinde bırakıldı" else null,
+                    note = if (s.nudgesFollowed > 0) "${s.nudgesFollowed} kez 10 dk içinde bırakıldı" else null,
                 )
             },
         ),

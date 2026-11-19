@@ -127,7 +127,7 @@ class SleepRepository(
     ): List<NightUse> {
         val today = today()
         return (today - count until today).mapNotNull { night ->
-            val target = at(night, s.bedtimeMin)
+            val target = at(night, s.bedtimeFor(night))
             val end = maxOf(at(night, NIGHT_END_MIN), target + 60 * 60_000L)
             val windows = usageDao.okWindows(target, end).map { it.start to it.end }
             if (!Nights.covered(windows, target, end)) return@mapNotNull null
@@ -240,8 +240,8 @@ class SleepRepository(
                 .filter { it.timestampMs < morningFrom && it.eventType == UsageEventTypes.ACTIVITY_PAUSED }
                 .maxByOrNull { it.timestampMs }
         val watch = watchNights(s, days = 2).firstOrNull { it.night == night }
-        val wake = watch?.wakeMin ?: firstUse?.let { minutesAfter(night, it.timestampMs) } ?: (s.wakeMin + 1440)
-        val bed = watch?.bedMin ?: lastUse?.let { minutesAfter(night, it.timestampMs) } ?: s.bedtimeMin
+        val wake = watch?.wakeMin ?: firstUse?.let { minutesAfter(night, it.timestampMs) } ?: (s.wakeFor(night) + 1440)
+        val bed = watch?.bedMin ?: lastUse?.let { minutesAfter(night, it.timestampMs) } ?: s.bedtimeFor(night)
         return DiaryDraft(
             night = night,
             inBedMin = existing?.inBedMin ?: bed,
@@ -277,7 +277,7 @@ class SleepRepository(
             val pm = context.packageManager
             pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
         } catch (_: PackageManager.NameNotFoundException) {
-            packageName.substringAfterLast('.').replaceFirstChar { it.uppercase() }
+            KNOWN_LABELS[packageName] ?: packageName.substringAfterLast('.').replaceFirstChar { it.uppercase() }
         }
 
     private fun minutesAfter(
@@ -299,5 +299,21 @@ class SleepRepository(
         const val MORNING_TO_MIN = 36 * 60
         private const val LOOKBACK_MS = 3 * 60 * 60_000L
         private val WEEKEND = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
+
+        /** Names for common apps when the package is not installed (e.g. after a reinstall). */
+        private val KNOWN_LABELS =
+            mapOf(
+                "com.instagram.android" to "Instagram",
+                "com.zhiliaoapp.musically" to "TikTok",
+                "com.ss.android.ugc.trill" to "TikTok",
+                "com.google.android.youtube" to "YouTube",
+                "com.whatsapp" to "WhatsApp",
+                "com.twitter.android" to "X",
+                "com.snapchat.android" to "Snapchat",
+                "com.netflix.mediaclient" to "Netflix",
+                "com.spotify.music" to "Spotify",
+                "com.reddit.frontpage" to "Reddit",
+                "org.telegram.messenger" to "Telegram",
+            )
     }
 }

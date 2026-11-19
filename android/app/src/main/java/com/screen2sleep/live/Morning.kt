@@ -40,7 +40,7 @@ object MorningScheduler {
         val today = app.sleep.today()
         val next =
             listOf(today, today + 1)
-                .map { app.sleep.at(it, s.wakeMin + AFTER_WAKE_MIN) }
+                .map { app.sleep.at(it, s.wakeFor(it - 1) + AFTER_WAKE_MIN) }
                 .first { it > now + 60_000L }
         WorkManager.getInstance(context).enqueueUniqueWork(
             WORK,
@@ -54,5 +54,7 @@ object MorningScheduler {
 object LaunchRequests {
     const val EXTRA_OPEN = "open"
     const val OPEN_DIARY = "diary"
+    const val OPEN_SEA = "sea"
     val openDiary = MutableStateFlow(false)
+    val openSea = MutableStateFlow(false)
 }

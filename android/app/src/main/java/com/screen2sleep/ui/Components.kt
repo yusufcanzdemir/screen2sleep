@@ -289,12 +289,24 @@ fun TimeRow(
     icon: ImageVector? = null,
     iconTint: Color = T.accent,
 ) {
+    ListRow(title, subtitle = subtitle, icon = icon, iconTint = iconTint) { TimePill(title, minutes, onChange) }
+}
+
+/** A tappable "00:30" that opens a clock picker. */
+@Composable
+fun TimePill(
+    title: String,
+    minutes: Int,
+    onChange: (Int) -> Unit,
+) {
     var open by remember { mutableStateOf(false) }
-    ListRow(title, subtitle = subtitle, icon = icon, iconTint = iconTint, onClick = { open = true }) {
-        Box(
-            Modifier.clip(RoundedCornerShape(8.dp)).background(T.fill).padding(horizontal = 12.dp, vertical = 6.dp),
-        ) { Text(clock(minutes), style = MaterialTheme.typography.bodyLarge, color = T.label) }
-    }
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(T.fill)
+            .clickable(onClickLabel = "$title değiştir", role = Role.Button) { open = true }
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+    ) { Text(clock(minutes), style = MaterialTheme.typography.bodyLarge, color = T.label) }
     if (open) {
         ClockDialog(title, minutes, onDismiss = { open = false }) { m ->
             open = false

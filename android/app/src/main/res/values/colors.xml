@@ -2,5 +2,5 @@
 <resources>
     <!-- Average edge colour of the dolphin icon, so the icon art blends into the launcher shape. -->
     <color name="ic_launcher_background">#052E85</color>
-    <color name="window_background">#FAF8F5</color>
+    <color name="window_background">#F2F2F7</color>
 </resources>
