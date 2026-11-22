@@ -111,6 +111,13 @@ class SleepRepository(
         ModelB(ModelBParams.parse(context.assets.open("params/model_b.json").bufferedReader().readText()))
     }
 
+    /** Screen2Sleep itself, the home screen and the system UI: never counted as use and never predicted. */
+    val systemApps: Set<String> by lazy {
+        val home = android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME)
+        setOf(context.packageName, "com.android.systemui") +
+            context.packageManager.queryIntentActivities(home, 0).map { it.activityInfo.packageName }
+    }
+
     suspend fun refresh() {
         if (hasUsageAccess(context)) usageSync.sync()
     }
@@ -150,7 +157,7 @@ class SleepRepository(
                 usageDao
                     .eventsBetween(target - LOOKBACK_MS, end)
                     .mapNotNull { it.toRaw().toAppEvent() }
-            val sessions = SessionBuilder.build(events).filterNot { it.app in s.excludedApps }
+            val sessions = SessionBuilder.build(events).filterNot { it.app in s.excludedApps || it.app in systemApps }
             Nights.usePastBedtime(night, sessions, target, end, zone(), slotMin = SLOT_MIN)
         }
     }

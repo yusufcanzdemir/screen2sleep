@@ -1,7 +1,6 @@
 package com.screen2sleep.live
 
 import android.content.Context
-import android.content.Intent
 import com.screen2sleep.core.modela.FeatureBuilder
 import com.screen2sleep.core.modela.ModelA
 import com.screen2sleep.core.modela.ModelAParams
@@ -102,7 +101,7 @@ class LivePredictor(
         ModelA(ModelAParams.parse(context.assets.open("params/model_a.json").bufferedReader().readText()))
     }
     private val features = FeatureBuilder(ZoneId.systemDefault(), categories::of)
-    private val ignored: Set<String> by lazy { setOf(context.packageName, "com.android.systemui") + launchers() }
+    private val ignored: Set<String> by lazy { sleep.systemApps }
 
     suspend fun load(
         nowMs: Long,
@@ -260,14 +259,6 @@ class LivePredictor(
             Notifications.postNudge(context, id, p, nowMs)
         }
         return decision
-    }
-
-    private fun launchers(): Set<String> {
-        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        return context.packageManager
-            .queryIntentActivities(home, 0)
-            .map { it.activityInfo.packageName }
-            .toSet()
     }
 
     companion object {
