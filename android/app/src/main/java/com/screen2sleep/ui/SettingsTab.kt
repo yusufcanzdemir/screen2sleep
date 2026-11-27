@@ -56,6 +56,7 @@ fun SettingsTab(
     var pickEvening by remember { mutableStateOf(false) }
     var pickRetention by remember { mutableStateOf(false) }
     var pickLanguage by remember { mutableStateOf(false) }
+    var alarmMissing by remember { mutableStateOf(false) }
     val language = remember { AppLanguage.current(context) }
     var importStatus by remember { mutableStateOf<String?>(null) }
     LifecycleResumeEffect(Unit) {
@@ -84,6 +85,23 @@ fun SettingsTab(
     LargeTitlePage(stringResource(R.string.tab_settings)) {
         SectionHeader(stringResource(R.string.plan_header))
         PlanSection(settings) { changed -> update { changed } }
+        VSpace(12.dp)
+        Group {
+            ListRow(
+                stringResource(R.string.alarm_set),
+                subtitle =
+                    if (settings.perDay) {
+                        stringResource(R.string.alarm_set_next, clock(WakeAlarm.nextWake(settings)))
+                    } else {
+                        stringResource(R.string.alarm_set_daily, clock(settings.wakeMin))
+                    },
+                icon = Icons.Clock,
+                iconTint = Color(0xFFFF9F0A),
+                chevron = true,
+                onClick = { if (!WakeAlarm.open(context, settings)) alarmMissing = true },
+            )
+        }
+        if (alarmMissing) SectionFooter(stringResource(R.string.alarm_no_app))
 
         SectionHeader(stringResource(R.string.evening_header))
         Group {

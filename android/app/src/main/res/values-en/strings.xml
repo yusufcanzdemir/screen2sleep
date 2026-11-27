@@ -283,4 +283,9 @@
     <string name="debug_today_sessions">Today\'s sessions (%1$d)</string>
     <string name="session_open">open</string>
     <string name="session_parts">%1$d parts merged</string>
+    <string name="alarm_set">Set the morning alarm</string>
+    <string name="alarm_set_daily">In the clock app, every day at %1$s</string>
+    <string name="alarm_set_next">In the clock app, tomorrow at %1$s</string>
+    <string name="alarm_no_app">No clock app on this phone can set alarms.</string>
+    <string name="alarm_label">Screen2Sleep: wake up</string>
 </resources>

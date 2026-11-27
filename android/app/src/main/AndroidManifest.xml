@@ -12,6 +12,9 @@
     <!-- Evening reminders (Android 13+ asks at runtime; the app works without it). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Hands the planned wake time to the clock app; the person confirms it there. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+
     <!-- Lets the person switch Do Not Disturb with one tap; granted in system settings, never used on its own. -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
@@ -24,6 +27,9 @@
 
     <!-- See launcher apps only, so app names can be shown; no QUERY_ALL_PACKAGES. -->
     <queries>
+        <intent>
+            <action android:name="android.intent.action.SET_ALARM" />
+        </intent>
         <package android:name="com.google.android.apps.healthdata" />
         <intent>
             <action android:name="android.intent.action.MAIN" />

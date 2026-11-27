@@ -286,4 +286,9 @@
     <string name="stats_empty_import">Android son ~10 günün kullanım kaydını zaten tutar. İstersen şimdi okunur; hiçbir şey bu telefondan çıkmaz.</string>
     <string name="pilot_header">Pilot çalışması</string>
     <string name="pilot_footer">Araştırma ekibi için. Ekip istemedikçe kullanman gerekmez; dışa aktarma yalnızca senin seçtiğin yere kaydeder.</string>
+    <string name="alarm_set">Sabah alarmını kur</string>
+    <string name="alarm_set_daily">Saat uygulamasında her gün %1$s</string>
+    <string name="alarm_set_next">Saat uygulamasında yarın sabah %1$s</string>
+    <string name="alarm_no_app">Bu telefonda alarm kurabilen bir saat uygulaması bulunamadı.</string>
+    <string name="alarm_label">Screen2Sleep: kalkış</string>
 </resources>
