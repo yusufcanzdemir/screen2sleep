@@ -270,4 +270,6 @@
     <string name="to_evening">Until evening mode</string>
     <string name="last_night_empty">No data for last night yet. It fills by itself from this evening; the morning diary adds your sleep times.</string>
     <string name="stats_empty_import">Android already keeps the last ~10 days of usage. If you like, they are read now; nothing leaves this phone.</string>
+    <string name="pilot_header">Pilot study</string>
+    <string name="pilot_footer">For the research team. You don\'t need these unless the team asks; export saves only where you choose.</string>
 </resources>

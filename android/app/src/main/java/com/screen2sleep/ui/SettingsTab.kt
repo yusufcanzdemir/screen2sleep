@@ -177,6 +177,7 @@ fun SettingsTab(
                 { HealthConnectRow(settings.healthConnect) },
             )
         }
+        SectionFooter(stringResource(R.string.dnd_access_footer))
 
         SectionHeader(stringResource(R.string.data_header))
         Group {
@@ -207,10 +208,18 @@ fun SettingsTab(
                         onClick = { pickRetention = true },
                     )
                 },
-                { ListRow(stringResource(R.string.export_pilot), icon = Icons.Export, iconTint = Color(0xFF30D158), chevron = true, onClick = onExport) },
+            )
+        }
+
+        // Tools for the pilot study team, kept apart from everyday settings.
+        SectionHeader(stringResource(R.string.pilot_header))
+        Group {
+            Rows(
+                { ListRow(stringResource(R.string.export_pilot), icon = Icons.Export, iconTint = Color(0xFF8E8E93), chevron = true, onClick = onExport) },
                 { ListRow(stringResource(R.string.diagnostics), icon = Icons.Pulse, iconTint = Color(0xFF8E8E93), chevron = true, onClick = onDiagnostics) },
             )
         }
+        SectionFooter(stringResource(R.string.pilot_footer))
 
         VSpace(20.dp)
         Group { ListRow(stringResource(R.string.delete_all), titleColor = T.danger, onClick = { confirmDelete = true }) }
