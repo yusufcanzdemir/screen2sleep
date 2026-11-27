@@ -5,18 +5,22 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.screen2sleep.live.LaunchRequests
 import com.screen2sleep.ui.AppRoot
 import com.screen2sleep.ui.theme.Screen2SleepTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The launch screen stays until the first real screen is composed, so the person never sees a blank one.
+        var ready = false
+        installSplashScreen().setKeepOnScreenCondition { !ready }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         handle(intent)
         setContent {
             Screen2SleepTheme {
-                AppRoot()
+                AppRoot(onReady = { ready = true })
             }
         }
     }

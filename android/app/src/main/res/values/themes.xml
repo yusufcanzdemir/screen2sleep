@@ -5,6 +5,13 @@
         <item name="android:windowBackground">@color/window_background</item>
     </style>
 
+    <!-- Launch screen: the sleep rings on brand blue until the settings have loaded, then the normal theme. -->
+    <style name="Theme.Screen2Sleep.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Screen2Sleep</item>
+    </style>
+
     <style name="WidgetValue">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>

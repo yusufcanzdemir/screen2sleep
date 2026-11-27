@@ -45,12 +45,14 @@ import kotlinx.coroutines.withContext
 
 private enum class Overlay { NONE, DIARY, DIAGNOSTICS, EXPORT, RINGS, APPS }
 
+/** [onReady] runs once the settings are in and the first real screen is composed; the launch screen waits for it. */
 @Composable
-fun AppRoot() {
+fun AppRoot(onReady: () -> Unit = {}) {
     val app = LocalContext.current.applicationContext as Screen2SleepApp
     val settings by app.settings.settings.collectAsState(initial = null)
     Box(Modifier.fillMaxSize().background(T.bg)) {
         val s = settings ?: return@Box
+        LaunchedEffect(Unit) { onReady() }
         if (!s.onboarded) OnboardingFlow() else Main(s)
     }
 }
