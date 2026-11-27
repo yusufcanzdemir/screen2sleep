@@ -53,6 +53,14 @@ data class RingCount(
     val text: String get() = if (known > 0) "$hit/$known" else "—"
 }
 
+/** One night in the ring history: true = the ring's rule held, false = it did not, null = no data. */
+data class NightMark(
+    val night: Long,
+    val screen: Boolean?,
+    val bed: Boolean?,
+    val wake: Boolean?,
+)
+
 /**
  * The three sleep rings, outside in, from evening to morning: put the phone down by the bedtime, went to bed
  * near the target, got up near the planned wake time. The dot in the middle is the sleep itself.
@@ -61,6 +69,8 @@ data class NightRings(
     val screen: RingCount,
     val bed: RingCount,
     val wake: RingCount,
+    /** The same three rules night by night, oldest first, for the ring history. */
+    val marks: List<NightMark> = emptyList(),
 ) {
     companion object {
         /** How far from the plan a bedtime or a wake time may be and still count. */
@@ -78,17 +88,24 @@ data class NightRings(
             bedPlan: (Long) -> Int,
             wakePlan: (Long) -> Int,
         ): NightRings {
-            fun nearPlan(
-                actual: (NightStat) -> Int?,
-                plan: (Long) -> Int,
-            ): RingCount {
-                val known = nights.mapNotNull { n -> actual(n)?.let { it - plan(n.night) } }
-                return RingCount(known.count { abs(it) <= PLAN_TOLERANCE_MIN }, known.size)
+            fun near(
+                actual: Int?,
+                plan: Int,
+            ): Boolean? = actual?.let { abs(it - plan) <= PLAN_TOLERANCE_MIN }
+            val marks =
+                nights.map { n ->
+                    NightMark(n.night, n.pastMin?.let { it <= Stats.ON_TIME_MIN }, near(n.bedMin, bedPlan(n.night)), near(n.wakeMin, wakePlan(n.night)))
+                }
+
+            fun count(pick: (NightMark) -> Boolean?): RingCount {
+                val known = marks.mapNotNull(pick)
+                return RingCount(known.count { it }, known.size)
             }
             return NightRings(
                 screen = RingCount(onTime, withUse),
-                bed = nearPlan({ it.bedMin }, bedPlan),
-                wake = nearPlan({ it.wakeMin }, wakePlan),
+                bed = count { it.bed },
+                wake = count { it.wake },
+                marks = marks,
             )
         }
     }

@@ -298,4 +298,6 @@
     <string name="sleep_mode">Uyku modu</string>
     <string name="sleep_mode_row">Telefonun uyku modu</string>
     <string name="sleep_mode_sub">Ekranı griye alır, bildirimleri susturur; telefonun ayarlarında</string>
+    <string name="ring_history">Halka geçmişi</string>
+    <string name="ring_history_legend">● tuttu   ○ tutmadı   · veri yok</string>
 </resources>

@@ -54,6 +54,18 @@ class NightRingsTest {
     }
 
     @Test
+    fun marksGiveEachNightItsOwnAnswer() {
+        val nights =
+            listOf(
+                NightStat(1, pastMin = 2.0, asleepMin = null, bedMin = bed + 10, wakeMin = null),
+                NightStat(2, pastMin = 20.0, asleepMin = null, bedMin = bed + 60, wakeMin = wake),
+                NightStat(3, pastMin = null, asleepMin = null, bedMin = null, wakeMin = null),
+            )
+        val m = rings(nights).marks
+        assertEquals(listOf(NightMark(1, true, true, null), NightMark(2, false, false, true), NightMark(3, null, null, null)), m)
+    }
+
+    @Test
     fun eachNightIsComparedWithItsOwnPlan() {
         // A by-day plan: night 2 has a later bedtime, so 00:30 is on time there but not on night 1.
         val plan = mapOf(1L to 1410, 2L to 1470)

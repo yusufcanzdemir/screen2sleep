@@ -126,6 +126,10 @@ private fun Content(
     s: Stats,
     accuracy: Accuracy?,
 ) {
+    SectionHeader(stringResource(R.string.ring_history))
+    RingHistory(s.rings.marks)
+    VSpace(8.dp)
+
     // Headline: average minutes past bedtime, and the change against the period before.
     Group {
         Column(Modifier.padding(16.dp)) {

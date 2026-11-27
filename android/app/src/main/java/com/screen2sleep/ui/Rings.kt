@@ -52,6 +52,7 @@ import com.screen2sleep.R
 import com.screen2sleep.Screen2SleepApp
 import com.screen2sleep.core.night.Steadiness
 import com.screen2sleep.settings.UserSettings
+import com.screen2sleep.sleep.NightMark
 import com.screen2sleep.sleep.RingCount
 import com.screen2sleep.sleep.Stats
 import kotlinx.coroutines.Dispatchers
@@ -217,6 +218,51 @@ fun RingsCard(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * The rings night by night on brand blue: one row per ring, one dot per night (oldest left). A filled dot is a
+ * night the ring's rule held, a hollow one a night it did not, a faint speck a night without data.
+ */
+@Composable
+fun RingHistory(marks: List<NightMark>) {
+    if (marks.isEmpty()) return
+    val soft = Color.White.copy(alpha = 0.72f)
+    val picks: List<(NightMark) -> Boolean?> = listOf({ it.screen }, { it.bed }, { it.wake })
+    BrandBackground(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))) {
+        Column(Modifier.padding(16.dp)) {
+            for (i in 0 until 3) {
+                if (i > 0) Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(ringNames[i]), style = MaterialTheme.typography.labelMedium, color = soft, modifier = Modifier.width(64.dp))
+                    val color = RingsLook.ringColors[i]
+                    Canvas(Modifier.weight(1f).height(14.dp)) {
+                        val step = size.width / marks.size
+                        val r = minOf(step * 0.34f, 6.dp.toPx())
+                        marks.forEachIndexed { k, m ->
+                            val c = Offset(step * (k + 0.5f), size.height / 2)
+                            when (picks[i](m)) {
+                                true -> drawCircle(color, r, c)
+                                false -> drawCircle(color.copy(alpha = 0.6f), r - 0.75.dp.toPx(), c, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
+                                null -> drawCircle(Color.White.copy(alpha = 0.22f), r * 0.35f, c)
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row {
+                Spacer(Modifier.width(64.dp))
+                val first = java.time.LocalDate.ofEpochDay(marks.first().night)
+                val last = java.time.LocalDate.ofEpochDay(marks.last().night)
+                val f = java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale.getDefault())
+                Text(first.format(f), style = MaterialTheme.typography.labelSmall, color = soft, modifier = Modifier.weight(1f))
+                Text(last.format(f), style = MaterialTheme.typography.labelSmall, color = soft)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.ring_history_legend), style = MaterialTheme.typography.labelSmall, color = soft)
         }
     }
 }
