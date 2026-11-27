@@ -298,4 +298,10 @@
     <string name="ring_history">Ring history</string>
     <string name="ring_history_legend">● held   ○ missed   · no data</string>
     <string name="widget_small_description">Just the rings: screen, bedtime, wake-up</string>
+    <string name="mydata">Download my data</string>
+    <string name="mydata_sub">Everything kept on this phone, as readable files (.zip)</string>
+    <string name="mydata_saving">Preparing…</string>
+    <string name="mydata_saved">Saved</string>
+    <string name="mydata_failed">Could not save, try again</string>
+    <string name="mydata_readme">Your Screen2Sleep data (last %1$d days)\n\nOnly you downloaded these files; none of them was sent anywhere.\n\nnights.csv: each night\'s phone use past bedtime (min), target bedtime, bedtime and wake time, sleep length and the three rings (held, missed, empty = no data).\ndiary.csv: your morning diary entries.\nreminders.csv: evening reminders, the prediction and your answer.\napp_usage_events.csv: app open/close and screen events as Android reports them. Screen content, messages or what you type are never recorded.\n\nTimes belong to the evening\'s date: 01:15 is the morning after that evening.</string>
 </resources>

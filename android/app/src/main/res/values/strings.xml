@@ -301,4 +301,10 @@
     <string name="ring_history">Halka geçmişi</string>
     <string name="ring_history_legend">● tuttu   ○ tutmadı   · veri yok</string>
     <string name="widget_small_description">Yalnızca halkalar: ekran, yatış, uyanış</string>
+    <string name="mydata">Verilerimi indir</string>
+    <string name="mydata_sub">Telefondaki tüm kaydın, okunabilir dosyalar (.zip)</string>
+    <string name="mydata_saving">Hazırlanıyor…</string>
+    <string name="mydata_saved">Kaydedildi</string>
+    <string name="mydata_failed">Kaydedilemedi, tekrar dene</string>
+    <string name="mydata_readme">Screen2Sleep verilerin (son %1$d gün)\n\nBu dosyaları yalnızca sen indirdin; hiçbiri bir yere gönderilmedi.\n\nnights.csv: her gece yatış saatinden sonraki telefon kullanımı (dk), hedef yatış, yatış ve kalkış, uyku süresi ve üç halkanın sonucu (held = tuttu, missed = tutmadı, boş = veri yok).\ndiary.csv: sabah günlüğü kayıtların.\nreminders.csv: akşam hatırlatmaları, tahmin ve verdiğin cevap.\napp_usage_events.csv: Android\'in bildirdiği uygulama açılış/kapanış ve ekran olayları. Ekran içeriği, mesaj ya da yazdıkların hiç kaydedilmez.\n\nSaatler, akşamın tarihine göre yazılır: 01:15, o gecenin ertesi sabahıdır.</string>
 </resources>

@@ -28,6 +28,7 @@ import com.screen2sleep.health.HealthConnectRow
 import com.screen2sleep.live.EveningScheduler
 import com.screen2sleep.live.QuietMode
 import com.screen2sleep.live.SleepModeShortcut
+import com.screen2sleep.pilot.MyDataExport
 import com.screen2sleep.settings.UserSettings
 import com.screen2sleep.ui.theme.T
 import com.screen2sleep.usage.hasUsageAccess
@@ -58,6 +59,24 @@ fun SettingsTab(
     var pickRetention by remember { mutableStateOf(false) }
     var pickLanguage by remember { mutableStateOf(false) }
     var alarmMissing by remember { mutableStateOf(false) }
+    var myDataStatus by remember { mutableStateOf<String?>(null) }
+    val savingMyData = stringResource(R.string.mydata_saving)
+    val savedMyData = stringResource(R.string.mydata_saved)
+    val failedMyData = stringResource(R.string.mydata_failed)
+    val saveMyData =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+            if (uri == null) return@rememberLauncherForActivityResult
+            myDataStatus = savingMyData
+            scope.launch {
+                val ok =
+                    withContext(Dispatchers.IO) {
+                        runCatching {
+                            context.contentResolver.openOutputStream(uri)!!.use { MyDataExport(app).write(it) }
+                        }.isSuccess
+                    }
+                myDataStatus = if (ok) savedMyData else failedMyData
+            }
+        }
     val language = remember { AppLanguage.current(context) }
     var importStatus by remember { mutableStateOf<String?>(null) }
     LifecycleResumeEffect(Unit) {
@@ -227,6 +246,16 @@ fun SettingsTab(
                                 importStatus = imported
                             }
                         },
+                    )
+                },
+                {
+                    ListRow(
+                        stringResource(R.string.mydata),
+                        subtitle = myDataStatus ?: stringResource(R.string.mydata_sub),
+                        icon = Icons.Export,
+                        iconTint = Color(0xFF30D158),
+                        chevron = true,
+                        onClick = { saveMyData.launch("screen2sleep-${java.time.LocalDate.now()}.zip") },
                     )
                 },
                 {
