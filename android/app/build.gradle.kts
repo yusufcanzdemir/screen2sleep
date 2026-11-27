@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -21,6 +23,30 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    // Pilot APKs are signed with the key in android/keystore.properties (kept out of git). Without that file a
+    // release build is left unsigned instead of failing, so anyone can still build it.
+    val keystore = rootProject.file("keystore.properties")
+    val signing =
+        if (keystore.exists()) {
+            val p = Properties().apply { keystore.inputStream().use { load(it) } }
+            signingConfigs.create("release") {
+                storeFile = rootProject.file(p.getProperty("storeFile"))
+                storePassword = p.getProperty("storePassword")
+                keyAlias = p.getProperty("keyAlias")
+                keyPassword = p.getProperty("keyPassword")
+            }
+        } else {
+            null
+        }
+
+    buildTypes {
+        release {
+            // Not shrunk yet: R8 would need its own test pass on a device first.
+            isMinifyEnabled = false
+            signingConfig = signing
+        }
     }
 
     buildFeatures {
