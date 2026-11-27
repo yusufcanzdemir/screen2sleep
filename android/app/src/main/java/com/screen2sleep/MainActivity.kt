@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
     private fun handle(intent: Intent?) {
         when (intent?.getStringExtra(LaunchRequests.EXTRA_OPEN)) {
             LaunchRequests.OPEN_DIARY -> LaunchRequests.openDiary.value = true
-            LaunchRequests.OPEN_SEA -> LaunchRequests.openSea.value = true
+            LaunchRequests.OPEN_RINGS -> LaunchRequests.openRings.value = true
             LaunchRequests.OPEN_STATS -> LaunchRequests.openStats.value = true
         }
     }

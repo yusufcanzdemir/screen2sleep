@@ -54,23 +54,23 @@ class NightsTest {
     }
 
     @Test
-    fun depthNeedsEnoughNights() {
-        assertEquals(SeaDepth.UNKNOWN, Nights.depth(listOf(night(1, 0.0), night(2, 0.0))))
+    fun steadinessNeedsEnoughNights() {
+        assertEquals(Steadiness.UNKNOWN, Nights.steadiness(listOf(night(1, 0.0), night(2, 0.0))))
     }
 
     @Test
-    fun depthFollowsTheMedianNotOneLateNight() {
+    fun steadinessFollowsTheMedianNotOneLateNight() {
         val calm = (1L..6L).map { night(it, 0.0) } + night(7, 120.0)
-        assertEquals(SeaDepth.DEEP, Nights.depth(calm))
-        assertEquals(SeaDepth.MID, Nights.depth((1L..7L).map { night(it, 12.0) }))
-        assertEquals(SeaDepth.SURFACE, Nights.depth((1L..7L).map { night(it, 45.0) }))
+        assertEquals(Steadiness.STEADY, Nights.steadiness(calm))
+        assertEquals(Steadiness.MIXED, Nights.steadiness((1L..7L).map { night(it, 12.0) }))
+        assertEquals(Steadiness.DRIFTING, Nights.steadiness((1L..7L).map { night(it, 45.0) }))
     }
 
     @Test
-    fun depthUsesOnlyTheLatestNights() {
+    fun steadinessUsesOnlyTheLatestNights() {
         val old = (1L..7L).map { night(it, 60.0) }
         val recent = (8L..14L).map { night(it, 0.0) }
-        assertEquals(SeaDepth.DEEP, Nights.depth(old + recent))
+        assertEquals(Steadiness.STEADY, Nights.steadiness(old + recent))
     }
 
     private fun night(

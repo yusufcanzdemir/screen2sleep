@@ -54,9 +54,9 @@ object MorningScheduler {
 object LaunchRequests {
     const val EXTRA_OPEN = "open"
     const val OPEN_DIARY = "diary"
-    const val OPEN_SEA = "sea"
+    const val OPEN_RINGS = "rings"
     const val OPEN_STATS = "stats"
     val openDiary = MutableStateFlow(false)
-    val openSea = MutableStateFlow(false)
+    val openRings = MutableStateFlow(false)
     val openStats = MutableStateFlow(false)
 }

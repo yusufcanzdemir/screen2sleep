@@ -23,7 +23,7 @@ import kotlin.math.round
  * - No name, account, device id or dates: a participant code from the team, day numbers from 0, and
  *   minutes after midnight.
  * - Apps only as their Model A category, never the package name.
- * - Only what the pilot metrics need: nightly use past bedtime, Yunus's nudges and what followed them,
+ * - Only what the pilot metrics need: nightly use past bedtime, the evening nudges and what followed them,
  *   evening sessions with Model A's prediction at 5 min (interval coverage), diaries, watch nights and the
  *   missing-data log. No screen content exists to export.
  */

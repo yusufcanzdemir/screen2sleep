@@ -38,7 +38,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.screen2sleep.R
 import com.screen2sleep.Screen2SleepApp
 import com.screen2sleep.core.modelb.SleepCost
-import com.screen2sleep.core.night.SeaDepth
+import com.screen2sleep.core.night.Steadiness
 import com.screen2sleep.data.NudgeLog
 import com.screen2sleep.live.EveningService
 import com.screen2sleep.live.LivePrediction
@@ -47,7 +47,7 @@ import com.screen2sleep.live.QuietMode
 import com.screen2sleep.settings.UserSettings
 import com.screen2sleep.sleep.Stats
 import com.screen2sleep.ui.theme.T
-import com.screen2sleep.widget.YunusWidget
+import com.screen2sleep.widget.RingsWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -61,7 +61,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 data class HomeData(
-    val depth: SeaDepth,
+    val steadiness: Steadiness,
     val week: Stats,
     val needsDiary: Boolean,
     val live: LivePrediction?,
@@ -95,7 +95,7 @@ fun HomeTab(
     settings: UserSettings,
     onDiary: () -> Unit,
     onStats: () -> Unit,
-    onSea: () -> Unit,
+    onRings: () -> Unit,
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as Screen2SleepApp
@@ -117,13 +117,13 @@ fun HomeTab(
                 val week = app.sleep.stats(settings, 7)
                 val inEvening = now.minutes in start until 29 * 60
                 HomeData(
-                    depth = app.sleep.depth(settings),
+                    steadiness = app.sleep.steadiness(settings),
                     week = week,
                     needsDiary = app.sleep.needsDiary(),
                     live = if (now.minutes in start until bed) runCatching { app.live.current(settings) }.getOrNull() else null,
                     insight = app.sleep.insight(week),
                     unrated = if (inEvening) null else app.database.nudgeDao().latestUnrated(System.currentTimeMillis() - FEEDBACK_WINDOW_MS),
-                ).also { YunusWidget.refresh(context) }
+                ).also { RingsWidget.refresh(context) }
             }
     }
     val date = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()))
@@ -131,7 +131,7 @@ fun HomeTab(
     LargeTitlePage(stringResource(R.string.tab_tonight), eyebrow = date) {
         Hero(bed, start, now.minutes, data?.live, eveningOn)
         VSpace(12.dp)
-        SeaCard(data?.depth ?: SeaDepth.UNKNOWN, data?.week, compact = true, onClick = onSea)
+        RingsCard(data?.steadiness ?: Steadiness.UNKNOWN, data?.week, compact = true, onClick = onRings)
 
         data?.unrated?.let { n ->
             VSpace(12.dp)
@@ -160,7 +160,7 @@ fun HomeTab(
             SectionHeader(stringResource(R.string.insight_header))
             Group {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Mascot(Pose.HAPPY, size = 44.dp)
+                    AppMark(40.dp)
                     Spacer(Modifier.width(12.dp))
                     Text(
                         stringResource(

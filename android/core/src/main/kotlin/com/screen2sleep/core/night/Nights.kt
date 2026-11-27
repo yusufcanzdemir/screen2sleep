@@ -12,15 +12,15 @@ data class NightUse(
     val totalMin: Double get() = minutesPerApp.values.sum()
 }
 
-/** How close the person stayed to their own bedtime lately; drawn as how deep Yunus swims. Not a score. */
-enum class SeaDepth { DEEP, MID, SURFACE, UNKNOWN }
+/** How close the person stayed to their own bedtime lately; drawn as the outer sleep ring. Not a score. */
+enum class Steadiness { STEADY, MIXED, DRIFTING, UNKNOWN }
 
 /** Thresholds are OPEN (pilot): median minutes of app use past the target bedtime over recent nights. */
-data class DepthRules(
+data class SteadinessRules(
     val nights: Int = 7,
     val minNights: Int = 3,
-    val deepMaxMin: Double = 5.0,
-    val midMaxMin: Double = 20.0,
+    val steadyMaxMin: Double = 5.0,
+    val mixedMaxMin: Double = 20.0,
 )
 
 object Nights {
@@ -79,15 +79,15 @@ object Nights {
     }
 
     /**
-     * Depth from the median of the latest nights that have data. Nights without usage data must be left out
+     * Steadiness from the median of the latest nights that have data. Nights without usage data must be left out
      * by the caller, never passed in as zero use. Moves slowly on purpose: one late night does not change it.
      */
-    fun depth(
+    fun steadiness(
         nights: List<NightUse>,
-        rules: DepthRules = DepthRules(),
-    ): SeaDepth {
+        rules: SteadinessRules = SteadinessRules(),
+    ): Steadiness {
         val recent = nights.sortedByDescending { it.night }.take(rules.nights)
-        if (recent.size < rules.minNights) return SeaDepth.UNKNOWN
+        if (recent.size < rules.minNights) return Steadiness.UNKNOWN
         val sorted = recent.map { it.totalMin }.sorted()
         val median =
             if (sorted.size % 2 == 1) {
@@ -96,9 +96,9 @@ object Nights {
                 (sorted[sorted.size / 2 - 1] + sorted[sorted.size / 2]) / 2
             }
         return when {
-            median <= rules.deepMaxMin -> SeaDepth.DEEP
-            median <= rules.midMaxMin -> SeaDepth.MID
-            else -> SeaDepth.SURFACE
+            median <= rules.steadyMaxMin -> Steadiness.STEADY
+            median <= rules.mixedMaxMin -> Steadiness.MIXED
+            else -> Steadiness.DRIFTING
         }
     }
 }

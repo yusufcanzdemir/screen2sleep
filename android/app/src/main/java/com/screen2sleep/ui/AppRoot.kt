@@ -39,11 +39,11 @@ import com.screen2sleep.ui.theme.T
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.remember
 import com.screen2sleep.pilot.DemoData
-import com.screen2sleep.widget.YunusWidget
+import com.screen2sleep.widget.RingsWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private enum class Overlay { NONE, DIARY, DIAGNOSTICS, EXPORT, SEA, APPS }
+private enum class Overlay { NONE, DIARY, DIAGNOSTICS, EXPORT, RINGS, APPS }
 
 @Composable
 fun AppRoot() {
@@ -67,11 +67,11 @@ private fun Main(settings: UserSettings) {
             LaunchRequests.openDiary.value = false
         }
     }
-    val openSea by LaunchRequests.openSea.collectAsState()
-    LaunchedEffect(openSea) {
-        if (openSea) {
-            overlay = Overlay.SEA
-            LaunchRequests.openSea.value = false
+    val openRings by LaunchRequests.openRings.collectAsState()
+    LaunchedEffect(openRings) {
+        if (openRings) {
+            overlay = Overlay.RINGS
+            LaunchRequests.openRings.value = false
         }
     }
     val openStats by LaunchRequests.openStats.collectAsState()
@@ -98,7 +98,7 @@ private fun Main(settings: UserSettings) {
         when (o) {
             Overlay.DIARY -> DiaryScreen(settings, onClose = close)
             Overlay.EXPORT -> PilotExportScreen(onClose = close)
-            Overlay.SEA -> SeaScreen(settings, onClose = close)
+            Overlay.RINGS -> RingsScreen(settings, onClose = close)
             Overlay.APPS -> AppsScreen(settings, onClose = close)
             Overlay.DIAGNOSTICS -> Diagnostics(close)
             Overlay.NONE ->
@@ -106,7 +106,7 @@ private fun Main(settings: UserSettings) {
                     Box(Modifier.weight(1f)) {
                         AnimatedContent(tab, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "tab") { t ->
                             when (t) {
-                                Tab.HOME -> HomeTab(settings, onDiary = { overlay = Overlay.DIARY }, onStats = { tab = Tab.STATS }, onSea = { overlay = Overlay.SEA })
+                                Tab.HOME -> HomeTab(settings, onDiary = { overlay = Overlay.DIARY }, onStats = { tab = Tab.STATS }, onRings = { overlay = Overlay.RINGS })
                                 Tab.STATS -> StatsTab(settings)
                                 Tab.SETTINGS ->
                                     SettingsTab(
@@ -162,7 +162,7 @@ private fun Diagnostics(onClose: () -> Unit) {
                             demoStatus = filling
                             scope.launch {
                                 withContext(Dispatchers.IO) { DemoData.fill(app) }
-                                YunusWidget.refresh(context)
+                                RingsWidget.refresh(context)
                                 demoStatus = ready
                             }
                         })

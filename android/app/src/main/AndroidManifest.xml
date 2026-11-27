@@ -9,7 +9,7 @@
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
 
-    <!-- Yunus's evening messages (Android 13+ asks at runtime; the app works without it). -->
+    <!-- Evening reminders (Android 13+ asks at runtime; the app works without it). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Lets the person switch Do Not Disturb with one tap; granted in system settings, never used on its own. -->
@@ -93,17 +93,17 @@
             android:name=".live.NudgeActionReceiver"
             android:exported="false" />
 
-        <!-- Launcher widget "Yunus". -->
+        <!-- Launcher widget "Sleep rings". -->
         <receiver
-            android:name=".widget.YunusWidget"
+            android:name=".widget.RingsWidget"
             android:exported="false"
-            android:label="Yunus">
+            android:label="@string/widget_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/yunus_widget_info" />
+                android:resource="@xml/rings_widget_info" />
         </receiver>
     </application>
 

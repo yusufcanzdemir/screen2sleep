@@ -49,24 +49,23 @@
     <string name="feedback_sub">%1$s · %2$s</string>
     <string name="feedback_yes">👍 Yes</string>
     <string name="feedback_no">👎 No</string>
-    <string name="sea_deep">Deep and calm</string>
-    <string name="sea_mid">Mid-depth</string>
-    <string name="sea_surface">Near the surface</string>
-    <string name="sea_unknown">Getting to know you</string>
-    <string name="sea_deep_line">You kept to your bedtime on recent nights.</string>
-    <string name="sea_mid_line">Your bedtime slipped now and then lately.</string>
-    <string name="sea_surface_line">Your bedtime slipped often lately.</string>
-    <string name="sea_unknown_line">Finds its depth after a few nights.</string>
-    <string name="sea_open">Open Yunus\'s sea</string>
-    <string name="sea_desc">Yunus\'s sea: %1$s</string>
-    <string name="sea_header">Yunus\'s sea</string>
-    <string name="widget_label">Yunus</string>
+    <string name="rings_steady">On track</string>
+    <string name="rings_mixed">Slipped now and then</string>
+    <string name="rings_drifting">Slipped often</string>
+    <string name="rings_unknown">Getting to know you</string>
+    <string name="rings_steady_line">You kept to your bedtime on recent nights.</string>
+    <string name="rings_mixed_line">Your bedtime slipped now and then lately.</string>
+    <string name="rings_drifting_line">Your bedtime slipped often lately.</string>
+    <string name="rings_unknown_line">Your rings start filling after a few nights.</string>
+    <string name="rings_open">Open sleep rings</string>
+    <string name="rings_desc">Sleep rings: %1$s</string>
+    <string name="rings_header">Sleep rings</string>
+    <string name="widget_label">Sleep rings</string>
     <string name="on_time_lc">on time</string>
     <string name="avg_delay_lc">avg. delay</string>
     <string name="yesterday_lc">last night</string>
     <string name="avg_delay_min">avg. delay, min</string>
     <string name="sleep_loss_min">sleep lost, min</string>
-    <string name="sea_explain">Depth is the middle of the last 7 nights: the less you use the phone past bedtime, the deeper Yunus swims. One late night won\'t bring him up.</string>
     <string name="stats_empty_title">No nights yet</string>
     <string name="stats_empty_body">They will show up here after the first night.</string>
     <string name="avg_delay_long">Average delay</string>
@@ -98,7 +97,7 @@
     <string name="reason_busy_day">you used the phone a lot today</string>
     <string name="reason_weekend">it is the weekend</string>
     <string name="reason_personal">your sessions run longer than average</string>
-    <string name="ch_nudge">Messages from Yunus</string>
+    <string name="ch_nudge">Evening reminders</string>
     <string name="ch_nudge_desc">Before bedtime, at most 2 reminders a night.</string>
     <string name="ch_evening">Evening mode</string>
     <string name="ch_evening_desc">The quiet notification shown while evening mode is on.</string>
@@ -240,7 +239,7 @@
     <string name="diag_demo">Fill with sample data (30 nights)</string>
     <string name="diag_demo_running">Filling…</string>
     <string name="diag_demo_done">Ready. Look at \"Tonight\" and \"Statistics\".</string>
-    <string name="widget_description">Yunus: how well you kept to your bedtime over the last 7 nights</string>
+    <string name="widget_description">How well you kept to your bedtime over the last 7 nights</string>
     <plurals name="days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
@@ -254,4 +253,14 @@
         <item quantity="other">Learned from %d of your nights.</item>
     </plurals>
 
+    <string name="ring_screen">Screen</string>
+    <string name="ring_bed">Bedtime</string>
+    <string name="ring_wake">Wake-up</string>
+    <string name="ring_screen_desc">Nights you used the phone no more than 5 min past bedtime</string>
+    <string name="ring_bed_desc">Nights you went to bed within ±30 min of your target</string>
+    <string name="ring_wake_desc">Mornings you got up within ±30 min of your planned wake time</string>
+    <string name="ring_no_data">No data yet: fills from the morning diary or a watch.</string>
+    <string name="rings_how_title">What do the rings show?</string>
+    <string name="rings_how">Outside in, evening to morning: first you put the phone down, then you go to bed, then you get up. The dot in the middle is the sleep itself. Each ring covers the last 7 nights and fills only from nights with data; a night without data never counts against you.</string>
+    <string name="rings_counts_desc">Screen %1$s, bedtime %2$s, wake-up %3$s</string>
 </resources>

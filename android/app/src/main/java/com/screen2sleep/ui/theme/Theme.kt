@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.sp
 
 /**
  * Grouped-list look in the spirit of iOS Settings/Health: a plain ground, rounded cards, hairline separators,
- * one accent. Night is the main use, so dark is designed first; light follows the system setting.
+ * one Samsung-blue accent. Night is the main use, so dark is designed first; light follows the system setting.
  */
 @Immutable
 data class Tokens(
@@ -47,9 +47,9 @@ val DarkTokens =
         label = Color(0xFFFFFFFF),
         secondary = Color(0x99EBEBF5),
         tertiary = Color(0x4DEBEBF5),
-        accent = Color(0xFF7D8CFF),
+        accent = Color(0xFF6E97FF),
         onAccent = Color(0xFF000000),
-        warm = Color(0xFFB4A5FF),
+        warm = Color(0xFFA9C2FF),
         good = Color(0xFF63E6BE),
         danger = Color(0xFFFF6961),
         fill = Color(0x3D787880),
@@ -65,9 +65,9 @@ val LightTokens =
         label = Color(0xFF000000),
         secondary = Color(0x993C3C43),
         tertiary = Color(0x4D3C3C43),
-        accent = Color(0xFF4A57E0),
+        accent = Color(0xFF1428A0),
         onAccent = Color(0xFFFFFFFF),
-        warm = Color(0xFF7457E0),
+        warm = Color(0xFF2453D6),
         good = Color(0xFF1E8E6A),
         danger = Color(0xFFD7372E),
         fill = Color(0x1F787880),

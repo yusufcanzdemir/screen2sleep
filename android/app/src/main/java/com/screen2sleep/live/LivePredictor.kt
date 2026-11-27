@@ -87,7 +87,7 @@ enum class Reason {
 
 /**
  * Runs the two models on the phone: predicts the running session at its latest landmark, updates Model A's
- * personal offset from sessions that are over, and decides whether Yunus speaks. Nothing leaves the phone.
+ * personal offset from sessions that are over, and decides whether a reminder goes out. Nothing leaves the phone.
  */
 class LivePredictor(
     private val context: Context,

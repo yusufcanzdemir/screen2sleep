@@ -22,7 +22,7 @@ class UsageSyncWorker(
         val app = applicationContext as Screen2SleepApp
         app.usageSync.sync()
         runCatching { app.sleep.purgeOld(app.settings.current()) }
-        com.screen2sleep.widget.YunusWidget.refresh(applicationContext)
+        com.screen2sleep.widget.RingsWidget.refresh(applicationContext)
         return Result.success()
     }
 

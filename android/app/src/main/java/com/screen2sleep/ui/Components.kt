@@ -4,10 +4,8 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -55,7 +53,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -71,33 +68,19 @@ import kotlin.math.roundToInt
 
 // ---------------------------------------------------------------- brand
 
-enum class Pose(
-    @DrawableRes val res: Int,
-    val description: String,
-) {
-    WAVE(R.drawable.yunus_wave, "Yunus"),
-    THINKING(R.drawable.yunus_thinking, "Yunus"),
-    CLOCK(R.drawable.yunus_clock, "Yunus"),
-    SLEEPY(R.drawable.yunus_sleepy, "Yunus"),
-    FLOAT(R.drawable.yunus_float, "Yunus"),
-    HAPPY(R.drawable.yunus_happy, "Yunus"),
-}
-
-/** Yunus appears only as a brand mark: welcome, empty states, the rationale screen. */
-@Composable
-fun Mascot(
-    pose: Pose,
-    size: Dp,
-    modifier: Modifier = Modifier,
-) = Image(painterResource(pose.res), contentDescription = pose.description, modifier = modifier.size(size))
-
+/** The app mark: the icon's sleep rings on the brand-blue tile, drawn in code so it stays sharp at any size. */
 @Composable
 fun AppMark(size: Dp) =
-    Image(
-        painterResource(R.mipmap.ic_launcher_foreground),
-        contentDescription = "Screen2Sleep",
-        modifier = Modifier.size(size).clip(RoundedCornerShape(size * 0.23f)),
-    )
+    Box(
+        Modifier
+            .size(size)
+            .clip(RoundedCornerShape(size * 0.23f))
+            .background(RingsLook.brand)
+            .semantics { contentDescription = "Screen2Sleep" },
+        contentAlignment = Alignment.Center,
+    ) {
+        SleepRings(null, size * 0.55f)
+    }
 
 // ---------------------------------------------------------------- page structure
 

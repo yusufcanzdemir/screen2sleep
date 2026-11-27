@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 
 /**
- * Evening mode: from (bedtime - evening window) until the bedtime, read usage every minute and let Yunus
+ * Evening mode: from (bedtime - evening window) until the bedtime, read usage every minute and let the app
  * decide whether to speak. Stops itself at the bedtime; nothing is sent after it. The polling interval is
  * OPEN (pilot); one minute keeps the landmark predictions on time without a noticeable battery cost.
  */
@@ -152,7 +152,7 @@ object EveningScheduler {
     fun cancel(context: Context) = WorkManager.getInstance(context).cancelUniqueWork(WORK)
 }
 
-/** "Tamam", "Bu önemli", "Bu gece sus": saved for the pilot metrics, and the last two quiet Yunus. */
+/** "Tamam", "Bu önemli", "Bu gece sus": saved for the pilot metrics, and the last two also quiet the reminders for the night. */
 class NudgeActionReceiver : BroadcastReceiver() {
     override fun onReceive(
         context: Context,

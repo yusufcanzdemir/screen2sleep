@@ -6,7 +6,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.graphics.BitmapFactory
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.screen2sleep.MainActivity
@@ -19,9 +18,12 @@ import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.roundToInt
 
-/** Yunus's messages. Wording follows the project rules: ranges, hedged, the person decides. */
+/** The app's reminders. Wording follows the project rules: ranges, hedged, the person decides. */
 object Notifications {
-    private const val CHANNEL_NUDGE = "yunus_nudges"
+    private const val CHANNEL_NUDGE = "evening_nudges"
+
+    /** Channel id used by earlier builds; removed so the old name does not linger in system settings. */
+    private const val OLD_CHANNEL_NUDGE = "yunus_nudges"
     private const val CHANNEL_EVENING = "evening_mode"
     private const val CHANNEL_MORNING = "morning_diary"
     private const val CHANNEL_WEEKLY = "weekly_summary"
@@ -42,6 +44,7 @@ object Notifications {
         ) = nm.createNotificationChannel(
             NotificationChannel(id, context.getString(name), importance).apply { description = context.getString(desc) },
         )
+        nm.deleteNotificationChannel(OLD_CHANNEL_NUDGE)
         channel(CHANNEL_NUDGE, R.string.ch_nudge, R.string.ch_nudge_desc, NotificationManager.IMPORTANCE_DEFAULT)
         channel(CHANNEL_EVENING, R.string.ch_evening, R.string.ch_evening_desc, NotificationManager.IMPORTANCE_LOW)
         channel(CHANNEL_MORNING, R.string.ch_morning, R.string.ch_morning_desc, NotificationManager.IMPORTANCE_DEFAULT)
@@ -163,8 +166,8 @@ object Notifications {
         val n =
             NotificationCompat
                 .Builder(context, CHANNEL_NUDGE)
-                .setSmallIcon(R.drawable.ic_stat_yunus)
-                .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.yunus_clock))
+                .setSmallIcon(R.drawable.ic_stat_rings)
+                .setColor(context.getColor(R.color.brand))
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -193,7 +196,8 @@ object Notifications {
             )
         return NotificationCompat
             .Builder(context, CHANNEL_EVENING)
-            .setSmallIcon(R.drawable.ic_stat_yunus)
+            .setSmallIcon(R.drawable.ic_stat_rings)
+            .setColor(context.getColor(R.color.brand))
             .setContentTitle(context.getString(R.string.evening_on))
             .setContentText(context.getString(R.string.evening_bedtime, clock(bedtimeMin)))
             .setOngoing(true)
@@ -207,8 +211,8 @@ object Notifications {
         val n =
             NotificationCompat
                 .Builder(context, CHANNEL_MORNING)
-                .setSmallIcon(R.drawable.ic_stat_yunus)
-                .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.yunus_sleepy))
+                .setSmallIcon(R.drawable.ic_stat_rings)
+                .setColor(context.getColor(R.color.brand))
                 .setContentTitle(context.getString(R.string.morning_title))
                 .setContentText(context.getString(R.string.morning_body))
                 .setContentIntent(openApp(context, LaunchRequests.OPEN_DIARY, 3))
@@ -229,8 +233,8 @@ object Notifications {
         val n =
             NotificationCompat
                 .Builder(context, CHANNEL_WEEKLY)
-                .setSmallIcon(R.drawable.ic_stat_yunus)
-                .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.yunus_happy))
+                .setSmallIcon(R.drawable.ic_stat_rings)
+                .setColor(context.getColor(R.color.brand))
                 .setContentTitle(context.getString(R.string.weekly_title))
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -253,7 +257,8 @@ object Notifications {
         val n =
             NotificationCompat
                 .Builder(context, CHANNEL_EVENING)
-                .setSmallIcon(R.drawable.ic_stat_yunus)
+                .setSmallIcon(R.drawable.ic_stat_rings)
+                .setColor(context.getColor(R.color.brand))
                 .setContentTitle(context.getString(R.string.evening_prompt_title))
                 .setContentText(context.getString(R.string.evening_prompt_body))
                 .setContentIntent(start)

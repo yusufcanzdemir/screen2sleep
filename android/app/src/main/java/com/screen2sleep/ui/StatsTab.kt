@@ -70,7 +70,7 @@ fun StatsTab(settings: UserSettings) {
 @Composable
 private fun Empty() {
     Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Mascot(Pose.FLOAT, 120.dp)
+        AppMark(88.dp)
         VSpace(12.dp)
         Text(stringResource(R.string.stats_empty_title), style = MaterialTheme.typography.titleMedium, color = T.label)
         Text(
@@ -227,7 +227,6 @@ private fun Content(
                     note = stringResource(R.string.accuracy_note, accuracy.medianErrorMin.roundToInt()),
                     modifier = Modifier.weight(1f),
                 )
-                Mascot(Pose.THINKING, 56.dp)
             }
         }
     }

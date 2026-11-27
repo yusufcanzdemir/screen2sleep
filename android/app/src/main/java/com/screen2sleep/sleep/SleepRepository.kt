@@ -12,7 +12,7 @@ import com.screen2sleep.core.modelb.Slope
 import com.screen2sleep.core.night.MeasuredNight
 import com.screen2sleep.core.night.NightUse
 import com.screen2sleep.core.night.Nights
-import com.screen2sleep.core.night.SeaDepth
+import com.screen2sleep.core.night.Steadiness
 import com.screen2sleep.core.session.SessionBuilder
 import com.screen2sleep.core.usage.UsageEventTypes
 import com.screen2sleep.core.usage.UsageSync
@@ -31,6 +31,7 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.math.abs
 import kotlin.math.sqrt
 
 /** One evening in the statistics. Null means no data for that night, never zero. */
@@ -39,7 +40,33 @@ data class NightStat(
     val pastMin: Double?,
     val asleepMin: Double?,
     val bedMin: Int?,
+    /** Wake time, minutes after 00:00 of the evening's date (07:00 next morning = 1860); null without a diary or watch. */
+    val wakeMin: Int? = null,
 )
+
+/** One sleep ring: nights that met its rule out of the nights we know. Nights without data are left out, not failed. */
+data class RingCount(
+    val hit: Int,
+    val known: Int,
+) {
+    val share: Float? get() = if (known > 0) hit.toFloat() / known else null
+    val text: String get() = if (known > 0) "$hit/$known" else "—"
+}
+
+/**
+ * The three sleep rings, outside in, from evening to morning: put the phone down by the bedtime, went to bed
+ * near the target, got up near the planned wake time. The dot in the middle is the sleep itself.
+ */
+data class NightRings(
+    val screen: RingCount,
+    val bed: RingCount,
+    val wake: RingCount,
+) {
+    companion object {
+        /** How far from the plan a bedtime or a wake time may be and still count. */
+        const val PLAN_TOLERANCE_MIN = 30
+    }
+}
 
 /** The person's Model B slope, the regularity group it started from, and the weekday wake spread behind it. */
 data class PersonalSlope(
@@ -73,6 +100,7 @@ data class Stats(
     /** Minutes past bedtime by Model A app category, largest first; empty unless asked for. */
     val perCategory: List<Pair<String, Double>> = emptyList(),
     val personal: PersonalSlope? = null,
+    val rings: NightRings = NightRings(RingCount(0, 0), RingCount(0, 0), RingCount(0, 0)),
 ) {
     companion object {
         /** A night counts as on time when no more than this was used past the bedtime. */
@@ -162,7 +190,7 @@ class SleepRepository(
         }
     }
 
-    suspend fun depth(s: UserSettings): SeaDepth = Nights.depth(recentNights(s))
+    suspend fun steadiness(s: UserSettings): Steadiness = Nights.steadiness(recentNights(s))
 
     suspend fun lastNight(s: UserSettings): NightUse? = recentNights(s, count = 1).firstOrNull()
 
@@ -207,14 +235,29 @@ class SleepRepository(
         val cur = all.filter { it.night >= from }
         val prev = all.filter { it.night < from }
         val use = cur.associateBy { it.night }
-        val slept = HashMap<Long, Pair<Double, Int>>() // asleep, bed
-        diaryDao.all().forEach { slept[it.night] = it.asleepMin.toDouble() to it.inBedMin }
-        watchNights(s, days + 1).forEach { slept[it.night] = it.asleepMin to it.bedMin }
+        val slept = HashMap<Long, Triple<Double, Int, Int>>() // asleep, bed, wake
+        diaryDao.all().forEach { slept[it.night] = Triple(it.asleepMin.toDouble(), it.inBedMin, it.wakeMin) }
+        watchNights(s, days + 1).forEach { slept[it.night] = Triple(it.asleepMin, it.bedMin, it.wakeMin) }
         val nights =
             (from until today()).map { n ->
                 val sl = slept[n]?.takeIf { modelB.isValidNight(it.first) }
-                NightStat(n, use[n]?.totalMin, sl?.first, sl?.second)
+                NightStat(n, use[n]?.totalMin, sl?.first, sl?.second, sl?.third)
             }
+        val onTime = cur.count { it.totalMin <= Stats.ON_TIME_MIN }
+
+        fun nearPlan(
+            actual: (NightStat) -> Int?,
+            plan: (Long) -> Int,
+        ): RingCount {
+            val known = nights.mapNotNull { n -> actual(n)?.let { it - plan(n.night) } }
+            return RingCount(known.count { abs(it) <= NightRings.PLAN_TOLERANCE_MIN }, known.size)
+        }
+        val rings =
+            NightRings(
+                screen = RingCount(onTime, cur.size),
+                bed = nearPlan({ it.bedMin }, { s.bedtimeFor(it) }),
+                wake = nearPlan({ it.wakeMin }, { s.wakeFor(it) + 1440 }),
+            )
         val perApp = HashMap<String, Double>()
         cur.forEach { n -> n.minutesPerApp.forEach { (app, m) -> perApp.merge(app, m, Double::plus) } }
         val total = perApp.values.sum()
@@ -241,7 +284,7 @@ class SleepRepository(
         return Stats(
             days = days,
             nights = nights,
-            onTimeNights = cur.count { it.totalMin <= Stats.ON_TIME_MIN },
+            onTimeNights = onTime,
             nightsWithData = cur.size,
             avgPastMin = cur.map { it.totalMin }.takeIf { it.isNotEmpty() }?.average(),
             prevAvgPastMin = prev.map { it.totalMin }.takeIf { it.size >= 3 }?.average(),
@@ -257,6 +300,7 @@ class SleepRepository(
             perSlot = slotsInOrder(perSlot),
             perCategory = perCategory.entries.sortedByDescending { it.value }.filter { it.value >= 1.0 }.map { it.key to it.value },
             personal = personal,
+            rings = rings,
         )
     }
 
