@@ -272,4 +272,15 @@
     <string name="stats_empty_import">Android already keeps the last ~10 days of usage. If you like, they are read now; nothing leaves this phone.</string>
     <string name="pilot_header">Pilot study</string>
     <string name="pilot_footer">For the research team. You don\'t need these unless the team asks; export saves only where you choose.</string>
+    <string name="usage_access_title">Usage access is needed</string>
+    <string name="usage_access_body">Screen2Sleep reads only which app is in the foreground, when, and for how long. It never reads screen content, messages or what you type, and nothing leaves this phone.</string>
+    <string name="usage_access_open_settings">Open usage access settings</string>
+    <string name="last_read">Last read %1$s: %2$s, %3$d events</string>
+    <string name="no_read_yet">No read yet</string>
+    <string name="stored_events">Stored events: %1$d</string>
+    <string name="read_now">Read now</string>
+    <string name="reading">Reading…</string>
+    <string name="debug_today_sessions">Today\'s sessions (%1$d)</string>
+    <string name="session_open">open</string>
+    <string name="session_parts">%1$d parts merged</string>
 </resources>

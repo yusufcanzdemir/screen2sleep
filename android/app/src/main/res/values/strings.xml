@@ -255,17 +255,17 @@
     </plurals>
 
     <!-- Usage access and debug views for the pilot build (diagnostics only) -->
-    <string name="usage_access_title">Usage access is needed</string>
-    <string name="usage_access_body">Screen2Sleep reads only which app is in the foreground, when, and for how long. It never reads screen content, messages or what you type, and nothing leaves this phone.</string>
-    <string name="usage_access_open_settings">Open usage access settings</string>
-    <string name="last_read">Last read %1$s: %2$s, %3$d events</string>
-    <string name="no_read_yet">No read yet</string>
-    <string name="stored_events">Stored events: %1$d</string>
-    <string name="read_now">Read now</string>
-    <string name="reading">Reading…</string>
-    <string name="debug_today_sessions">Today\'s sessions (%1$d)</string>
-    <string name="session_open">open</string>
-    <string name="session_parts">%1$d parts merged</string>
+    <string name="usage_access_title">Kullanım erişimi gerekli</string>
+    <string name="usage_access_body">Screen2Sleep yalnızca hangi uygulamanın ne zaman ve ne kadar önde açık olduğunu okur. Ekran içeriğini, mesajları ya da yazdıklarını asla okumaz; hiçbir şey bu telefondan çıkmaz.</string>
+    <string name="usage_access_open_settings">Kullanım erişimi ayarlarını aç</string>
+    <string name="last_read">Son okuma %1$s: %2$s, %3$d olay</string>
+    <string name="no_read_yet">Henüz okunmadı</string>
+    <string name="stored_events">Kayıtlı olaylar: %1$d</string>
+    <string name="read_now">Şimdi oku</string>
+    <string name="reading">Okunuyor…</string>
+    <string name="debug_today_sessions">Bugünün oturumları (%1$d)</string>
+    <string name="session_open">açık</string>
+    <string name="session_parts">%1$d parça birleşti</string>
     <string name="ring_screen">Ekran</string>
     <string name="ring_bed">Yatış</string>
     <string name="ring_wake">Uyanış</string>
