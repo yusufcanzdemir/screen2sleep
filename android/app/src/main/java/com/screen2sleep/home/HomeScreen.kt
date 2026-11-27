@@ -124,7 +124,7 @@ private fun SessionRow(session: AppSession) {
     Column {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(session.app, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            Text("%.1f min".format(session.durationMin), style = MaterialTheme.typography.bodyMedium)
+            Text("%.1f %s".format(session.durationMin, stringResource(R.string.unit_min)), style = MaterialTheme.typography.bodyMedium)
         }
         val start = timeFormat.format(Instant.ofEpochMilli(session.startMs))
         val flags =

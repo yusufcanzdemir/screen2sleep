@@ -43,9 +43,18 @@ android {
 
     buildTypes {
         release {
-            // Not shrunk yet: R8 would need its own test pass on a device first.
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signing
+        }
+        debug {
+            // `./gradlew :app:installDebug -Pr8check` shrinks the debug build the same way, so R8 can be tried on a
+            // device over the existing install (same signing key, data kept).
+            if (project.hasProperty("r8check")) {
+                isMinifyEnabled = true
+                proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            }
         }
     }
 
