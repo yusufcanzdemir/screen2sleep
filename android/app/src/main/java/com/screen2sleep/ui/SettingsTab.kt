@@ -55,6 +55,8 @@ fun SettingsTab(
     var confirmDelete by remember { mutableStateOf(false) }
     var pickEvening by remember { mutableStateOf(false) }
     var pickRetention by remember { mutableStateOf(false) }
+    var pickLanguage by remember { mutableStateOf(false) }
+    val language = remember { AppLanguage.current(context) }
     var importStatus by remember { mutableStateOf<String?>(null) }
     LifecycleResumeEffect(Unit) {
         usage = hasUsageAccess(context)
@@ -133,6 +135,20 @@ fun SettingsTab(
                     )
                 },
             )
+        }
+
+        if (AppLanguage.supported) {
+            SectionHeader(stringResource(R.string.general_header))
+            Group {
+                ListRow(
+                    stringResource(R.string.language),
+                    value = stringResource(language.label),
+                    icon = Icons.Globe,
+                    iconTint = Color(0xFF0A84FF),
+                    chevron = true,
+                    onClick = { pickLanguage = true },
+                )
+            }
         }
 
         SectionHeader(stringResource(R.string.permissions_header))
@@ -219,6 +235,15 @@ fun SettingsTab(
             footer = stringResource(R.string.retention_footer),
             onDismiss = { pickRetention = false },
         ) { d -> update { it.copy(retentionDays = d) } }
+    }
+    if (pickLanguage) {
+        Picker(
+            title = stringResource(R.string.language),
+            options = AppLanguage.entries.map { it.ordinal },
+            selected = language.ordinal,
+            label = { stringResource(AppLanguage.entries[it].label) },
+            onDismiss = { pickLanguage = false },
+        ) { i -> AppLanguage.set(context, AppLanguage.entries[i]) }
     }
     if (confirmDelete) {
         AlertDialog(

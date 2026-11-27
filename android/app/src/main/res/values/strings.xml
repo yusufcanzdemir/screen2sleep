@@ -277,4 +277,9 @@
     <string name="rings_how_title">Halkalar ne anlatıyor?</string>
     <string name="rings_how">Dıştan içe, akşamdan sabaha: önce ekranı bırakırsın, sonra yatağa geçersin, sabah kalkarsın. Ortadaki nokta uykunun kendisi. Her halka son 7 geceden, verisi olan geceler kadar dolar; verisi olmayan gece eksik sayılmaz.</string>
     <string name="rings_counts_desc">Ekran %1$s, yatış %2$s, uyanış %3$s</string>
+    <string name="general_header">Genel</string>
+    <string name="language">Dil</string>
+    <string name="lang_system">Telefonun dili</string>
+    <string name="lang_tr">Türkçe</string>
+    <string name="lang_en">English</string>
 </resources>

@@ -263,4 +263,9 @@
     <string name="rings_how_title">What do the rings show?</string>
     <string name="rings_how">Outside in, evening to morning: first you put the phone down, then you go to bed, then you get up. The dot in the middle is the sleep itself. Each ring covers the last 7 nights and fills only from nights with data; a night without data never counts against you.</string>
     <string name="rings_counts_desc">Screen %1$s, bedtime %2$s, wake-up %3$s</string>
+    <string name="general_header">General</string>
+    <string name="language">Language</string>
+    <string name="lang_system">Phone language</string>
+    <string name="lang_tr">Türkçe</string>
+    <string name="lang_en">English</string>
 </resources>

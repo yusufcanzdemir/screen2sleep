@@ -49,6 +49,7 @@ object Icons {
     val Trash = line("trash", "M4 7h16", "M9 7V4.5h6V7", "M6.5 7l1 13h9l1-13")
     val Export = line("export", "M12 15V4", "M8 8l4-4 4 4", "M5 13v6h14v-6")
     val Info = line("info", "M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18z", "M12 11v5", "M12 7.5v.5")
+    val Globe = line("globe", "M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18z", "M3 12h18", "M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z")
     val Pulse = line("pulse", "M3 12h4l2-5 4 10 2-5h6")
     val EyeOff =
         line(
