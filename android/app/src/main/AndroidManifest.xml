@@ -98,6 +98,9 @@
         <receiver
             android:name=".live.NudgeActionReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".live.DiaryQuickReceiver"
+            android:exported="false" />
 
         <!-- Launcher widget "Sleep rings". -->
         <receiver

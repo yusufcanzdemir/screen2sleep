@@ -11,6 +11,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.screen2sleep.MainActivity
 import com.screen2sleep.R
 import com.screen2sleep.data.NudgeAction
+import com.screen2sleep.sleep.DiaryDraft
 import com.screen2sleep.sleep.Stats
 import com.screen2sleep.ui.clock
 import com.screen2sleep.ui.notificationsAllowed
@@ -29,7 +30,7 @@ object Notifications {
     private const val CHANNEL_WEEKLY = "weekly_summary"
     const val EVENING_ID = 1
     private const val PROMPT_ID = 2
-    private const val MORNING_ID = 3
+    const val MORNING_ID = 3
     private const val WEEKLY_ID = 4
     private const val NUDGE_BASE_ID = 1000
 
@@ -206,19 +207,43 @@ object Notifications {
             .build()
     }
 
-    fun postMorning(context: Context) {
+    /**
+     * The morning diary prompt. When last night's bedtime and wake time were measured (phone use or a watch,
+     * never the plan), it shows them and offers a one-tap save with a quality; otherwise it only opens the diary.
+     */
+    fun postMorning(
+        context: Context,
+        draft: DiaryDraft? = null,
+    ) {
         if (!notificationsAllowed(context)) return
-        val n =
+        val quick = draft?.takeIf { it.existing == null && (it.fromWatch || (it.bedFromPhone && it.wakeFromPhone)) }
+        val body =
+            quick?.let { context.getString(R.string.morning_quick_body, clock(it.inBedMin), clock(it.wakeMin)) }
+                ?: context.getString(R.string.morning_body)
+        val b =
             NotificationCompat
                 .Builder(context, CHANNEL_MORNING)
                 .setSmallIcon(R.drawable.ic_stat_rings)
                 .setColor(context.getColor(R.color.brand))
                 .setContentTitle(context.getString(R.string.morning_title))
-                .setContentText(context.getString(R.string.morning_body))
+                .setContentText(body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
                 .setContentIntent(openApp(context, LaunchRequests.OPEN_DIARY, 3))
                 .setAutoCancel(true)
-                .build()
-        notify(context, MORNING_ID, n)
+        quick?.let { d ->
+            listOf(4 to R.string.quality_good, 3 to R.string.quality_ok, 2 to R.string.quality_bad).forEach { (q, label) ->
+                val intent =
+                    Intent(context, DiaryQuickReceiver::class.java)
+                        .setAction(DiaryQuickReceiver.ACTION)
+                        .putExtra(DiaryQuickReceiver.EXTRA_NIGHT, d.night)
+                        .putExtra(DiaryQuickReceiver.EXTRA_IN_BED, d.inBedMin)
+                        .putExtra(DiaryQuickReceiver.EXTRA_WAKE, d.wakeMin)
+                        .putExtra(DiaryQuickReceiver.EXTRA_QUALITY, q)
+                val pi = PendingIntent.getBroadcast(context, 300 + q, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                b.addAction(NotificationCompat.Action(0, context.getString(label), pi))
+            }
+        }
+        notify(context, MORNING_ID, b.build())
     }
 
     /** "5/7 gece zamanında · ort. gecikme 12 dk (önceki hafta 20 dk)". Tapping opens the statistics. */

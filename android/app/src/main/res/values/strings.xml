@@ -291,4 +291,8 @@
     <string name="alarm_set_next">Saat uygulamasında yarın sabah %1$s</string>
     <string name="alarm_no_app">Bu telefonda alarm kurabilen bir saat uygulaması bulunamadı.</string>
     <string name="alarm_label">Screen2Sleep: kalkış</string>
+    <string name="morning_quick_body">Telefona göre ~%1$s yattın, ~%2$s kalktın. Uykun nasıldı? Ayrıntı için dokun.</string>
+    <string name="quality_good">İyi</string>
+    <string name="quality_ok">Orta</string>
+    <string name="quality_bad">Kötü</string>
 </resources>

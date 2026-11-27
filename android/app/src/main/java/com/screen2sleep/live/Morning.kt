@@ -20,7 +20,9 @@ class MorningWorker(
         val app = applicationContext as Screen2SleepApp
         val s = app.settings.current()
         if (s.onboarded) {
-            if (s.notifications && app.sleep.needsDiary()) Notifications.postMorning(applicationContext)
+            if (s.notifications && app.sleep.needsDiary()) {
+                Notifications.postMorning(applicationContext, runCatching { app.sleep.diaryDraft(s) }.getOrNull())
+            }
             MorningScheduler.schedule(applicationContext, s)
         }
         return Result.success()

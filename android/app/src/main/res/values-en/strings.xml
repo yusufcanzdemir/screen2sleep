@@ -288,4 +288,8 @@
     <string name="alarm_set_next">In the clock app, tomorrow at %1$s</string>
     <string name="alarm_no_app">No clock app on this phone can set alarms.</string>
     <string name="alarm_label">Screen2Sleep: wake up</string>
+    <string name="morning_quick_body">By the phone you went to bed ~%1$s and got up ~%2$s. How did you sleep? Tap for details.</string>
+    <string name="quality_good">Good</string>
+    <string name="quality_ok">OK</string>
+    <string name="quality_bad">Poor</string>
 </resources>
