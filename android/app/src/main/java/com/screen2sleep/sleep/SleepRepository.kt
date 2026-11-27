@@ -139,10 +139,13 @@ class SleepRepository(
         ModelB(ModelBParams.parse(context.assets.open("params/model_b.json").bufferedReader().readText()))
     }
 
-    /** Screen2Sleep itself, the home screen and the system UI: never counted as use and never predicted. */
+    /**
+     * Screen2Sleep itself, the home screen, the system UI and the permission screens Screen2Sleep opens
+     * (Android's permission dialogs, Health Connect): never counted as use and never predicted.
+     */
     val systemApps: Set<String> by lazy {
         val home = android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME)
-        setOf(context.packageName, "com.android.systemui") +
+        setOf(context.packageName, "com.android.systemui") + PERMISSION_SCREENS +
             context.packageManager.queryIntentActivities(home, 0).map { it.activityInfo.packageName }
     }
 
@@ -416,6 +419,15 @@ class SleepRepository(
         const val NIGHT_END_MIN = 29 * 60
         const val EVENING_FROM_MIN = 18 * 60
         const val WAKE_SEARCH_FROM_MIN = 28 * 60
+
+        private val PERMISSION_SCREENS =
+            setOf(
+                "com.google.android.permissioncontroller",
+                "com.android.permissioncontroller",
+                "com.google.android.healthconnect.controller",
+                "com.android.healthconnect.controller",
+                "com.google.android.apps.healthdata",
+            )
         const val MORNING_TO_MIN = 36 * 60
         private const val LOOKBACK_MS = 3 * 60 * 60_000L
         private const val INSIGHT_MIN_DELAY = 10.0
