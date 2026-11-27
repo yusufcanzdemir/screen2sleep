@@ -108,19 +108,23 @@ fun HomeTab(
             delay(30_000)
         }
     }
-    val bed = settings.bedtimeFor(now.night)
-    val start = settings.eveningStartFor(now.night)
+    // After 05:00 last night is over: the page looks ahead to this evening (its own plan on a by-day plan).
+    val ahead = now.minutes >= 29 * 60
+    val night = if (ahead) now.night + 1 else now.night
+    val nowMin = if (ahead) now.minutes - 1440 else now.minutes
+    val bed = settings.bedtimeFor(night)
+    val start = settings.eveningStartFor(night)
     val data by produceState<HomeData?>(null, settings, eveningOn, now.minutes / 5, rated) {
         value =
             withContext(Dispatchers.IO) {
                 runCatching { app.sleep.refresh() }
                 val week = app.sleep.stats(settings, 7)
-                val inEvening = now.minutes in start until 29 * 60
+                val inEvening = nowMin in start until 29 * 60
                 HomeData(
                     steadiness = app.sleep.steadiness(settings),
                     week = week,
                     needsDiary = app.sleep.needsDiary(),
-                    live = if (now.minutes in start until bed) runCatching { app.live.current(settings) }.getOrNull() else null,
+                    live = if (nowMin in start until bed) runCatching { app.live.current(settings) }.getOrNull() else null,
                     insight = app.sleep.insight(week),
                     unrated = if (inEvening) null else app.database.nudgeDao().latestUnrated(System.currentTimeMillis() - FEEDBACK_WINDOW_MS),
                 ).also { RingsWidget.refresh(context) }
@@ -129,7 +133,7 @@ fun HomeTab(
     val date = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()))
 
     LargeTitlePage(stringResource(R.string.tab_tonight), eyebrow = date) {
-        Hero(bed, start, now.minutes, data?.live, eveningOn)
+        Hero(bed, start, nowMin, data?.live, eveningOn)
         VSpace(12.dp)
         RingsCard(data?.steadiness ?: Steadiness.UNKNOWN, data?.week, compact = true, onClick = onRings)
 
@@ -180,6 +184,15 @@ fun HomeTab(
         val min = stringResource(R.string.unit_min)
         SectionHeader(stringResource(R.string.last_night))
         Group {
+            if (week != null && last?.pastMin == null && last?.asleepMin == null && last?.bedMin == null) {
+                Text(
+                    stringResource(R.string.last_night_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = T.secondary,
+                    modifier = Modifier.padding(16.dp),
+                )
+                return@Group
+            }
             Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Metric(
                     value = last?.pastMin?.roundToInt()?.toString() ?: "—",
@@ -202,7 +215,6 @@ fun HomeTab(
         Group(Modifier.clickable(role = Role.Button, onClick = onStats)) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
-                    Metric(week?.let { "${it.onTimeNights}/${it.nightsWithData}" } ?: "—", null, stringResource(R.string.on_time), Modifier.weight(1f))
                     Metric(week?.avgPastMin?.roundToInt()?.toString() ?: "—", week?.avgPastMin?.let { min }, stringResource(R.string.avg_delay), Modifier.weight(1f))
                     Icon(Icons.Chevron, null, tint = T.tertiary, modifier = Modifier.size(16.dp).padding(top = 2.dp))
                 }
@@ -250,9 +262,9 @@ private fun Hero(
                     val (lo, hi) = live.remainingMin(System.currentTimeMillis())
                     stringResource(R.string.live_remaining, live.label) to heroRange(lo, hi)
                 }
+                now < start -> stringResource(R.string.to_evening) to duration((start - now).toDouble())
                 now < bed -> stringResource(R.string.to_bed) to duration((bed - now).toDouble())
-                now < 29 * 60 -> stringResource(R.string.since_bed) to duration((now - bed).toDouble())
-                else -> stringResource(R.string.tonight_bed) to clock(bed)
+                else -> stringResource(R.string.since_bed) to duration((now - bed).toDouble())
             }
         Text(label.uppercase(Locale.getDefault()), style = MaterialTheme.typography.labelMedium, color = T.secondary)
         VSpace(6.dp)

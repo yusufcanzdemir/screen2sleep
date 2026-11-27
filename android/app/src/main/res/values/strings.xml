@@ -27,7 +27,6 @@
     <string name="live_remaining">%1$s · tahmini kalan</string>
     <string name="to_bed">Yatışa kalan</string>
     <string name="since_bed">Yatış saatinden beri</string>
-    <string name="tonight_bed">Bu akşam yatış</string>
     <string name="less_sleep">≈ %1$s daha az uyku</string>
     <string name="why_line">Neden: %1$s</string>
     <string name="target">Hedef %1$s</string>
@@ -282,4 +281,6 @@
     <string name="lang_system">Telefonun dili</string>
     <string name="lang_tr">Türkçe</string>
     <string name="lang_en">English</string>
+    <string name="to_evening">Akşam moduna kalan</string>
+    <string name="last_night_empty">Dün geceye ait veri yok. Bu akşamdan itibaren kendiliğinden dolar; sabah günlüğü uyku saatlerini ekler.</string>
 </resources>

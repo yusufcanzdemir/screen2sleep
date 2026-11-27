@@ -25,7 +25,6 @@
     <string name="live_remaining">%1$s · likely left</string>
     <string name="to_bed">Until bedtime</string>
     <string name="since_bed">Since bedtime</string>
-    <string name="tonight_bed">Bedtime tonight</string>
     <string name="less_sleep">≈ %1$s less sleep</string>
     <string name="why_line">Why: %1$s</string>
     <string name="target">Target %1$s</string>
@@ -268,4 +267,6 @@
     <string name="lang_system">Phone language</string>
     <string name="lang_tr">Türkçe</string>
     <string name="lang_en">English</string>
+    <string name="to_evening">Until evening mode</string>
+    <string name="last_night_empty">No data for last night yet. It fills by itself from this evening; the morning diary adds your sleep times.</string>
 </resources>
