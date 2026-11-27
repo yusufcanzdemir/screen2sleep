@@ -42,16 +42,54 @@ class RingsWidget : AppWidgetProvider() {
     }
 
     companion object {
-        /** Redraw every placed widget; cheap no-op when there is none. */
+        /** Redraw every placed widget, large and small; cheap no-op when there is none. */
         fun refresh(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(ComponentName(context, RingsWidget::class.java))
-            if (ids.isEmpty()) return
+            val large = manager.getAppWidgetIds(ComponentName(context, RingsWidget::class.java))
+            val small = manager.getAppWidgetIds(ComponentName(context, RingsSmallWidget::class.java))
+            if (large.isEmpty() && small.isEmpty()) return
             val app = context.applicationContext as Screen2SleepApp
-            app.scope.launch(Dispatchers.IO) { runCatching { update(context, manager, ids) } }
+            app.scope.launch(Dispatchers.IO) {
+                if (large.isNotEmpty()) runCatching { update(context, manager, large) }
+                if (small.isNotEmpty()) runCatching { updateSmall(context, manager, small) }
+            }
         }
 
-        private suspend fun update(
+        /** The small (2x2) widget: the rings and one line with the three counts. */
+        internal suspend fun updateSmall(
+            context: Context,
+            manager: AppWidgetManager,
+            ids: IntArray,
+        ) {
+            val app = context.applicationContext as Screen2SleepApp
+            val s = app.settings.current()
+            val week = if (s.onboarded) runCatching { app.sleep.stats(s, 7) }.getOrNull() else null
+            val counts = RingsLook.counts(week)
+            val views =
+                RemoteViews(context.packageName, R.layout.widget_rings_small).apply {
+                    setImageViewBitmap(R.id.art, drawRings(context, RingsLook.shares(week)))
+                    setTextViewText(R.id.counts, counts.joinToString("  ") { it.text })
+                    setContentDescription(
+                        R.id.root,
+                        context.getString(R.string.widget_label) + ". " +
+                            context.getString(R.string.rings_counts_desc, counts[0].text, counts[1].text, counts[2].text),
+                    )
+                    setOnClickPendingIntent(R.id.root, openRings(context))
+                }
+            manager.updateAppWidget(ids, views)
+        }
+
+        private fun openRings(context: Context): PendingIntent =
+            PendingIntent.getActivity(
+                context,
+                10,
+                Intent(context, MainActivity::class.java)
+                    .putExtra(LaunchRequests.EXTRA_OPEN, LaunchRequests.OPEN_RINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+
+        internal suspend fun update(
             context: Context,
             manager: AppWidgetManager,
             ids: IntArray,
@@ -62,15 +100,7 @@ class RingsWidget : AppWidgetProvider() {
             val week = if (s.onboarded) runCatching { app.sleep.stats(s, 7) }.getOrNull() else null
             val art = drawRings(context, RingsLook.shares(week))
             val counts = RingsLook.counts(week)
-            val open =
-                PendingIntent.getActivity(
-                    context,
-                    10,
-                    Intent(context, MainActivity::class.java)
-                        .putExtra(LaunchRequests.EXTRA_OPEN, LaunchRequests.OPEN_RINGS)
-                        .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                )
+            val open = openRings(context)
             val title = context.getString(RingsLook.title(steadiness))
             val views =
                 RemoteViews(context.packageName, R.layout.widget_rings).apply {

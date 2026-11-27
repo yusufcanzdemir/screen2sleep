@@ -32,7 +32,7 @@
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:ellipsize="end"
-                android:text="@string/rings_steady"
+                android:text="@string/rings_unknown"
                 android:textColor="#FFFFFF"
                 android:textSize="17sp"
                 android:textStyle="bold" />
@@ -132,6 +132,7 @@
             android:layout_height="match_parent"
             android:layout_marginStart="8dp"
             android:importantForAccessibility="no"
+            android:src="@drawable/widget_rings_art"
             android:scaleType="fitCenter" />
     </LinearLayout>
 </FrameLayout>

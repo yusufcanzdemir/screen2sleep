@@ -297,4 +297,5 @@
     <string name="sleep_mode_sub">Greys the screen and silences notifications; in the phone\'s settings</string>
     <string name="ring_history">Ring history</string>
     <string name="ring_history_legend">● held   ○ missed   · no data</string>
+    <string name="widget_small_description">Just the rings: screen, bedtime, wake-up</string>
 </resources>
