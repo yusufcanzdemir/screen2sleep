@@ -292,4 +292,7 @@
     <string name="quality_good">Good</string>
     <string name="quality_ok">OK</string>
     <string name="quality_bad">Poor</string>
+    <string name="sleep_mode">Sleep mode</string>
+    <string name="sleep_mode_row">Phone\'s sleep mode</string>
+    <string name="sleep_mode_sub">Greys the screen and silences notifications; in the phone\'s settings</string>
 </resources>

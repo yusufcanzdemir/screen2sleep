@@ -44,6 +44,7 @@ import com.screen2sleep.live.EveningService
 import com.screen2sleep.live.LivePrediction
 import com.screen2sleep.live.Notifications
 import com.screen2sleep.live.QuietMode
+import com.screen2sleep.live.SleepModeShortcut
 import com.screen2sleep.settings.UserSettings
 import com.screen2sleep.sleep.Stats
 import com.screen2sleep.ui.theme.T
@@ -299,9 +300,12 @@ private fun Hero(
         }
         if (now in start until 29 * 60) {
             VSpace(12.dp)
-            Pill(stringResource(if (dnd) R.string.dnd_on else R.string.dnd), filled = false, dot = dnd) {
-                QuietMode.set(context, !dnd)
-                dnd = QuietMode.isOn(context)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Pill(stringResource(if (dnd) R.string.dnd_on else R.string.dnd), filled = false, dot = dnd) {
+                    QuietMode.set(context, !dnd)
+                    dnd = QuietMode.isOn(context)
+                }
+                Pill(stringResource(R.string.sleep_mode), filled = false) { SleepModeShortcut.open(context) }
             }
         }
     }

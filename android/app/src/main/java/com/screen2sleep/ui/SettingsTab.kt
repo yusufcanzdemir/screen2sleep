@@ -27,6 +27,7 @@ import com.screen2sleep.Screen2SleepApp
 import com.screen2sleep.health.HealthConnectRow
 import com.screen2sleep.live.EveningScheduler
 import com.screen2sleep.live.QuietMode
+import com.screen2sleep.live.SleepModeShortcut
 import com.screen2sleep.settings.UserSettings
 import com.screen2sleep.ui.theme.T
 import com.screen2sleep.usage.hasUsageAccess
@@ -155,9 +156,19 @@ fun SettingsTab(
             )
         }
 
-        if (AppLanguage.supported) {
-            SectionHeader(stringResource(R.string.general_header))
-            Group {
+        SectionHeader(stringResource(R.string.general_header))
+        Group {
+            val sleepMode: @Composable () -> Unit = {
+                ListRow(
+                    stringResource(R.string.sleep_mode_row),
+                    subtitle = stringResource(R.string.sleep_mode_sub),
+                    icon = Icons.Moon,
+                    iconTint = Color(0xFF5E5CE6),
+                    chevron = true,
+                    onClick = { SleepModeShortcut.open(context) },
+                )
+            }
+            val languageRow: @Composable () -> Unit = {
                 ListRow(
                     stringResource(R.string.language),
                     value = stringResource(language.label),
@@ -167,6 +178,8 @@ fun SettingsTab(
                     onClick = { pickLanguage = true },
                 )
             }
+            // The language row needs Android 13+; older phones follow the phone's language.
+            if (AppLanguage.supported) Rows(sleepMode, languageRow) else sleepMode()
         }
 
         SectionHeader(stringResource(R.string.permissions_header))

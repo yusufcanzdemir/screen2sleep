@@ -27,6 +27,9 @@
 
     <!-- See launcher apps only, so app names can be shown; no QUERY_ALL_PACKAGES. -->
     <queries>
+        <!-- The phone's own sleep mode, opened from the evening card. -->
+        <package android:name="com.samsung.android.app.routines" />
+        <package android:name="com.google.android.apps.wellbeing" />
         <intent>
             <action android:name="android.intent.action.SET_ALARM" />
         </intent>

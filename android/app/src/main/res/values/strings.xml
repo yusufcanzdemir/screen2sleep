@@ -295,4 +295,7 @@
     <string name="quality_good">İyi</string>
     <string name="quality_ok">Orta</string>
     <string name="quality_bad">Kötü</string>
+    <string name="sleep_mode">Uyku modu</string>
+    <string name="sleep_mode_row">Telefonun uyku modu</string>
+    <string name="sleep_mode_sub">Ekranı griye alır, bildirimleri susturur; telefonun ayarlarında</string>
 </resources>
