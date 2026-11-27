@@ -9,6 +9,7 @@ import com.screen2sleep.live.AppCategories
 import com.screen2sleep.live.EveningScheduler
 import com.screen2sleep.live.LivePredictor
 import com.screen2sleep.live.Notifications
+import com.screen2sleep.pilot.CrashLog
 import com.screen2sleep.settings.SettingsStore
 import com.screen2sleep.sleep.SleepRepository
 import com.screen2sleep.usage.AndroidUsageSource
@@ -35,6 +36,7 @@ class Screen2SleepApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashLog.install(this)
         Notifications.createChannels(this)
         // Background reads start only once the user has granted usage access.
         if (hasUsageAccess(this)) UsageSyncWorker.schedule(this)
