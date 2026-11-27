@@ -20,6 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -28,6 +31,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.screen2sleep.Screen2SleepApp
+import com.screen2sleep.usage.hasUsageAccess
+import kotlinx.coroutines.launch
 import com.screen2sleep.settings.UserSettings
 import com.screen2sleep.sleep.SleepRepository
 import com.screen2sleep.sleep.Stats
@@ -43,8 +48,9 @@ private val PERIODS = listOf(7, 30)
 fun StatsTab(settings: UserSettings) {
     val app = LocalContext.current.applicationContext as Screen2SleepApp
     var period by rememberSaveable { mutableIntStateOf(0) }
+    var reload by remember { mutableIntStateOf(0) }
     val days = PERIODS[period]
-    val loaded by produceState<Pair<Stats, Accuracy?>?>(null, settings, days) {
+    val loaded by produceState<Pair<Stats, Accuracy?>?>(null, settings, days, reload) {
         value = null
         value =
             withContext(Dispatchers.IO) {
@@ -61,14 +67,23 @@ fun StatsTab(settings: UserSettings) {
         val s = stats
         when {
             s == null -> VSpace(240.dp)
-            s.nightsWithData == 0 -> Empty()
+            s.nightsWithData == 0 -> Empty(onImported = { reload++ })
             else -> Content(s, loaded?.second)
         }
     }
 }
 
+/**
+ * No nights yet. With usage access, offers to read the ~10 days Android already keeps; the person decides, as in
+ * onboarding, and nothing leaves the phone.
+ */
 @Composable
-private fun Empty() {
+private fun Empty(onImported: () -> Unit) {
+    val context = LocalContext.current
+    val app = context.applicationContext as Screen2SleepApp
+    val scope = rememberCoroutineScope()
+    var importing by remember { mutableStateOf(false) }
+    var tried by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         AppMark(88.dp)
         VSpace(12.dp)
@@ -79,6 +94,30 @@ private fun Empty() {
             color = T.secondary,
             textAlign = TextAlign.Center,
         )
+        if (!tried && hasUsageAccess(context)) {
+            VSpace(24.dp)
+            Text(
+                stringResource(R.string.stats_empty_import),
+                style = MaterialTheme.typography.bodySmall,
+                color = T.secondary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+            VSpace(12.dp)
+            PrimaryButton(
+                stringResource(if (importing) R.string.import_running else R.string.import_history),
+                {
+                    importing = true
+                    scope.launch {
+                        withContext(Dispatchers.IO) { runCatching { app.sleep.importHistory() } }
+                        importing = false
+                        tried = true
+                        onImported()
+                    }
+                },
+                enabled = !importing,
+            )
+        }
     }
 }
 

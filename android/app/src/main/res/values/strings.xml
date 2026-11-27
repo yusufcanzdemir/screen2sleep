@@ -283,4 +283,5 @@
     <string name="lang_en">English</string>
     <string name="to_evening">Akşam moduna kalan</string>
     <string name="last_night_empty">Dün geceye ait veri yok. Bu akşamdan itibaren kendiliğinden dolar; sabah günlüğü uyku saatlerini ekler.</string>
+    <string name="stats_empty_import">Android son ~10 günün kullanım kaydını zaten tutar. İstersen şimdi okunur; hiçbir şey bu telefondan çıkmaz.</string>
 </resources>
