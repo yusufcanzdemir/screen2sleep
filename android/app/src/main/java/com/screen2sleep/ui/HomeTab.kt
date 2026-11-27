@@ -73,7 +73,13 @@ data class HomeData(
 data class EveningClock(
     val night: Long,
     val minutes: Int,
-)
+) {
+    /**
+     * The evening the page is about: after 05:00 last night is over, so it moves to this evening
+     * (minutes then count from today's 00:00). Before that, the clock is returned as it is.
+     */
+    fun lookingAhead(): EveningClock = if (minutes >= 29 * 60) EveningClock(night + 1, minutes - 1440) else this
+}
 
 fun eveningClock(): EveningClock {
     val n = LocalDateTime.now()
@@ -108,12 +114,11 @@ fun HomeTab(
             delay(30_000)
         }
     }
-    // After 05:00 last night is over: the page looks ahead to this evening (its own plan on a by-day plan).
-    val ahead = now.minutes >= 29 * 60
-    val night = if (ahead) now.night + 1 else now.night
-    val nowMin = if (ahead) now.minutes - 1440 else now.minutes
-    val bed = settings.bedtimeFor(night)
-    val start = settings.eveningStartFor(night)
+    // After 05:00 the page looks ahead to this evening, with this evening's own plan on a by-day plan.
+    val tonight = now.lookingAhead()
+    val nowMin = tonight.minutes
+    val bed = settings.bedtimeFor(tonight.night)
+    val start = settings.eveningStartFor(tonight.night)
     val data by produceState<HomeData?>(null, settings, eveningOn, now.minutes / 5, rated) {
         value =
             withContext(Dispatchers.IO) {

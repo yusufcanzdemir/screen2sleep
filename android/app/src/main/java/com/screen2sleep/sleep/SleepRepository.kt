@@ -65,6 +65,32 @@ data class NightRings(
     companion object {
         /** How far from the plan a bedtime or a wake time may be and still count. */
         const val PLAN_TOLERANCE_MIN = 30
+
+        /**
+         * The rings of [nights]: [onTime] of [withUse] nights with usage data for the screen ring; bedtime and
+         * wake-up compared with the plan for that night. Plans are in the same frame as [NightStat] (minutes
+         * after 00:00 of the evening's date, so a 07:00 wake is 1860). Nights without a time are left out.
+         */
+        fun of(
+            nights: List<NightStat>,
+            onTime: Int,
+            withUse: Int,
+            bedPlan: (Long) -> Int,
+            wakePlan: (Long) -> Int,
+        ): NightRings {
+            fun nearPlan(
+                actual: (NightStat) -> Int?,
+                plan: (Long) -> Int,
+            ): RingCount {
+                val known = nights.mapNotNull { n -> actual(n)?.let { it - plan(n.night) } }
+                return RingCount(known.count { abs(it) <= PLAN_TOLERANCE_MIN }, known.size)
+            }
+            return NightRings(
+                screen = RingCount(onTime, withUse),
+                bed = nearPlan({ it.bedMin }, bedPlan),
+                wake = nearPlan({ it.wakeMin }, wakePlan),
+            )
+        }
     }
 }
 
@@ -247,20 +273,7 @@ class SleepRepository(
                 NightStat(n, use[n]?.totalMin, sl?.first, sl?.second, sl?.third)
             }
         val onTime = cur.count { it.totalMin <= Stats.ON_TIME_MIN }
-
-        fun nearPlan(
-            actual: (NightStat) -> Int?,
-            plan: (Long) -> Int,
-        ): RingCount {
-            val known = nights.mapNotNull { n -> actual(n)?.let { it - plan(n.night) } }
-            return RingCount(known.count { abs(it) <= NightRings.PLAN_TOLERANCE_MIN }, known.size)
-        }
-        val rings =
-            NightRings(
-                screen = RingCount(onTime, cur.size),
-                bed = nearPlan({ it.bedMin }, { s.bedtimeFor(it) }),
-                wake = nearPlan({ it.wakeMin }, { s.wakeFor(it) + 1440 }),
-            )
+        val rings = NightRings.of(nights, onTime, cur.size, bedPlan = { s.bedtimeFor(it) }, wakePlan = { s.wakeFor(it) + 1440 })
         val perApp = HashMap<String, Double>()
         cur.forEach { n -> n.minutesPerApp.forEach { (app, m) -> perApp.merge(app, m, Double::plus) } }
         val total = perApp.values.sum()
