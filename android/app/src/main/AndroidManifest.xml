@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- No INTERNET permission: everything runs on the device (Hard rules). -->
+    <!-- No INTERNET permission: everything runs on the device. -->
 
     <!-- Granted by the user in Settings > Usage access, not by a runtime dialog. -->
     <uses-permission

@@ -4,8 +4,8 @@
 /screen2sleep_modelA_outputs
 /docs
 /team
-# Datasets and pilot exports: never commit (see Hard rules)
-data/
+# Datasets and pilot exports: never commit. Anchored to the repo root so the Kotlin data package is not ignored.
+/data/
 *.tsv.gz
 *.csv
 *.zip

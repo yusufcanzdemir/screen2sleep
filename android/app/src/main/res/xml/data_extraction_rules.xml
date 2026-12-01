@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Usage and sleep data never leave the phone (Hard rules): no cloud backup, no device-to-device transfer. -->
+<!-- Usage and sleep data never leave the phone: no cloud backup, no device-to-device transfer. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" />

@@ -49,7 +49,7 @@ python -m ml.export.model_a        # write params/model_a.json and parity/model_
 
 ## 3. Data
 
-Data files **never** go into the repo. The `data/` folder is git-ignored; keep everything local.
+Data files **never** go into the repo. The `data/` folder at the repo root is git-ignored; keep everything local. (The rule is `/data/`, anchored to the root, so the app's Kotlin `data` package is still tracked.)
 
 - **LSApp (Model A):** download `lsapp.tsv.gz` from [github.com/aliannejadi/LSApp](https://github.com/aliannejadi/LSApp) and put it in `data/lsapp/`.
 - **GLOBEM (Model B):** stays on Person4's computer only. It is never shared with anyone else, uploaded to the cloud or pasted into AI tools. Everyone else works with synthetic data.
@@ -60,8 +60,19 @@ Data files **never** go into the repo. The `data/` folder is git-ignored; keep e
 - Kotlin + Jetpack Compose, minSdk 28
 - A real Android phone for testing (usage access and Health Connect are limited on the emulator)
 
-The project will live in the `android/` folder. In Android Studio, choose **Open** and select that folder.
+The project lives in the `android/` folder. In Android Studio, choose **Open** and select that folder.
 
-## 5. Using an AI assistant
+```bash
+cd android
+./gradlew test                 # :core parity + rule tests, :app unit tests
+./gradlew :app:assembleDebug   # debug APK
+./gradlew :app:assembleRelease # release APK (signed when android/keystore.properties exists)
+```
+
+## 5. Deployment and CI
+
+The app is deployed on the device as a signed APK, published as a GitHub Release. Building, signing, releasing and installing are described in [DEPLOYMENT.md](DEPLOYMENT.md). GitHub Actions ([.github/workflows/android.yml](.github/workflows/android.yml)) runs the Python and Kotlin tests and builds the APK on every push to `main` and every pull request.
+
+## 6. Using an AI assistant
 
 When you start a new chat, paste the whole context document and write your task below it. The end of the document has a starter prompt for each team member. Never paste real GLOBEM rows into any chat.
