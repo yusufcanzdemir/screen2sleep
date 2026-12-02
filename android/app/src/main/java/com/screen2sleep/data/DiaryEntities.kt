@@ -10,7 +10,8 @@ import androidx.room.Query
 
 /**
  * One morning diary (adapted from the Consensus Sleep Diary). [night] is the epoch day of the evening the
- * night started; every time is minutes after 00:00 of that evening (01:00 the next morning = 1500).
+ * night started; [trySleepMin] is
+ * "lights off / tried to sleep". Every time is minutes after 00:00 of that evening (01:00 the next morning = 1500).
  */
 @Entity(tableName = "diary_entries")
 data class DiaryEntry(
@@ -22,6 +23,8 @@ data class DiaryEntry(
     @ColumnInfo(name = "wake_min") val wakeMin: Int,
     val quality: Int,
     @ColumnInfo(name = "saved_at_ms") val savedAtMs: Long,
+    /** "What time had you planned to go to bed?" Null when not asked (the one-tap morning diary). */
+    @ColumnInfo(name = "planned_min") val plannedMin: Int? = null,
 ) {
     /** Minutes asleep as the diary allows: from trying to sleep, minus the time to fall asleep, until waking. */
     val asleepMin: Int get() = wakeMin - trySleepMin - latencyMin

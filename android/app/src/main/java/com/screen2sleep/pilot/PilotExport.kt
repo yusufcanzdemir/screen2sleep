@@ -42,6 +42,7 @@ class PilotExport(
         val nights = sleep.recentNights(s, count = 120)
         val nudges = app.database.nudgeDao().since(0)
         val diary = app.database.diaryDao().all()
+        val arms = app.database.nightArmDao().all()
         val watch = sleep.watchNights(s, days = 120)
         val logs = app.database.usageDao().allLogs()
 
@@ -50,6 +51,7 @@ class PilotExport(
                 sessions.minOfOrNull { MeasuredSleep.nightOf(it.startMs, zone) },
                 diary.minOfOrNull { it.night },
                 nudges.minOfOrNull { it.night },
+                arms.minOfOrNull { it.night },
             ).minOrNull() ?: sleep.today()
         fun day(night: Long) = night - firstNight
         fun minOfDay(ms: Long): Int {
@@ -74,6 +76,19 @@ class PilotExport(
                     put("watch_sleep", s.healthConnect)
                     put("excluded_app_count", s.excludedApps.size)
                     put("retention_days", s.retentionDays)
+                    put("randomized_reminders", s.randomizedReminders)
+                }
+                // Randomized pilot: one row per night evening mode ran while it was on. Outcome per night =
+                // diary lights_off_min (or watch bed_min) minus planned_bed_min, compared within person by arm.
+                putJsonArray("night_arms") {
+                    arms.forEach {
+                        addJsonObject {
+                            put("day", day(it.night))
+                            put("reminders_on", it.remindersOn)
+                            put("planned_bed_min", it.plannedBedMin)
+                            put("drawn_min", minOfDay(it.assignedMs).let { m -> if (m < 12 * 60) m + 1440 else m })
+                        }
+                    }
                 }
                 putJsonArray("nights") {
                     nights.forEach { n ->
@@ -114,6 +129,8 @@ class PilotExport(
                             put("day", day(it.night))
                             put("in_bed_min", it.inBedMin)
                             put("try_sleep_min", it.trySleepMin)
+                            put("lights_off_min", it.trySleepMin)
+                            it.plannedMin?.let { m -> put("planned_min", m) }
                             put("latency_min", it.latencyMin)
                             put("awakenings", it.awakenings)
                             put("wake_min", it.wakeMin)
@@ -168,6 +185,7 @@ class PilotExport(
                     put("q75_min", r1(n.q75Min))
                     put("cost_low_min", r1(n.costLowMin))
                     put("cost_high_min", r1(n.costHighMin))
+                    put("delivered", n.delivered)
                     put("action", n.action ?: "NONE")
                     n.useful?.let { put("useful", it) }
                     n.actionMs?.let { put("action_after_min", r1((it - n.shownMs) / 60_000.0)) }

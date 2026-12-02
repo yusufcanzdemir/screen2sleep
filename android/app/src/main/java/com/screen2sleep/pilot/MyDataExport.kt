@@ -65,9 +65,9 @@ class MyDataExport(
             file(
                 "diary.csv",
                 csv(
-                    listOf("date", "in_bed", "tried_to_sleep", "minutes_to_fall_asleep", "awakenings", "wake", "quality_1_5", "saved_at"),
+                    listOf("date", "planned_bedtime", "in_bed", "lights_off", "minutes_to_fall_asleep", "awakenings", "wake", "quality_1_5", "saved_at"),
                     diary.map { d ->
-                        listOf(date(d.night), clock(d.inBedMin), clock(d.trySleepMin), d.latencyMin.toString(), d.awakenings.toString(), clock(d.wakeMin), d.quality.toString(), time(d.savedAtMs))
+                        listOf(date(d.night), d.plannedMin?.let(::clock), clock(d.inBedMin), clock(d.trySleepMin), d.latencyMin.toString(), d.awakenings.toString(), clock(d.wakeMin), d.quality.toString(), time(d.savedAtMs))
                     },
                 ),
             )
@@ -75,7 +75,7 @@ class MyDataExport(
             file(
                 "reminders.csv",
                 csv(
-                    listOf("shown_at", "app", "predicted_minutes_left_q25", "q50", "q75", "your_answer", "useful"),
+                    listOf("shown_at", "app", "predicted_minutes_left_q25", "q50", "q75", "your_answer", "useful", "shown"),
                     nudges.map { n ->
                         listOf(
                             time(n.shownMs),
@@ -85,6 +85,7 @@ class MyDataExport(
                             n.q75Min.roundToInt().toString(),
                             n.action,
                             n.useful?.toString(),
+                            n.delivered.toString(),
                         )
                     },
                 ),

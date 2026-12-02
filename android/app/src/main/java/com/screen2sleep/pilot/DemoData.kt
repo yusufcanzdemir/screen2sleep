@@ -83,6 +83,7 @@ object DemoData {
                         wakeMin = wake,
                         quality = if (past > 20) rnd.nextInt(2, 4) else rnd.nextInt(3, 6),
                         savedAtMs = morning + 30 * 60_000,
+                        plannedMin = bed,
                     )
             }
             lastNudgeSession?.takeIf { past > 12 }?.let { (pkg, start) ->

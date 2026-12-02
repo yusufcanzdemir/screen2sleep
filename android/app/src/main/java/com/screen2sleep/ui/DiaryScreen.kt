@@ -37,6 +37,7 @@ fun DiaryScreen(
     var night by remember { mutableStateOf<Long?>(null) }
     var inBed by remember { mutableIntStateOf(settings.bedtimeMin) }
     var trySleep by remember { mutableIntStateOf(settings.bedtimeMin) }
+    var planned by remember { mutableIntStateOf(settings.bedtimeMin) }
     var wake by remember { mutableIntStateOf(settings.wakeMin + 1440) }
     var latency by remember { mutableIntStateOf(0) }
     var awakenings by remember { mutableIntStateOf(0) }
@@ -48,6 +49,7 @@ fun DiaryScreen(
         night = d.night
         inBed = d.inBedMin
         trySleep = d.trySleepMin
+        planned = d.plannedMin
         wake = d.wakeMin
         source =
             when {
@@ -75,7 +77,7 @@ fun DiaryScreen(
             scope.launch {
                 withContext(Dispatchers.IO) {
                     app.sleep.saveDiary(
-                        DiaryEntry(n, inBed, trySleep, LATENCY[latency].second, awakenings, wake, quality + 1, System.currentTimeMillis()),
+                        DiaryEntry(n, inBed, trySleep, LATENCY[latency].second, awakenings, wake, quality + 1, System.currentTimeMillis(), planned),
                     )
                 }
                 onClose()
@@ -84,6 +86,7 @@ fun DiaryScreen(
     ) {
         Group {
             Rows(
+                { TimeRow(stringResource(R.string.diary_planned), planned, { planned = normalizeBedtime(it) }, icon = Icons.Clock, iconTint = Color(0xFF8E8E93)) },
                 { TimeRow(stringResource(R.string.diary_in_bed), inBed, { inBed = normalizeBedtime(it) }, icon = Icons.MoonFilled) },
                 { TimeRow(stringResource(R.string.diary_try_sleep), trySleep, { trySleep = normalizeBedtime(it) }, icon = Icons.Moon, iconTint = Color(0xFF5E5CE6)) },
                 { TimeRow(stringResource(R.string.diary_woke), wake, { wake = normalizeWake(it) }, icon = Icons.Clock, iconTint = Color(0xFFFF9F0A)) },

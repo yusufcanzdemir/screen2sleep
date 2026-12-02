@@ -8,6 +8,7 @@ import com.screen2sleep.health.HealthSleep
 import com.screen2sleep.live.AppCategories
 import com.screen2sleep.live.EveningScheduler
 import com.screen2sleep.live.LivePredictor
+import com.screen2sleep.live.NightArms
 import com.screen2sleep.live.Notifications
 import com.screen2sleep.pilot.CrashLog
 import com.screen2sleep.settings.SettingsStore
@@ -28,10 +29,10 @@ class Screen2SleepApp : Application() {
     val settings: SettingsStore by lazy { SettingsStore(this) }
     val health: HealthSleep by lazy { HealthSleep(this) }
     val sleep: SleepRepository by lazy {
-        SleepRepository(this, database.usageDao(), database.diaryDao(), database.nudgeDao(), settings, usageSync, health)
+        SleepRepository(this, database.usageDao(), database.diaryDao(), database.nudgeDao(), database.nightArmDao(), settings, usageSync, health)
     }
     val live: LivePredictor by lazy {
-        LivePredictor(this, database.usageDao(), database.nudgeDao(), settings, sleep, AppCategories(this))
+        LivePredictor(this, database.usageDao(), database.nudgeDao(), NightArms(database.nightArmDao()), settings, sleep, AppCategories(this))
     }
 
     override fun onCreate() {

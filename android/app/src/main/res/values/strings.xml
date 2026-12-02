@@ -158,10 +158,11 @@
     <string name="diary_from_watch">Saatler saatinden alındı.</string>
     <string name="diary_from_phone">Saatler telefon kullanımından tahmin edildi.</string>
     <string name="diary_in_bed">Yatağa girdin</string>
-    <string name="diary_try_sleep">Uyumaya çalıştın</string>
+    <string name="diary_try_sleep">Işıkları kapattın</string>
+    <string name="diary_planned">Planladığın yatma saati</string>
     <string name="diary_woke">Kalktın</string>
     <string name="diary_awakenings">Gece uyanma</string>
-    <string name="diary_order">Saatler sırayla olmalı: yatağa giriş, uyumaya çalışma, kalkış.</string>
+    <string name="diary_order">Saatler sırayla olmalı: yatağa giriş, ışıkları kapatma, kalkış.</string>
     <string name="diary_sleep_est">Uyku ≈ %1$s.</string>
     <string name="diary_latency">Uykuya dalma (dk)</string>
     <string name="diary_quality">Uyku kalitesi</string>
@@ -178,7 +179,9 @@
     <string name="export_preparing">Hazırlanıyor…</string>
     <string name="export_saved">Kaydedildi. Dosyayı yalnızca pilot ekibine, onam formundaki yoldan ilet.</string>
     <string name="export_failed">Olmadı:</string>
-    <string name="export_footer">Dosyada ad, hesap, cihaz bilgisi ya da tarih yoktur; günler 0\'dan sayılır, uygulamalar yalnızca türüyle yazılır. İçerik: gecelik yatış sonrası kullanım, hatırlatmalar ve sonrası, akşam oturumları ve tahminler, günlükler, saat uykusu, eksik veri özeti.</string>
+    <string name="export_footer">Dosyada ad, hesap, cihaz bilgisi ya da tarih yoktur; günler 0\'dan sayılır, uygulamalar yalnızca türüyle yazılır. İçerik: gecelik yatış sonrası kullanım, hatırlatmalar ve sonrası, akşam oturumları ve tahminler, günlükler, saat uykusu, eksik veri özeti ve rastgele hatırlatma gecelerinin kaydı.</string>
+    <string name="randomized_title">Gece bazında rastgele hatırlatma</string>
+    <string name="randomized_footer">Yalnızca etik onaylı pilot için, araştırma ekibi açar. Açıkken her akşam hatırlatmalar yazı-tura ile o gece için açık ya da kapalı olur ve bu kaydedilir. Kapalı gecelerde hatırlatma gösterilmez, yalnızca gösterilecek an kaydedilir. Şimdiye kadar: %1$d açık, %2$d kapalı gece.</string>
     <string name="hc_needed">Health Connect gerekli</string>
     <string name="hc_update">Health Connect güncellenmeli</string>
     <string name="hc_row">Saatten uyku</string>
@@ -306,5 +309,5 @@
     <string name="mydata_saving">Hazırlanıyor…</string>
     <string name="mydata_saved">Kaydedildi</string>
     <string name="mydata_failed">Kaydedilemedi, tekrar dene</string>
-    <string name="mydata_readme">Screen2Sleep verilerin (son %1$d gün)\n\nBu dosyaları yalnızca sen indirdin; hiçbiri bir yere gönderilmedi.\n\nnights.csv: her gece yatış saatinden sonraki telefon kullanımı (dk), hedef yatış, yatış ve kalkış, uyku süresi ve üç halkanın sonucu (held = tuttu, missed = tutmadı, boş = veri yok).\ndiary.csv: sabah günlüğü kayıtların.\nreminders.csv: akşam hatırlatmaları, tahmin ve verdiğin cevap.\napp_usage_events.csv: Android\'in bildirdiği uygulama açılış/kapanış ve ekran olayları. Ekran içeriği, mesaj ya da yazdıkların hiç kaydedilmez.\n\nSaatler, akşamın tarihine göre yazılır: 01:15, o gecenin ertesi sabahıdır.</string>
+    <string name="mydata_readme">Screen2Sleep verilerin (son %1$d gün)\n\nBu dosyaları yalnızca sen indirdin; hiçbiri bir yere gönderilmedi.\n\nnights.csv: her gece yatış saatinden sonraki telefon kullanımı (dk), hedef yatış, yatış ve kalkış, uyku süresi ve üç halkanın sonucu (held = tuttu, missed = tutmadı, boş = veri yok).\ndiary.csv: sabah günlüğü kayıtların.\nreminders.csv: akşam hatırlatmaları, tahmin ve verdiğin cevap (shown = false: rastgele hatırlatma pilotunda kapalı bir gece, gösterilmedi).\napp_usage_events.csv: Android\'in bildirdiği uygulama açılış/kapanış ve ekran olayları. Ekran içeriği, mesaj ya da yazdıkların hiç kaydedilmez.\n\nSaatler, akşamın tarihine göre yazılır: 01:15, o gecenin ertesi sabahıdır.</string>
 </resources>

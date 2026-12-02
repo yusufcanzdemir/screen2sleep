@@ -25,6 +25,11 @@ data class NudgeLog(
     @ColumnInfo(name = "action_ms") val actionMs: Long? = null,
     /** The person's answer to "Was this reminder useful?": null until asked and answered. */
     val useful: Boolean? = null,
+    /**
+     * False on a randomized night with reminders off: the rule said NOTIFY but nothing was shown. Kept so the
+     * two arms can be compared on the same eligible moments; never counted as a reminder the person saw.
+     */
+    @ColumnInfo(defaultValue = "1") val delivered: Boolean = true,
 )
 
 @Dao
@@ -42,8 +47,13 @@ interface NudgeDao {
     @Query("SELECT * FROM nudges WHERE night = :night ORDER BY shown_ms")
     suspend fun forNight(night: Long): List<NudgeLog>
 
+    /** Shown and withheld (randomized-off night) alike; for the pilot export. */
     @Query("SELECT * FROM nudges WHERE night >= :fromNight ORDER BY shown_ms")
     suspend fun since(fromNight: Long): List<NudgeLog>
+
+    /** Only the reminders the person actually saw. */
+    @Query("SELECT * FROM nudges WHERE delivered = 1 AND night >= :fromNight ORDER BY shown_ms")
+    suspend fun shownSince(fromNight: Long): List<NudgeLog>
 
     @Query("UPDATE nudges SET useful = :useful WHERE id = :id")
     suspend fun setUseful(
@@ -52,7 +62,7 @@ interface NudgeDao {
     )
 
     /** The latest reminder since [sinceMs] that has not been rated yet. */
-    @Query("SELECT * FROM nudges WHERE useful IS NULL AND shown_ms >= :sinceMs ORDER BY shown_ms DESC LIMIT 1")
+    @Query("SELECT * FROM nudges WHERE delivered = 1 AND useful IS NULL AND shown_ms >= :sinceMs ORDER BY shown_ms DESC LIMIT 1")
     suspend fun latestUnrated(sinceMs: Long): NudgeLog?
 
     @Query("DELETE FROM nudges")

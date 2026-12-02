@@ -156,10 +156,11 @@
     <string name="diary_from_watch">Times are from your watch.</string>
     <string name="diary_from_phone">Times are estimated from phone use.</string>
     <string name="diary_in_bed">Got into bed</string>
-    <string name="diary_try_sleep">Tried to sleep</string>
+    <string name="diary_try_sleep">Lights off</string>
+    <string name="diary_planned">Planned bedtime</string>
     <string name="diary_woke">Got up</string>
     <string name="diary_awakenings">Night awakenings</string>
-    <string name="diary_order">Times must be in order: into bed, trying to sleep, getting up.</string>
+    <string name="diary_order">Times must be in order: into bed, lights off, getting up.</string>
     <string name="diary_sleep_est">Sleep ≈ %1$s.</string>
     <string name="diary_latency">Falling asleep (min)</string>
     <string name="diary_quality">Sleep quality</string>
@@ -176,7 +177,9 @@
     <string name="export_preparing">Preparing…</string>
     <string name="export_saved">Saved. Send the file only to the pilot team, the way the consent form describes.</string>
     <string name="export_failed">Failed:</string>
-    <string name="export_footer">The file has no name, account, device details or dates; days count from 0 and apps appear only by type. Contents: nightly use past bedtime, reminders and what followed, evening sessions and predictions, diaries, watch sleep, a missing-data summary.</string>
+    <string name="export_footer">The file has no name, account, device details or dates; days count from 0 and apps appear only by type. Contents: nightly use past bedtime, reminders and what followed, evening sessions and predictions, diaries, watch sleep, a missing-data summary and the randomized reminder nights.</string>
+    <string name="randomized_title">Randomized reminders per night</string>
+    <string name="randomized_footer">Only for the ethics-approved pilot; the research team turns it on. While on, each evening a coin flip turns reminders on or off for that night, and the draw is saved. On off nights no reminder is shown; only the moment it would have been is logged. So far: %1$d on, %2$d off nights.</string>
     <string name="hc_needed">Health Connect needed</string>
     <string name="hc_update">Health Connect needs an update</string>
     <string name="hc_row">Sleep from watch</string>
@@ -303,5 +306,5 @@
     <string name="mydata_saving">Preparing…</string>
     <string name="mydata_saved">Saved</string>
     <string name="mydata_failed">Could not save, try again</string>
-    <string name="mydata_readme">Your Screen2Sleep data (last %1$d days)\n\nOnly you downloaded these files; none of them was sent anywhere.\n\nnights.csv: each night\'s phone use past bedtime (min), target bedtime, bedtime and wake time, sleep length and the three rings (held, missed, empty = no data).\ndiary.csv: your morning diary entries.\nreminders.csv: evening reminders, the prediction and your answer.\napp_usage_events.csv: app open/close and screen events as Android reports them. Screen content, messages or what you type are never recorded.\n\nTimes belong to the evening\'s date: 01:15 is the morning after that evening.</string>
+    <string name="mydata_readme">Your Screen2Sleep data (last %1$d days)\n\nOnly you downloaded these files; none of them was sent anywhere.\n\nnights.csv: each night\'s phone use past bedtime (min), target bedtime, bedtime and wake time, sleep length and the three rings (held, missed, empty = no data).\ndiary.csv: your morning diary entries.\nreminders.csv: evening reminders, the prediction and your answer (shown = false: an off night in the randomized reminder pilot, not shown).\napp_usage_events.csv: app open/close and screen events as Android reports them. Screen content, messages or what you type are never recorded.\n\nTimes belong to the evening\'s date: 01:15 is the morning after that evening.</string>
 </resources>

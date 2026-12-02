@@ -40,6 +40,11 @@ data class UserSettings(
     /** Raw usage events older than this are deleted; diaries and reminders stay. */
     val retentionDays: Int = 90,
     val weeklySummary: Boolean = true,
+    /**
+     * Pilot only, set by the research team after consent: each night evening reminders are drawn on or off
+     * at random (see NightArms). Off by default; when off, reminders follow [notifications] every night.
+     */
+    val randomizedReminders: Boolean = false,
 ) {
     fun bedtimeFor(night: Long): Int = if (perDay) bedByDay[dayIndex(night)] else bedtimeMin
 
@@ -81,6 +86,7 @@ class SettingsStore(
         val excluded = stringSetPreferencesKey("excluded_apps")
         val retention = intPreferencesKey("retention_days")
         val weekly = booleanPreferencesKey("weekly_summary")
+        val randomized = booleanPreferencesKey("randomized_reminders")
         val nEvents = doublePreferencesKey("model_a_n_events")
         val exposure = doublePreferencesKey("model_a_exposure")
         val appliedUntil = longPreferencesKey("model_a_applied_until_ms")
@@ -105,6 +111,7 @@ class SettingsStore(
             prefs[Keys.excluded] = s.excludedApps
             prefs[Keys.retention] = s.retentionDays
             prefs[Keys.weekly] = s.weeklySummary
+            prefs[Keys.randomized] = s.randomizedReminders
         }
     }
 
@@ -151,6 +158,7 @@ class SettingsStore(
             excludedApps = this[Keys.excluded] ?: d.excludedApps,
             retentionDays = this[Keys.retention] ?: d.retentionDays,
             weeklySummary = this[Keys.weekly] ?: d.weeklySummary,
+            randomizedReminders = this[Keys.randomized] ?: d.randomizedReminders,
         )
     }
 }

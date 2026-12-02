@@ -93,6 +93,7 @@ class LivePredictor(
     private val context: Context,
     private val usageDao: UsageDao,
     private val nudgeDao: NudgeDao,
+    private val arms: NightArms,
     private val settings: SettingsStore,
     private val sleep: SleepRepository,
     categories: AppCategories,
@@ -218,9 +219,12 @@ class LivePredictor(
     /** One evening-mode tick: learn from finished sessions, predict the running one, maybe send one nudge. */
     suspend fun check(nowMs: Long = System.currentTimeMillis()): NudgeDecision? {
         val s = settings.current()
+        // Randomized pilot: draw tonight's arm at the first evening tick, before anything about tonight's use
+        // is known, so every night evening mode ran has an arm, with or without a reminder moment.
+        val night = sleep.eveningNight(nowMs)
+        val arm = arms.armFor(night, s, nowMs)
         updatePersonal(nowMs)
         val p = current(s, nowMs) ?: return null
-        val night = sleep.eveningNight(nowMs)
         val tonight = nudgeDao.forNight(night)
         val decision =
             NudgePolicy.decide(
@@ -241,6 +245,9 @@ class LivePredictor(
                 ),
             )
         if (decision == NudgeDecision.NOTIFY && s.notifications && notificationsAllowed(context)) {
+            // Randomized pilot: on a reminders-off night the moment is logged exactly as on an on night (so the
+            // nightly cap and cooldown run the same way) but nothing is shown.
+            val delivered = arm?.remindersOn ?: true
             val (low, high) = p.remainingMin(nowMs)
             val id =
                 nudgeDao.insert(
@@ -254,9 +261,10 @@ class LivePredictor(
                         q75Min = high,
                         costLowMin = p.cost.lowMin,
                         costHighMin = p.cost.highMin,
+                        delivered = delivered,
                     ),
                 )
-            Notifications.postNudge(context, id, p, nowMs)
+            if (delivered) Notifications.postNudge(context, id, p, nowMs)
         }
         return decision
     }

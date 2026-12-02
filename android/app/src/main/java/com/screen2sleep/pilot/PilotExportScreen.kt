@@ -13,6 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +49,15 @@ fun PilotExportScreen(onClose: () -> Unit) {
     var code by remember { mutableStateOf("") }
     var consented by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
+    val settings by app.settings.settings.collectAsState(initial = null)
+    val randomized = settings?.randomizedReminders == true
+    var armCounts by remember { mutableStateOf(0 to 0) }
+    LaunchedEffect(randomized) {
+        armCounts =
+            withContext(Dispatchers.IO) {
+                app.database.nightArmDao().all().let { a -> a.count { it.remindersOn } to a.count { !it.remindersOn } }
+            }
+    }
     val preparing = stringResource(R.string.export_preparing)
     val saved = stringResource(R.string.export_saved)
     val failed = stringResource(R.string.export_failed)
@@ -102,6 +113,13 @@ fun PilotExportScreen(onClose: () -> Unit) {
         SectionFooter(
             stringResource(R.string.export_footer),
         )
+        VSpace(20.dp)
+        Group {
+            ToggleRow(stringResource(R.string.randomized_title), randomized, { on ->
+                scope.launch { app.settings.update { it.copy(randomizedReminders = on) } }
+            })
+        }
+        SectionFooter(stringResource(R.string.randomized_footer, armCounts.first, armCounts.second))
         status?.let {
             VSpace(16.dp)
             Text(it, style = MaterialTheme.typography.bodyMedium, color = T.label, modifier = Modifier.padding(horizontal = 16.dp))

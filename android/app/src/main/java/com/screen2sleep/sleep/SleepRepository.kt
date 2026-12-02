@@ -19,6 +19,7 @@ import com.screen2sleep.core.usage.UsageSync
 import com.screen2sleep.core.usage.toAppEvent
 import com.screen2sleep.data.DiaryDao
 import com.screen2sleep.data.DiaryEntry
+import com.screen2sleep.data.NightArmDao
 import com.screen2sleep.data.NudgeDao
 import com.screen2sleep.data.UsageDao
 import com.screen2sleep.health.HealthSleep
@@ -156,6 +157,8 @@ data class DiaryDraft(
     val night: Long,
     val inBedMin: Int,
     val trySleepMin: Int,
+    /** Planned bedtime: the earlier answer, else the plan in force when the night was randomized, else today's plan. */
+    val plannedMin: Int,
     val wakeMin: Int,
     val wakeFromPhone: Boolean,
     val bedFromPhone: Boolean,
@@ -172,6 +175,7 @@ class SleepRepository(
     private val usageDao: UsageDao,
     private val diaryDao: DiaryDao,
     private val nudgeDao: NudgeDao,
+    private val nightArmDao: NightArmDao,
     private val settings: SettingsStore,
     private val usageSync: UsageSync,
     private val health: HealthSleep,
@@ -301,7 +305,7 @@ class SleepRepository(
         cur.forEach { n -> n.minutesPerSlot.forEach { (k, m) -> perSlot.merge(k, m, Double::plus) } }
         val perCategory = HashMap<String, Double>()
         if (categoryOf != null) perApp.forEach { (app, m) -> perCategory.merge(categoryOf(app), m, Double::plus) }
-        val nudges = nudgeDao.since(from)
+        val nudges = nudgeDao.shownSince(from)
         val sessions =
             if (nudges.isEmpty()) {
                 emptyList()
@@ -358,6 +362,7 @@ class SleepRepository(
             night = night,
             inBedMin = existing?.inBedMin ?: bed,
             trySleepMin = existing?.trySleepMin ?: bed,
+            plannedMin = existing?.plannedMin ?: nightArmDao.forNight(night)?.plannedBedMin ?: s.bedtimeFor(night),
             wakeMin = existing?.wakeMin ?: wake,
             wakeFromPhone = firstUse != null,
             bedFromPhone = lastUse != null,
@@ -413,6 +418,7 @@ class SleepRepository(
         usageDao.deleteAll()
         diaryDao.deleteAll()
         nudgeDao.deleteAll()
+        nightArmDao.deleteAll()
         settings.clear()
     }
 
